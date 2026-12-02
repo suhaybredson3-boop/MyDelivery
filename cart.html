@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#168b45">
+<title>Cart — MY DELIVERY</title>
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Arial,sans-serif;background:#f3faf5;color:#222;padding:60px 0 80px}
+.hidden{display:none!important}
+button{font-family:inherit;cursor:pointer}
+svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.top{position:fixed;top:0;left:0;right:0;height:56px;background:#168b45;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 12px;z-index:20}
+.brand{font-size:16px;font-weight:bold;display:flex;align-items:center;gap:8px}
+.brand-icon{width:32px;height:32px;background:white;color:#168b45;border-radius:8px;display:grid;place-items:center;font-weight:bold}
+.top button{border:0;color:white;background:#ffffff20;padding:8px;border-radius:8px;display:flex}
+main{max-width:700px;margin:auto;padding:12px}
+.heading{margin-bottom:12px}
+.heading h1{color:#168b45;font-size:20px;margin:0 0 5px}
+.heading p{color:#777;font-size:13px;margin:0}
+.card{background:white;border:1px solid #e8f2eb;border-radius:13px;padding:12px;box-shadow:0 2px 8px #0000000d;margin-bottom:10px;display:flex;gap:10px;align-items:center}
+.item-img{width:64px;height:64px;border-radius:10px;object-fit:cover;background:#e3f2e7;flex-shrink:0}
+.item-info{flex:1;min-width:0}
+.item-name{font-size:14px;font-weight:bold;overflow-wrap:anywhere}
+.item-price{color:#168b45;font-weight:bold;font-size:14px;margin-top:3px}
+.item-company{color:#777;font-size:12px;margin-top:3px}
+.qty{display:flex;align-items:center;gap:7px}
+.qty button{width:30px;height:30px;border:0;border-radius:8px;background:#edf8f0;color:#168b45;font-weight:bold;display:grid;place-items:center}
+.qty span{min-width:22px;text-align:center;font-weight:bold}
+.remove{border:0;background:#ffebee;color:#e54848;border-radius:8px;padding:8px;display:grid;place-items:center}
+.summary{background:white;border:1px solid #e8f2eb;border-radius:13px;padding:15px;box-shadow:0 2px 8px #0000000d;margin-top:14px}
+.summary-row{display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px}
+.total{font-size:18px;font-weight:bold;color:#168b45;border-top:1px solid #e8f2eb;padding-top:10px;margin-top:6px}
+.btn{width:100%;border:0;border-radius:10px;padding:13px;background:#168b45;color:white;font-weight:bold;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;cursor:pointer}
+.btn.alt{background:white;color:#168b45;border:1px solid #168b45}
+.empty{text-align:center;color:#888;padding:35px 10px;background:white;border-radius:12px;font-size:14px}
+.bottom{position:fixed;bottom:0;left:0;right:0;height:60px;background:white;display:flex;justify-content:space-around;align-items:center;box-shadow:0 -2px 8px #0002;z-index:20}
+.bottom a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:#777;text-decoration:none}
+.bottom .on{color:#168b45}
+</style>
+</head>
+
+<body>
+
+<div class="top">
+ <button onclick="location.href='home.html'" aria-label="Home">
+  <svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+ </button>
+
+ <div class="brand">
+  <div class="brand-icon">MD</div>
+  Cart
+ </div>
+
+ <button onclick="location.href='profile.html'" aria-label="Profile">
+  <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>
+ </button>
+</div>
+
+<main>
+ <div class="heading">
+  <h1>Cart-kaaga</h1>
+  <p>Hubi alaabta aad dooratay, ka dibna samee dalab.</p>
+ </div>
+
+ <div id="cartList"></div>
+
+ <div class="summary hidden" id="summary">
+  <div class="summary-row">
+   <span>Alaabta</span>
+   <span id="itemCount">0</span>
+  </div>
+
+  <div class="summary-row total">
+   <span>Wadarta</span>
+   <span>$<span id="total">0.00</span></span>
+  </div>
+
+  <button class="btn" id="checkoutBtn">
+   <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+   Checkout
+  </button>
+
+  <button class="btn alt" onclick="location.href='home.html'">
+   Sii iibso
+  </button>
+ </div>
+
+ <div class="empty hidden" id="empty">
+  Cart-kaagu waa madhan.
+ </div>
+</main>
+
+<nav class="bottom">
+ <a href="home.html">
+  <svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+  Home</a>
+
+ <a href="cart.html" class="on">
+  <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+  Cart</a>
+
+ <a href="profile.html">
+  <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>
+  Profile</a>
+</nav>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function getCart(){
+  return JSON.parse(localStorage.getItem("cart") || "[]");
+}
+
+function saveCart(cart){
+  localStorage.setItem("cart",JSON.stringify(cart));
+  render();
+}
+
+function render(){
+  const cart = getCart();
+  const box = $("cartList");
+
+  box.innerHTML = "";
+
+  const count = cart.reduce((s,x) => s + x.qty,0);
+  const total = cart.reduce((s,x) => s + (x.price * x.qty),0);
+
+  $("itemCount").textContent = count;
+  $("total").textContent = total.toFixed(2);
+
+  $("summary").classList.toggle("hidden",cart.length === 0);
+  $("empty").classList.toggle("hidden",cart.length !== 0);
+
+  cart.forEach((item,index) => {
+    const el = document.createElement("div");
+    el.className = "card";
+
+    el.innerHTML = `
+      <img class="item-img" src="${item.image || ''}" alt="">
+      <div class="item-info">
+        <div class="item-name">${item.name || "Product"}</div>
+        <div class="item-price">$${(item.price || 0).toFixed(2)}</div>
+        <div class="item-company">${item.company || ""}</div>
+      </div>
+      <div class="qty">
+        <button data-action="minus" data-index="${index}">-</button>
+        <span>${item.qty}</span>
+        <button data-action="plus" data-index="${index}">+</button>
+      </div>
+      <button class="remove" data-action="remove" data-index="${index}">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/></svg>
+      </button>
+    `;
+
+    box.append(el);
+  });
+
+  box.querySelectorAll("button").forEach(btn => {
+    btn.onclick = () => {
+      const action = btn.dataset.action;
+      const index = Number(btn.dataset.index);
+      const cart = getCart();
+
+      if(action === "plus"){
+        cart[index].qty++;
+      }
+
+      if(action === "minus"){
+        cart[index].qty--;
+
+        if(cart[index].qty <= 0){
+          cart.splice(index,1);
+        }
+      }
+
+      if(action === "remove"){
+        cart.splice(index,1);
+      }
+
+      saveCart(cart);
+    };
+  });
+}
+
+$("checkoutBtn").onclick = () => {
+  const cart = getCart();
+
+  if(!cart.length){
+    alert("Cart-kaagu waa madhan.");
+    return;
+  }
+
+  location.href = "checkout.html";
+};
+
+render();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="so"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verify email — My Delivery</title>
+<style>
+ *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+ body{font-family:Arial;background:var(--bg,#f3faf5);margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;color:var(--text,#222)}
+ .card{max-width:360px;width:100%;background:var(--card,#fff);padding:24px;border-radius:16px;box-shadow:0 8px 24px #0001;text-align:center}
+ .logo{width:64px;height:64px;margin:0 auto 12px;background:#1b7f3b;border-radius:18px;display:flex;align-items:center;justify-content:center}
+ .logo svg{width:36px;height:36px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ h1{color:#1b7f3b;margin:0 0 4px;font-size:22px}
+ p.sub{color:#667;margin:0 0 18px;font-size:14px}
+ .btn{display:block;width:100%;padding:14px;border:none;border-radius:12px;background:#1b7f3b;color:#fff;font-size:16px;cursor:pointer;margin-bottom:10px}
+ .btn.alt{background:transparent;color:#1b7f3b;border:2px solid #1b7f3b}
+ .btn:disabled{opacity:.6;cursor:not-allowed}
+ .btn:hover:not(:disabled){opacity:.9}
+ .msg{margin-top:10px;font-size:14px;color:#c0392b}
+ .msg.ok{color:#1b7f3b}
+ .lang{display:flex;gap:8px;justify-content:center;margin-bottom:14px}
+ .lang button{padding:6px 12px;border:1px solid #1b7f3b;border-radius:20px;background:transparent;color:#1b7f3b;font-size:12px;cursor:pointer}
+ .lang button.on{background:#1b7f3b;color:#fff}
+ .foot{margin-top:14px;font-size:13px;color:#667}
+ .foot a{color:#1b7f3b;text-decoration:none}
+ @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+ .up{animation:up .5s ease both}
+ .up2{animation:up .5s .1s ease both}
+ .up3{animation:up .5s .2s ease both}
+</style></head>
+<body>
+<div class="card">
+ <div class="lang up">
+  <button id="so" class="on">SO</button>
+  <button id="en">EN</button>
+ </div>
+
+ <div class="logo up">
+  <svg viewBox="0 0 24 24"><path d="M3 7h11v10H3z"/><path d="M14 10h4l3 3v4h-7z"/><circle cx="7" cy="19" r="2"/><circle cx="17" cy="19" r="2"/></svg>
+ </div>
+ <h1 class="up" id="t1">Xaqiiji email-kaaga</h1>
+ <p class="sub up" id="t2">Waxaan kuu dirnay email xaqiijin ah. Fadlan check email-kaaga.</p>
+
+ <button class="btn up2" id="checkBtn">Xaqiiji hadda</button>
+ <button class="btn alt up2" id="resendBtn" disabled>Dir mar kale (60s)</button>
+
+ <div class="msg" id="msg"></div>
+ <div class="foot up3"><a href="login.html" id="t3">← Ku noqo login</a></div>
+</div>
+
+<script type="module">
+import { auth } from "./firebase.js";
+import {
+  onAuthStateChanged,
+  sendEmailVerification
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+
+const $ = id => document.getElementById(id);
+const T = {
+  so: {
+    t1:"Xaqiiji email-kaaga",
+    t2:"Waxaan kuu dirnay email xaqiijin ah. Fadlan check email-kaaga.",
+    t3:"← Ku noqo login",
+    ok:"Email-kaaga waa la xaqiijiyay. Waa la gudbinayaa…",
+    sent:"Waxaan kuu dirnay email xaqiijin cusub.",
+    err:"Wax qalad ah ayaa dhacay. Fadlan isku day mar kale.",
+    check:"Xaqiiji hadda",
+    resend:"Dir mar kale",
+    resendWait:(s)=>`Dir mar kale (${s}s)`
+  },
+  en: {
+    t1:"Verify your email",
+    t2:"We sent you a verification email. Please check your inbox.",
+    t3:"← Back to login",
+    ok:"Your email is verified. Redirecting…",
+    sent:"We sent you a new verification email.",
+    err:"Something went wrong. Please try again.",
+    check:"Check now",
+    resend:"Resend email",
+    resendWait:(s)=>`Resend email (${s}s)`
+  }
+};
+
+function setLang(l) {
+  localStorage.setItem("lang", l);
+  document.documentElement.lang = l;
+  ["so","en"].forEach(x => $(x).classList.toggle("on", x === l));
+  const t = T[l];
+  ["t1","t2","t3"].forEach(k => $(k).textContent = t[k]);
+  $("checkBtn").textContent = t.check;
+  if (seconds > 0) $("resendBtn").textContent = t.resendWait(seconds);
+  else $("resendBtn").textContent = t.resend;
+}
+$("so").onclick = () => setLang("so");
+$("en").onclick = () => setLang("en");
+
+let user = null;
+let seconds = 60;
+let timer = null;
+
+onAuthStateChanged(auth, u => {
+  user = u;
+  if (!u) location.href = "login.html";
+});
+
+function startCountdown() {
+  seconds = 60;
+  const lang = localStorage.getItem("lang") || "so";
+  $("resendBtn").disabled = true;
+  $("resendBtn").textContent = T[lang].resendWait(seconds);
+
+  clearInterval(timer);
+  timer = setInterval(() => {
+    seconds--;
+    const l = localStorage.getItem("lang") || "so";
+    $("resendBtn").textContent = T[l].resendWait(seconds);
+    if (seconds <= 0) {
+      clearInterval(timer);
+      $("resendBtn").disabled = false;
+      $("resendBtn").textContent = T[l].resend;
+    }
+  }, 1000);
+}
+
+$("checkBtn").onclick = async () => {
+  const msg = $("msg");
+  msg.className = "msg";
+  msg.textContent = "";
+  if (!user) return;
+  await user.reload();
+  if (user.emailVerified) {
+    msg.className = "msg ok";
+    msg.textContent = T[localStorage.getItem("lang") || "so"].ok;
+    setTimeout(() => location.href = "home.html", 1200);
+  } else {
+    msg.textContent = T[localStorage.getItem("lang") || "so"].err;
+  }
+};
+
+$("resendBtn").onclick = async () => {
+  const msg = $("msg");
+  msg.className = "msg";
+  msg.textContent = "";
+  if (!user) return;
+  try {
+    await sendEmailVerification(user);
+    msg.className = "msg ok";
+    msg.textContent = T[localStorage.getItem("lang") || "so"].sent;
+    startCountdown();
+  } catch (err) {
+    msg.textContent = T[localStorage.getItem("lang") || "so"].err;
+  }
+};
+
+setLang(localStorage.getItem("lang") || "so");
+startCountdown();
+</script>
+</body></html>

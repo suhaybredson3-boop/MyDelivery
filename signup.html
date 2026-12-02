@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="so"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create account — My Delivery</title>
+<style>
+ *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+ body{font-family:Arial;background:var(--bg,#f3faf5);margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;color:var(--text,#222)}
+ .card{max-width:380px;width:100%;background:var(--card,#fff);padding:24px;border-radius:16px;box-shadow:0 8px 24px #0001}
+ .logo{width:64px;height:64px;margin:0 auto 12px;background:#1b7f3b;border-radius:18px;display:flex;align-items:center;justify-content:center}
+ .logo svg{width:36px;height:36px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ h1{color:#1b7f3b;margin:0 0 4px;font-size:22px;text-align:center}
+ p.sub{color:#667;margin:0 0 18px;font-size:14px;text-align:center}
+ label{display:block;font-size:13px;color:#456;margin:12px 0 6px}
+ input,select{width:100%;padding:12px;border:1px solid #ccd;border-radius:10px;font-size:15px;background:var(--input,#fff);color:var(--text,#222)}
+ .row{display:flex;align-items:center;gap:8px;margin:10px 0 16px;font-size:13px}
+ .btn{display:block;width:100%;padding:14px;border:none;border-radius:12px;background:#1b7f3b;color:#fff;font-size:16px;cursor:pointer;margin-top:6px}
+ .btn:hover{opacity:.9}
+ .msg{margin-top:10px;font-size:14px;text-align:center;color:#c0392b}
+ .msg.ok{color:#1b7f3b}
+ .terms{font-size:12px;color:#667;text-align:center;margin-top:12px}
+ .terms a{color:#1b7f3b;text-decoration:none}
+ .foot{text-align:center;margin-top:14px;font-size:13px;color:#667}
+ .foot a{color:#1b7f3b;text-decoration:none}
+ .lang{display:flex;gap:8px;justify-content:center;margin-bottom:14px}
+ .lang button{padding:6px 12px;border:1px solid #1b7f3b;border-radius:20px;background:transparent;color:#1b7f3b;font-size:12px;cursor:pointer}
+ .lang button.on{background:#1b7f3b;color:#fff}
+ @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+ .up{animation:up .5s ease both}
+ .up2{animation:up .5s .1s ease both}
+ .up3{animation:up .5s .2s ease both}
+</style></head>
+<body>
+<div class="card">
+ <div class="lang up">
+  <button id="so" class="on">SO</button>
+  <button id="en">EN</button>
+ </div>
+
+ <div class="logo up">
+  <svg viewBox="0 0 24 24"><path d="M3 7h11v10H3z"/><path d="M14 10h4l3 3v4h-7z"/><circle cx="7" cy="19" r="2"/><circle cx="17" cy="19" r="2"/></svg>
+ </div>
+ <h1 class="up" id="t1">Abuur account</h1>
+ <p class="sub up" id="t2">Samee account si aad u iibisato ama u iibsato.</p>
+
+ <form id="form" class="up2">
+  <label id="l1">Full name</label>
+  <input id="name" required>
+
+  <label id="l2">Phone number</label>
+  <input id="phone" type="tel" required>
+
+  <label id="l3">Select gender</label>
+  <select id="gender" required>
+   <option value="">--</option>
+   <option value="male">Male</option>
+   <option value="female">Female</option>
+  </select>
+
+  <label id="l4">Date of birth</label>
+  <input id="dob" type="date" required>
+
+  <label id="l5">Company name</label>
+  <input id="company">
+
+  <label id="l6">Type of business</label>
+  <input id="business">
+
+  <label id="l7">Email</label>
+  <input id="email" type="email" required>
+
+  <label id="l8">Password</label>
+  <input id="password" type="password" required minlength="6">
+
+  <div class="row">
+   <input type="checkbox" id="show">
+   <label for="show" style="margin:0" id="t3">Muuj password</label>
+  </div>
+
+  <div class="terms">
+   <span id="t4">Aniga waxaan aqbalayaa</span>
+   <a href="terms.html" id="t5">Terms</a>
+   <span> & </span>
+   <a href="privacy.html" id="t6">Privacy Policy</a>
+  </div>
+
+  <button class="btn" type="submit" id="t7">Abuur</button>
+ </form>
+
+ <div class="msg" id="msg"></div>
+ <div class="foot up3"><span id="t8">Horey account ayaan haysataa?</span> <a href="login.html" id="t9">Gal</a></div>
+</div>
+
+<script type="module">
+import { auth, db } from "./firebase.js";
+import {
+  createUserWithEmailAndPassword,
+  sendEmailVerification
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+import { doc, setDoc, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+const T = {
+  so: {
+    t1:"Abuur account", t2:"Samee account si aad u iibisato ama u iibsato.",
+    l1:"Magaca buuxa", l2:"Number telefoon", l3:"Dooro jinsi",
+    l4:"Taariikhda dhalashada", l5:"Magaca shirkadda", l6:"Nooca ganacsiga",
+    l7:"Email", l8:"Password", t3:"Muuj password",
+    t4:"Aniga waxaan aqbalayaa", t5:"Shuruudaha", t6:"Siyaasadda sirta",
+    t7:"Abuur", t8:"Horey account ayaan haysataa?", t9:"Gal",
+    ok:"Waa la abuuray account. Fadlan xaqiiji email-kaaga.",
+    dup:"Email-kan horey waa la isticmaalay. Fadlan isticmaal email kale.",
+    weak:"Password-ku waa gaaban. Fadlan isticmaal ugu yaraan 6 xaraf.",
+    err:"Wax qalad ah ayaa dhacay. Fadlan isku day mar kale."
+  },
+  en: {
+    t1:"Create account", t2:"Create an account to buy or sell.",
+    l1:"Full name", l2:"Phone number", l3:"Select gender",
+    l4:"Date of birth", l5:"Company name", l6:"Type of business",
+    l7:"Email", l8:"Password", t3:"Show password",
+    t4:"I agree to the", t5:"Terms", t6:"Privacy Policy",
+    t7:"Create", t8:"Already have an account?", t9:"Login",
+    ok:"Account created. Please verify your email.",
+    dup:"This email is already in use. Please use another email.",
+    weak:"Password is too short. Please use at least 6 characters.",
+    err:"Something went wrong. Please try again."
+  }
+};
+
+function setLang(l) {
+  localStorage.setItem("lang", l);
+  document.documentElement.lang = l;
+  ["so","en"].forEach(x => $(x).classList.toggle("on", x === l));
+  const t = T[l];
+  ["t1","t2","t3","t4","t5","t6","t7","t8","t9"].forEach(k => $(k).textContent = t[k]);
+  ["l1","l2","l3","l4","l5","l6","l7","l8"].forEach(k => $(k).textContent = t[k]);
+}
+$("so").onclick = () => setLang("so");
+$("en").onclick = () => setLang("en");
+setLang(localStorage.getItem("lang") || "so");
+
+$("show").onchange = () => {
+  $("password").type = $("show").checked ? "text" : "password";
+};
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  const msg = $("msg");
+  msg.className = "msg";
+  msg.textContent = "";
+  const lang = localStorage.getItem("lang") || "so";
+  try {
+    const cred = await createUserWithEmailAndPassword(
+      auth, $("email").value.trim(), $("password").value
+    );
+    await setDoc(doc(db, "users", cred.user.uid), {
+      name: $("name").value.trim(),
+      phone: $("phone").value.trim(),
+      gender: $("gender").value,
+      dob: $("dob").value,
+      company: $("company").value.trim(),
+      business: $("business").value.trim(),
+      email: $("email").value.trim(),
+      role: "seller",
+      createdAt: serverTimestamp()
+    });
+    await sendEmailVerification(cred.user);
+    msg.className = "msg ok";
+    msg.textContent = T[lang].ok;
+    setTimeout(() => location.href = "verify.html", 1500);
+  } catch (err) {
+    msg.className = "msg";
+    if (err.code === "auth/email-already-in-use") msg.textContent = T[lang].dup;
+    else if (err.code === "auth/weak-password") msg.textContent = T[lang].weak;
+    else msg.textContent = T[lang].err;
+  }
+};
+</script>
+</body></html>

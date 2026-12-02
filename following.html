@@ -1,0 +1,469 @@
+
+<!DOCTYPE html>
+<html lang="so">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#168b45">
+<title>Following — MY DELIVERY</title>
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f3faf5;
+ color:#222;
+ padding-bottom:30px
+}
+header{
+ background:#168b45;
+ color:white;
+ padding:17px 15px;
+ display:flex;
+ align-items:center;
+ gap:12px;
+ position:sticky;
+ top:0;
+ z-index:10;
+ box-shadow:0 2px 8px #0002
+}
+header a{
+ color:white;
+ text-decoration:none;
+ font-size:24px
+}
+header h2{font-size:19px;margin:0}
+.container{padding:16px;max-width:700px;margin:auto}
+.search{
+ width:100%;
+ padding:13px;
+ border:1px solid #ddd;
+ border-radius:10px;
+ outline:none;
+ font-size:15px;
+ margin-bottom:15px
+}
+.count{font-size:14px;color:#666;margin-bottom:15px}
+.seller{
+ background:white;
+ padding:15px;
+ border-radius:13px;
+ margin-bottom:13px;
+ box-shadow:0 2px 8px #0000000c
+}
+.seller-top{
+ display:flex;
+ align-items:center;
+ gap:12px
+}
+.avatar{
+ width:48px;
+ height:48px;
+ border-radius:50%;
+ background:#e3f4e9;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ color:#168b45;
+ font-size:21px;
+ font-weight:bold;
+ flex-shrink:0
+}
+.seller-info{flex:1;min-width:0}
+.seller-info h3{
+ margin:0 0 5px;
+ font-size:16px;
+ overflow-wrap:anywhere
+}
+.seller-info p{margin:0;color:#777;font-size:12px}
+.actions{
+ display:flex;
+ gap:8px;
+ margin-top:13px
+}
+button{
+ border:0;
+ border-radius:8px;
+ padding:10px 13px;
+ font-size:13px;
+ cursor:pointer
+}
+.view{background:#168b45;color:white;flex:1}
+.unfollow{background:#f2eeee;color:#c62828}
+.products{
+ display:none;
+ margin-top:15px;
+ border-top:1px solid #eee;
+ padding-top:12px
+}
+.product{
+ display:flex;
+ gap:11px;
+ align-items:center;
+ padding:10px 0;
+ border-bottom:1px solid #eee
+}
+.product img{
+ width:65px;
+ height:65px;
+ object-fit:cover;
+ border-radius:9px;
+ background:#eee
+}
+.product-info{flex:1;min-width:0}
+.product-info h4{margin:0 0 6px;font-size:14px}
+.price{color:#168b45;font-weight:bold;font-size:14px}
+.add-cart{background:#e5f5e9;color:#168b45;margin-top:7px}
+.empty{
+ text-align:center;
+ padding:45px 15px;
+ color:#777;
+ background:white;
+ border-radius:13px
+}
+.empty .symbol{font-size:42px;margin-bottom:12px}
+.message{text-align:center;padding:25px;color:#777}
+</style>
+</head>
+
+<body>
+
+<header>
+ <a href="home.html">‹</a>
+ <h2>Following</h2>
+</header>
+
+<div class="container">
+
+ <input
+  class="search"
+  id="search"
+  type="search"
+  placeholder="Raadi shirkad..."
+ >
+
+ <div class="count" id="count">Loading...</div>
+
+ <div id="sellers">
+  <div class="message">Fadlan sug...</div>
+ </div>
+
+</div>
+
+<script type="module">
+import { auth, db } from "./firebase.js";
+
+import {
+ onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+
+import {
+ collection,
+ query,
+ where,
+ getDocs,
+ getDoc,
+ doc,
+ deleteDoc
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+
+const sellersBox = document.getElementById("sellers");
+const countBox = document.getElementById("count");
+const searchInput = document.getElementById("search");
+
+let followingList = [];
+let currentUser = null;
+
+onAuthStateChanged(auth, async user => {
+ if(!user){
+  location.href = "login.html";
+  return;
+ }
+
+ currentUser = user;
+ await loadFollowing();
+});
+
+async function loadFollowing(){
+
+ sellersBox.innerHTML =
+  '<div class="message">Loading...</div>';
+
+ try{
+
+  const q = query(
+   collection(db,"follows"),
+   where("followerId","==",currentUser.uid)
+  );
+
+  const snap = await getDocs(q);
+
+  followingList = [];
+
+  for(const followDoc of snap.docs){
+
+   const data = followDoc.data();
+   const sellerId = data.sellerId;
+
+   if(!sellerId) continue;
+
+   let sellerName = "Shirkad";
+   let sellerCompany = "";
+
+   try{
+    const sellerSnap = await getDoc(
+     doc(db,"users",sellerId)
+    );
+
+    if(sellerSnap.exists()){
+     const seller = sellerSnap.data();
+
+     sellerName =
+      seller.companyName ||
+      seller.company ||
+      seller.fullName ||
+      seller.name ||
+      "Shirkad";
+
+     sellerCompany =
+      seller.companyName ||
+      seller.company ||
+      "";
+    }
+   }catch(error){
+    console.log("Seller profile lama akhrin:",error);
+   }
+
+   followingList.push({
+    id:followDoc.id,
+    sellerId,
+    sellerName,
+    sellerCompany
+   });
+  }
+
+  renderFollowing();
+
+ }catch(error){
+
+  console.error(error);
+
+  sellersBox.innerHTML =
+   '<div class="empty">Waa lagu guuldarraystay soo dejinta shirkadaha. Hubi Firestore Rules-ka.</div>';
+
+  countBox.textContent = "";
+ }
+}
+
+function renderFollowing(){
+
+ const search = searchInput.value.toLowerCase().trim();
+
+ const filtered = followingList.filter(s =>
+  s.sellerName.toLowerCase().includes(search) ||
+  s.sellerCompany.toLowerCase().includes(search)
+ );
+
+ countBox.textContent =
+  followingList.length + " shirkadood ayaad Follow-garaysay";
+
+ if(filtered.length === 0){
+
+  sellersBox.innerHTML = `
+   <div class="empty">
+    <div class="symbol">♡</div>
+    <h3>${search ? "Wax natiijo ah lama helin" : "Weli shirkad ma Follow-garayn"}</h3>
+    <p>${search ? "Isku day magac kale." : "Markaad shirkad Follow-garayso, halkan ayay ka muuqanaysaa."}</p>
+    <a href="home.html" style="color:#168b45;text-decoration:none">
+     Raadi shirkado
+    </a>
+   </div>
+  `;
+
+  return;
+ }
+
+ sellersBox.innerHTML = "";
+
+ filtered.forEach(seller => {
+
+  const card = document.createElement("div");
+  card.className = "seller";
+
+  card.innerHTML = `
+   <div class="seller-top">
+    <div class="avatar">S</div>
+
+    <div class="seller-info">
+     <h3></h3>
+     <p>Shirkad aad Follow-garaysay</p>
+    </div>
+   </div>
+
+   <div class="actions">
+    <button class="view">Eeg Alaabta</button>
+    <button class="unfollow">Unfollow</button>
+   </div>
+
+   <div class="products"></div>
+  `;
+
+  card.querySelector("h3").textContent = seller.sellerName;
+
+  const viewBtn = card.querySelector(".view");
+  const unfollowBtn = card.querySelector(".unfollow");
+  const productsBox = card.querySelector(".products");
+
+  viewBtn.addEventListener("click", async () => {
+
+   if(productsBox.style.display === "block"){
+    productsBox.style.display = "none";
+    viewBtn.textContent = "Eeg Alaabta";
+    return;
+   }
+
+   productsBox.style.display = "block";
+   viewBtn.textContent = "Qari Alaabta";
+   productsBox.innerHTML =
+    '<div class="message">Alaabta waa la soo dejinayaa...</div>';
+
+   await loadSellerProducts(seller.sellerId,productsBox);
+  });
+
+  unfollowBtn.addEventListener("click", async () => {
+
+   const confirmUnfollow = confirm(
+    "Ma hubtaa inaad shirkaddan Unfollow-garayso?"
+   );
+
+   if(!confirmUnfollow) return;
+
+   unfollowBtn.disabled = true;
+   unfollowBtn.textContent = "Sug...";
+
+   try{
+
+    await deleteDoc(doc(db,"follows",seller.id));
+
+    followingList = followingList.filter(
+     item => item.id !== seller.id
+    );
+
+    renderFollowing();
+
+   }catch(error){
+
+    console.error(error);
+    alert("Unfollow waa fashilmay. Hubi Firestore Rules-ka.");
+
+    unfollowBtn.disabled = false;
+    unfollowBtn.textContent = "Unfollow";
+   }
+  });
+
+  sellersBox.appendChild(card);
+ });
+}
+
+async function loadSellerProducts(sellerId,box){
+
+ try{
+
+  const q = query(
+   collection(db,"products"),
+   where("sellerId","==",sellerId)
+  );
+
+  const snap = await getDocs(q);
+
+  if(snap.empty){
+   box.innerHTML =
+    '<div class="message">Shirkaddani weli alaab ma soo gelin.</div>';
+   return;
+  }
+
+  box.innerHTML = "";
+
+  snap.forEach(productDoc => {
+
+   const p = productDoc.data();
+   const id = productDoc.id;
+
+   const item = document.createElement("div");
+   item.className = "product";
+
+   const image = document.createElement("img");
+   image.src = p.image || "";
+   image.alt = p.name || "Product";
+
+   const info = document.createElement("div");
+   info.className = "product-info";
+
+   const name = document.createElement("h4");
+   name.textContent = p.name || "Alaab";
+
+   const price = document.createElement("div");
+   price.className = "price";
+   price.textContent =
+    (Number(p.price)||0).toLocaleString() + "";
+
+   const addButton = document.createElement("button");
+   addButton.className = "add-cart";
+   addButton.textContent = "Ku dar Cart";
+
+   addButton.addEventListener("click",() => {
+
+    let cart = [];
+
+    try{
+     cart = JSON.parse(localStorage.getItem("cart")) || [];
+    }catch(e){
+     cart = [];
+    }
+
+    const existing = cart.find(x => x.id === id);
+
+    if(existing){
+     existing.qty = (Number(existing.qty)||1) + 1;
+    }else{
+     cart.push({
+      id,
+      name:p.name || "",
+      price:Number(p.price)||0,
+      image:p.image || "",
+      sellerId:p.sellerId || "",
+      qty:1
+     });
+    }
+
+    localStorage.setItem("cart",JSON.stringify(cart));
+
+    alert("Alaabta Cart-ka ayaa lagu daray.");
+   });
+
+   info.appendChild(name);
+   info.appendChild(price);
+   info.appendChild(addButton);
+
+   item.appendChild(image);
+   item.appendChild(info);
+
+   box.appendChild(item);
+  });
+
+ }catch(error){
+
+  console.error(error);
+
+  box.innerHTML =
+   '<div class="message">Alaabta lama soo dejin karin. Hubi Firestore Rules-ka.</div>';
+ }
+}
+
+searchInput.addEventListener("input",renderFollowing);
+
+</script>
+
+</body>
+</html>
