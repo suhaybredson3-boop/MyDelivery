@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="so">
 <head>
@@ -175,10 +176,14 @@ textarea{height:80px;resize:vertical}
 
 <script type="module">
 import { auth, db } from "./firebase.js";
+
 import { onAuthStateChanged }
-  from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+
 import {
-  collection, addDoc, serverTimestamp
+  collection,
+  addDoc,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
 
 const $ = id => document.getElementById(id);
@@ -201,7 +206,9 @@ function render(){
   const box = $("cartItems");
   box.innerHTML = "";
 
-  const subtotal = cart.reduce((s,x) => s + (x.price * x.qty),0);
+  const subtotal = cart.reduce(
+    (s,x) => s + (Number(x.price) * Number(x.qty)),0
+  );
 
   $("subtotal").textContent = subtotal.toFixed(2);
   $("total").textContent = subtotal.toFixed(2);
@@ -223,6 +230,12 @@ function render(){
 }
 
 $("placeOrderBtn").onclick = async () => {
+
+  if(!me){
+    location.replace("login.html");
+    return;
+  }
+
   const fullName = $("fullName").value.trim();
   const phone = $("phone").value.trim();
   const address = $("address").value.trim();
@@ -257,42 +270,59 @@ $("placeOrderBtn").onclick = async () => {
   btn.textContent = "Sending...";
 
   try{
-    const subtotal = cart.reduce((s,x) => s + (x.price * x.qty),0);
+
+    const subtotal = cart.reduce(
+      (s,x) => s + (Number(x.price) * Number(x.qty)),0
+    );
 
     await addDoc(collection(db,"orders"),{
+
+      // Labadan field waxay la jaanqaadayaan
+      // Firestore Rules iyo qaybaha kale ee website-ka.
+      buyerId: me.uid,
       userId: me.uid,
+
       fullName,
       phone,
       address,
       city,
       notes,
       paymentMethod,
+
       items: cart,
       subtotal,
       total: subtotal,
+
       status: "pending",
       createdAt: serverTimestamp()
+
     });
 
     localStorage.removeItem("cart");
     render();
 
-    show("Dalabkaaga waa la diiwaan geliyay. Waad mahadsan tahay!","success");
+    show(
+      "Dalabkaaga waa la diiwaan geliyay. Waad mahadsan tahay!",
+      "success"
+    );
 
     setTimeout(() => {
       location.href = "home.html";
     },1500);
 
   }catch(error){
+
     console.error(error);
     show(error.message,"error");
 
     btn.disabled = false;
     btn.textContent = "Xaqiiji dalabka";
+
   }
 };
 
 onAuthStateChanged(auth,user => {
+
   if(!user){
     location.replace("login.html");
     return;
@@ -300,7 +330,9 @@ onAuthStateChanged(auth,user => {
 
   me = user;
   render();
+
 });
+
 </script>
 
 </body>
