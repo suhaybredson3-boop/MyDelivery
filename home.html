@@ -765,8 +765,7 @@ onAuthStateChanged(auth,async user=>{
 
  if(!user){
   favoriteIds.clear();
-  render();
-  loadAds();
+  location.replace("login.html");
   return;
  }
 
