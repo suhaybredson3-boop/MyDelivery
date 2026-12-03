@@ -1,0 +1,771 @@
+
+<!DOCTYPE html>
+<html lang="so">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#168b45">
+<title>Checkout — MY DELIVERY</title>
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f3faf5;
+ color:#222;
+ padding:60px 0 80px;
+}
+
+.hidden{display:none!important}
+button{font-family:inherit;cursor:pointer}
+
+svg{
+ width:21px;
+ height:21px;
+ stroke:currentColor;
+ fill:none;
+ stroke-width:2;
+ stroke-linecap:round;
+ stroke-linejoin:round;
+}
+
+.top{
+ position:fixed;
+ top:0;
+ left:0;
+ right:0;
+ height:56px;
+ background:#168b45;
+ color:white;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:0 12px;
+ z-index:20;
+}
+
+.brand{
+ font-size:16px;
+ font-weight:bold;
+ display:flex;
+ align-items:center;
+ gap:8px;
+}
+
+.brand-icon{
+ width:32px;
+ height:32px;
+ background:white;
+ color:#168b45;
+ border-radius:8px;
+ display:grid;
+ place-items:center;
+ font-weight:bold;
+}
+
+.top button{
+ border:0;
+ color:white;
+ background:#ffffff20;
+ padding:8px;
+ border-radius:8px;
+ display:flex;
+}
+
+main{
+ max-width:700px;
+ margin:auto;
+ padding:12px;
+}
+
+.heading{margin-bottom:12px}
+
+.heading h1{
+ color:#168b45;
+ font-size:20px;
+ margin:0 0 5px;
+}
+
+.heading p{
+ color:#777;
+ font-size:13px;
+ margin:0;
+}
+
+.card{
+ background:white;
+ border:1px solid #e8f2eb;
+ border-radius:13px;
+ padding:14px;
+ box-shadow:0 2px 8px #0000000d;
+ margin-bottom:12px;
+}
+
+.card h3{
+ margin:0 0 10px;
+ font-size:15px;
+ color:#168b45;
+}
+
+label{
+ display:block;
+ font-size:12px;
+ font-weight:bold;
+ margin-bottom:6px;
+}
+
+input,textarea,select{
+ width:100%;
+ padding:11px;
+ border:1px solid #e8f2eb;
+ border-radius:10px;
+ font-family:inherit;
+ font-size:14px;
+ outline:none;
+ background:#f8fbf9;
+}
+
+input:focus,textarea:focus,select:focus{
+ border-color:#168b45;
+}
+
+textarea{
+ height:80px;
+ resize:vertical;
+}
+
+.field{margin-bottom:12px}
+
+.summary-row{
+ display:flex;
+ justify-content:space-between;
+ gap:10px;
+ font-size:14px;
+ margin-bottom:8px;
+}
+
+.summary-row span:last-child{
+ text-align:right;
+}
+
+.total{
+ font-size:18px;
+ font-weight:bold;
+ color:#168b45;
+ border-top:1px solid #e8f2eb;
+ padding-top:10px;
+ margin-top:6px;
+}
+
+.btn{
+ width:100%;
+ border:0;
+ border-radius:10px;
+ padding:13px;
+ background:#168b45;
+ color:white;
+ font-weight:bold;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:8px;
+ margin-top:12px;
+}
+
+.btn.alt{
+ background:white;
+ color:#168b45;
+ border:1px solid #168b45;
+}
+
+.btn:disabled{
+ opacity:.6;
+ cursor:not-allowed;
+}
+
+.msg{
+ margin-bottom:12px;
+ padding:11px;
+ border-radius:10px;
+ font-size:13px;
+ display:none;
+ text-align:center;
+ line-height:1.6;
+}
+
+.msg.show{display:block}
+.msg.error{background:#ffe9e9;color:#b42323}
+.msg.success{background:#e4f8e9;color:#126b32}
+
+.empty{
+ text-align:center;
+ color:#888;
+ padding:35px 10px;
+ background:white;
+ border-radius:12px;
+ font-size:14px;
+}
+
+.bottom{
+ position:fixed;
+ bottom:0;
+ left:0;
+ right:0;
+ height:60px;
+ background:white;
+ display:flex;
+ justify-content:space-around;
+ align-items:center;
+ box-shadow:0 -2px 8px #0002;
+ z-index:20;
+}
+
+.bottom a{
+ flex:1;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:2px;
+ font-size:10px;
+ color:#777;
+ text-decoration:none;
+}
+
+.bottom .on{color:#168b45}
+
+.role-info{
+ padding:10px;
+ background:#f3faf5;
+ border-radius:9px;
+ color:#168b45;
+ font-size:12px;
+ margin-bottom:12px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="top">
+
+ <button onclick="location.href='cart.html'" aria-label="Cart">
+  <svg viewBox="0 0 24 24">
+   <path d="m15 18-6-6 6-6"/>
+  </svg>
+ </button>
+
+ <div class="brand">
+  <div class="brand-icon">MD</div>
+  Checkout
+ </div>
+
+ <button onclick="location.href='profile.html'" aria-label="Profile">
+  <svg viewBox="0 0 24 24">
+   <circle cx="12" cy="8" r="4"/>
+   <path d="M4 21c0-4 4-7 8-7s8 3 8 7"/>
+  </svg>
+ </button>
+
+</div>
+
+<main>
+
+ <div class="heading">
+  <h1>Samee dalab</h1>
+  <p>Buuxi macluumaadka dalabkaaga, ka dibna xaqiiji.</p>
+ </div>
+
+ <div id="msg" class="msg"></div>
+
+ <div class="empty hidden" id="empty">
+  Cart-kaagu waa madhan.
+ </div>
+
+ <div id="checkoutContent" class="hidden">
+
+  <div class="role-info" id="roleInfo">
+   Hubinta account-ka...
+  </div>
+
+  <div class="card">
+
+   <h3>Macluumaadka dalabka</h3>
+
+   <div class="field">
+    <label for="fullName">Magaca buuxa</label>
+    <input id="fullName" placeholder="Magacaaga">
+   </div>
+
+   <div class="field">
+    <label for="phone">Telefoon</label>
+    <input id="phone" type="tel" placeholder="Telefoonkaaga">
+   </div>
+
+   <div class="field">
+    <label for="address">Address</label>
+    <input id="address" placeholder="Address-kaaga">
+   </div>
+
+   <div class="field">
+    <label for="city">Magaalo</label>
+    <input id="city" value="Hargeysa">
+   </div>
+
+   <div class="field">
+    <label for="notes">Faallo dheeraad ah</label>
+    <textarea id="notes" placeholder="Faallo dheeraad ah"></textarea>
+   </div>
+
+  </div>
+
+  <div class="card">
+
+   <h3>Alaabta cart-ka</h3>
+
+   <div id="cartItems"></div>
+
+   <div class="summary-row">
+    <span>Wadarta alaabta</span>
+    <span id="subtotal">$0.00</span>
+   </div>
+
+   <div class="summary-row">
+    <span>Delivery</span>
+    <span id="deliveryFee">$0.00</span>
+   </div>
+
+   <div class="summary-row total">
+    <span>Wadarta</span>
+    <span id="total">$0.00</span>
+   </div>
+
+  </div>
+
+  <div class="card">
+
+   <h3>Payment</h3>
+
+   <div class="field">
+    <label for="paymentMethod">Habka lacag bixinta</label>
+
+    <select id="paymentMethod">
+     <option value="cash">Cash on delivery</option>
+     <option value="mobile">Mobile money</option>
+    </select>
+   </div>
+
+   <button class="btn" id="placeOrderBtn" disabled>
+    <svg viewBox="0 0 24 24">
+     <path d="M20 6 9 17l-5-5"/>
+    </svg>
+    Xaqiiji dalabka
+   </button>
+
+   <button class="btn alt" onclick="location.href='cart.html'">
+    Cart-ka ku noqo
+   </button>
+
+  </div>
+
+ </div>
+
+</main>
+
+<nav class="bottom">
+
+ <a href="home.html">
+  <svg viewBox="0 0 24 24">
+   <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>
+  </svg>
+  Home
+ </a>
+
+ <a href="cart.html" class="on">
+  <svg viewBox="0 0 24 24">
+   <circle cx="9" cy="21" r="1"/>
+   <circle cx="20" cy="21" r="1"/>
+   <path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>
+  </svg>
+  Cart
+ </a>
+
+ <a href="profile.html">
+  <svg viewBox="0 0 24 24">
+   <circle cx="12" cy="8" r="4"/>
+   <path d="M4 21c0-4 4-7 8-7s8 3 8 7"/>
+  </svg>
+  Profile
+ </a>
+
+</nav>
+
+<script type="module">
+import { auth, db } from "./firebase.js";
+
+import {
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+
+import {
+  collection,
+  addDoc,
+  serverTimestamp,
+  doc,
+  getDoc
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+
+let me = null;
+let myRole = null;
+let profileReady = false;
+let sending = false;
+
+const DELIVERY_FEE = 0;
+
+function show(message, type) {
+  const box = $("msg");
+  box.textContent = message;
+  box.className = "msg show " + type;
+}
+
+function getCart() {
+  try {
+    const cart = JSON.parse(
+      localStorage.getItem("cart") || "[]"
+    );
+    return Array.isArray(cart) ? cart : [];
+  } catch {
+    return [];
+  }
+}
+
+function render() {
+  const cart = getCart();
+  const box = $("cartItems");
+
+  box.innerHTML = "";
+
+  if (!cart.length) {
+    $("checkoutContent").classList.add("hidden");
+    $("empty").classList.remove("hidden");
+    return;
+  }
+
+  $("checkoutContent").classList.remove("hidden");
+  $("empty").classList.add("hidden");
+
+  cart.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "summary-row";
+
+    const name = document.createElement("span");
+    name.textContent =
+      (item.name || item.title || "Product") +
+      " x" + Number(item.qty);
+
+    const price = document.createElement("span");
+    price.textContent =
+      "$" +
+      (
+        Number(item.price || 0) *
+        Number(item.qty || 0)
+      ).toFixed(2);
+
+    row.append(name, price);
+    box.append(row);
+  });
+
+  const subtotal = cart.reduce((sum, item) => {
+    return sum +
+      Number(item.price || 0) *
+      Number(item.qty || 0);
+  }, 0);
+
+  $("subtotal").textContent =
+    "$" + subtotal.toFixed(2);
+
+  $("deliveryFee").textContent =
+    "$" + DELIVERY_FEE.toFixed(2);
+
+  $("total").textContent =
+    "$" + (subtotal + DELIVERY_FEE).toFixed(2);
+}
+
+async function verifyProducts(cart) {
+  const verifiedItems = [];
+  const sellerIds = new Set();
+
+  for (const item of cart) {
+    const productId = item.productId || item.id;
+
+    if (!productId || typeof productId !== "string") {
+      throw new Error(
+        "Alaab cart-ka ku jirta ma laha Product ID sax ah."
+      );
+    }
+
+    const productRef = doc(db, "products", productId);
+    const productSnap = await getDoc(productRef);
+
+    if (!productSnap.exists()) {
+      throw new Error(
+        "Alaab lama helin. Ka saar Cart-ka oo dib u geli."
+      );
+    }
+
+    const product = productSnap.data();
+
+    // Alaabta MY DELIVERY waa inay leedahay sellerId sax ah
+    const sellerId = product.sellerId;
+
+    if (!sellerId || typeof sellerId !== "string") {
+      throw new Error(
+        "Xogta milkiilaha alaabta lama helin."
+      );
+    }
+
+    // Seller ma iibsan karo alaabtiisa
+    if (myRole === "seller" && sellerId === me.uid) {
+      throw new Error(
+        "Ma dalban kartid alaabta shirkaddaada. Ka saar Cart-ka."
+      );
+    }
+
+    const qty = Number(item.qty);
+
+    if (!Number.isInteger(qty) || qty < 1) {
+      throw new Error(
+        "Tirada alaabta qaarkeed sax ma aha."
+      );
+    }
+
+    const price = Number(product.price);
+
+    if (!Number.isFinite(price) || price <= 0) {
+      throw new Error(
+        "Qiimaha alaabta qaarkeed sax ma aha."
+      );
+    }
+
+    if (
+      product.blocked === true ||
+      product.active === false
+    ) {
+      throw new Error(
+        "Alaab ka mid ah Cart-ka hadda lama iibinayo."
+      );
+    }
+
+    sellerIds.add(sellerId);
+
+    verifiedItems.push({
+      productId,
+      sellerId,
+      name: product.name || product.title || "Product",
+      price,
+      qty,
+      image: product.imageUrl || product.image || ""
+    });
+  }
+
+  return {
+    items: verifiedItems,
+    sellerIds: [...sellerIds]
+  };
+}
+
+$("placeOrderBtn").addEventListener("click", async () => {
+  if (sending) return;
+
+  if (!me || !profileReady) {
+    show("Sug inta account-kaaga la hubinayo.", "error");
+    return;
+  }
+
+  const fullName = $("fullName").value.trim();
+  const phone = $("phone").value.trim();
+  const address = $("address").value.trim();
+  const city = $("city").value.trim();
+  const notes = $("notes").value.trim();
+  const paymentMethod = $("paymentMethod").value;
+
+  const cart = getCart();
+
+  if (!fullName) {
+    show("Fadlan geli magacaaga.", "error");
+    return;
+  }
+
+  if (!phone) {
+    show("Fadlan geli telefoonkaaga.", "error");
+    return;
+  }
+
+  if (!address) {
+    show("Fadlan geli address-kaaga.", "error");
+    return;
+  }
+
+  if (!city) {
+    show("Fadlan geli magaaladaada.", "error");
+    return;
+  }
+
+  if (!cart.length) {
+    show("Cart-kaagu waa madhan.", "error");
+    return;
+  }
+
+  const btn = $("placeOrderBtn");
+
+  sending = true;
+  btn.disabled = true;
+  btn.textContent = "Hubinta alaabta...";
+
+  try {
+    // Hubi alaab kasta adigoo Firestore ka akhrinaya
+    const result = await verifyProducts(cart);
+
+    const verifiedItems = result.items;
+    const sellerIds = result.sellerIds;
+
+    const subtotal = verifiedItems.reduce(
+      (sum, item) => sum + item.price * item.qty,
+      0
+    );
+
+    const total = subtotal + DELIVERY_FEE;
+
+    btn.textContent = "Dirista dalabka...";
+
+    // Kaydi dalabka guud
+    const orderData = {
+      buyerId: me.uid,
+      userId: me.uid,
+
+      customerRole: myRole,
+
+      fullName,
+      customer: fullName,
+      phone,
+      address,
+      city,
+      notes,
+
+      paymentMethod,
+
+      items: verifiedItems,
+      sellerIds: sellerIds,
+
+      subtotal,
+      deliveryFee: DELIVERY_FEE,
+      total,
+
+      status: "pending",
+      createdAt: serverTimestamp()
+    };
+
+    const orderRef = await addDoc(
+      collection(db, "orders"),
+      orderData
+    );
+
+    localStorage.removeItem("cart");
+
+    render();
+
+    show(
+      "Dalabkaaga waa la diiwaangeliyey. Lambarka dalabka: " +
+      orderRef.id.slice(0, 8),
+      "success"
+    );
+
+    btn.textContent = "Dalabka waa la diray";
+
+    setTimeout(() => {
+      location.href = "home.html";
+    }, 2500);
+
+  } catch (error) {
+    console.error("Checkout error:", error);
+
+    show(
+      error.message ||
+      "Dalabka lama dirin. Fadlan mar kale isku day.",
+      "error"
+    );
+
+    sending = false;
+    btn.disabled = false;
+    btn.textContent = "Xaqiiji dalabka";
+  }
+});
+
+onAuthStateChanged(auth, async user => {
+  if (!user) {
+    location.replace("login.html");
+    return;
+  }
+
+  me = user;
+
+  try {
+    const userSnap = await getDoc(
+      doc(db, "users", user.uid)
+    );
+
+    if (!userSnap.exists()) {
+      show("Xogta account-kaaga lama helin.", "error");
+      return;
+    }
+
+    const data = userSnap.data();
+
+    myRole = data.role || data.accountType;
+
+    if (myRole !== "buyer" && myRole !== "seller") {
+      show(
+        "Account-kan looma oggola inuu dalab sameeyo.",
+        "error"
+      );
+      return;
+    }
+
+    if (
+      myRole === "seller" &&
+      data.blocked === true
+    ) {
+      show(
+        "Account-ka Seller-ka waa la xannibay.",
+        "error"
+      );
+      return;
+    }
+
+    profileReady = true;
+
+    $("roleInfo").textContent =
+      myRole === "seller"
+        ? "Seller: Waxaad dalban kartaa alaabta Sellers-ka kale, laakiin ma dalban kartid alaabtaada."
+        : "Buyer: Waxaad dalban kartaa alaabta dukaamada.";
+
+    render();
+
+    $("placeOrderBtn").disabled = false;
+
+  } catch (error) {
+    console.error("Account error:", error);
+
+    show(
+      "Xogta account-ka lama akhrin karin. Hubi Firestore Rules.",
+      "error"
+    );
+  }
+});
+</script>
+
+</body>
+</html>
