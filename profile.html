@@ -1,0 +1,1177 @@
+
+<!DOCTYPE html>
+<html lang="so">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#168b45">
+<title>My Profile — MY DELIVERY</title>
+
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js" defer></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--bg,#f4f8f5);color:var(--text,#17251c);padding-bottom:80px}
+button,input,textarea{font:inherit}
+button{cursor:pointer;border:0}
+.hidden{display:none!important}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.container{max-width:850px;margin:auto}
+
+/* TOP BAR */
+.topbar{height:65px;background:var(--card);display:flex;align-items:center;justify-content:space-between;padding:0 17px;position:sticky;top:0;z-index:20;border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800}
+.brand span{color:var(--green)}
+.brand-mark{width:43px;height:43px;border-radius:13px;background:var(--green);color:white;display:grid;place-items:center;font-size:20px}
+.icon-btn{width:43px;height:43px;border-radius:13px;background:var(--soft);color:var(--text);display:grid;place-items:center}
+
+/* SIDEBAR */
+.shade{position:fixed;inset:0;background:#0007;z-index:40}
+.sidebar{position:fixed;z-index:41;top:0;left:0;bottom:0;width:290px;max-width:86%;background:var(--card);color:var(--text);padding:20px 15px;transform:translateX(-105%);transition:.25s;overflow-y:auto;box-shadow:10px 0 30px #0001}
+.sidebar.open{transform:translateX(0)}
+.side-head{display:flex;justify-content:space-between;align-items:center;padding:5px 3px 18px;border-bottom:1px solid var(--border)}
+.side-title{font-size:17px;font-weight:800}
+.side-title span{color:var(--green)}
+.side-close{width:35px;height:35px;border-radius:10px;background:var(--soft);color:var(--text)}
+.side-label{color:var(--muted);font-size:10px;font-weight:800;letter-spacing:1px;margin:22px 10px 9px}
+.menu-btn{display:flex;align-items:center;gap:13px;width:100%;padding:12px 11px;border-radius:11px;background:transparent;color:var(--text);text-align:left;font-size:13px;font-weight:600;margin:3px 0}
+.menu-btn svg{color:var(--muted)}
+.menu-btn:hover,.menu-btn.active{background:var(--soft);color:var(--green)}
+.menu-btn.active svg{color:var(--green)}
+.menu-btn.danger,.menu-btn.danger svg{color:var(--danger)}
+
+/* PROFILE */
+.profile-card{background:var(--card);margin:17px 12px 12px;border-radius:19px;overflow:hidden;border:1px solid var(--border)}
+.cover{height:190px;background:linear-gradient(120deg,#168b45,#79c995);background-size:cover;background-position:center}
+.profile-main{padding:0 20px 19px;position:relative}
+.avatar-wrap{width:112px;height:112px;border-radius:50%;border:5px solid var(--card);background:var(--soft);margin-top:-57px;position:relative}
+.avatar{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.profile-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:10px}
+.name-area{min-width:0}
+.name-area h1{font-size:21px;overflow-wrap:anywhere}
+.email{font-size:12px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}
+.role-tag{display:inline-block;background:var(--soft);color:var(--green);font-size:11px;font-weight:700;padding:6px 11px;border-radius:20px;margin-top:9px}
+.edit-profile-btn{display:flex;align-items:center;gap:7px;padding:12px 13px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:12px;font-size:12px;font-weight:700;white-space:nowrap}
+.edit-profile-btn svg{width:16px;color:var(--green)}
+.bio{margin-top:15px;font-size:13px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
+.info-row{display:flex;flex-wrap:wrap;gap:15px;margin-top:14px;color:var(--muted);font-size:12px}
+.info-item{display:flex;align-items:center;gap:6px}
+.info-item svg{width:16px;color:var(--green)}
+.stats{display:flex;flex-wrap:wrap;gap:22px;margin-top:19px;padding-top:16px;border-top:1px solid var(--border)}
+.stat{font-size:12px;color:var(--muted)}
+.stat strong{color:var(--text);font-size:15px;margin-right:3px}
+
+/* CONTENT */
+.content{padding:0 12px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 13px}
+.section-head h2{font-size:18px}
+.products-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.product-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;min-width:0}
+.product-image{width:100%;height:145px;object-fit:cover;background:var(--soft);display:block}
+.product-info{padding:11px}
+.product-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.product-price{color:var(--green);font-size:13px;font-weight:800;margin-top:7px}
+.product-meta{font-size:10px;color:var(--muted);margin-top:5px}
+.empty{background:var(--card);border:1px dashed var(--border);border-radius:15px;padding:30px 15px;text-align:center;color:var(--muted);font-size:13px;grid-column:1/-1}
+.empty h3{font-size:15px;color:var(--text);margin-bottom:7px}
+.empty p{line-height:1.5;overflow-wrap:anywhere}
+.list-card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:13px;margin-bottom:9px;display:flex;align-items:center;gap:11px}
+.list-avatar{width:43px;height:43px;border-radius:50%;object-fit:cover;background:var(--soft)}
+.list-info{flex:1;min-width:0}
+.list-info strong{font-size:13px;display:block}
+.list-info small{font-size:11px;color:var(--muted)}
+.order-total{font-size:12px;font-weight:800;color:var(--green)}
+.loading{text-align:center;padding:35px;color:var(--muted);font-size:13px}
+
+/* EDIT PROFILE */
+.overlay{position:fixed;inset:0;background:#0008;z-index:60;display:none;align-items:center;justify-content:center;padding:12px}
+.overlay.show{display:flex}
+.modal{width:100%;max-width:490px;max-height:92vh;overflow-y:auto;background:var(--card);color:var(--text);border-radius:18px;padding:19px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.modal-head h2{font-size:19px}
+.modal-subtitle{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:17px}
+.close-modal{width:35px;height:35px;border-radius:10px;background:var(--soft);color:var(--text)}
+
+/* PROFILE IMAGE AND COVER CONTROLS */
+.media-tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:19px}
+.media-tool-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 8px;border:1px solid var(--border);border-radius:11px;background:var(--soft);color:var(--text);font-size:11px;font-weight:700}
+.media-tool-btn svg{width:18px;height:18px;color:var(--green)}
+.media-tool-btn:active{transform:scale(.98)}
+.edit-section-title{font-size:12px;font-weight:800;color:var(--green);margin:20px 0 12px;padding-bottom:9px;border-bottom:1px solid var(--border)}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:700;margin-bottom:7px}
+.field input,.field textarea{width:100%;border:1px solid var(--border);color:var(--text);border-radius:10px;padding:13px;font-size:13px;outline:none;background:var(--bg)}
+.field input:focus,.field textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #168b4515}
+.field textarea{resize:vertical;min-height:85px}
+.field small{display:block;font-size:10px;color:var(--muted);margin-top:5px}
+.modal-actions{display:flex;gap:9px;margin-top:20px;position:sticky;bottom:-19px;background:var(--card);padding:13px 0 2px}
+.modal-actions button{flex:1;padding:13px;border-radius:11px;font-weight:700}
+.cancel-btn{background:var(--soft);color:var(--text)}
+.save-btn{background:var(--green);color:white}
+.save-btn:disabled{opacity:.6;cursor:not-allowed}
+.message{font-size:12px;margin-top:10px;color:var(--green);overflow-wrap:anywhere}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:67px;background:var(--card);border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:center;z-index:25}
+.bottom-nav a{text-decoration:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;font-weight:600}
+.bottom-nav a.current{color:var(--green)}
+
+@media(min-width:650px){.products-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.cover{height:210px}}
+@media(max-width:380px){.profile-heading{flex-wrap:wrap}.edit-profile-btn{padding:9px}.stats{gap:13px}.media-tool-btn{font-size:10px}}
+html[data-theme="dark"] .avatar-wrap{border-color:var(--card)}
+html[data-theme="dark"] .role-tag{background:var(--soft);color:var(--green)}
+/* PROFILE DARK AND LIGHT THEME FIX */
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.topbar,
+.sidebar,
+.profile-card,
+.product-card,
+.list-card,
+.modal,
+.bottom-nav {
+  background: var(--card);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.icon-btn,
+.side-close,
+.close-modal,
+.media-tool-btn,
+.cancel-btn {
+  background: var(--soft);
+  color: var(--text);
+}
+
+.field input,
+.field textarea {
+  background: var(--card);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--muted);
+}
+
+.empty {
+  background: var(--card);
+  color: var(--muted);
+  border-color: var(--border);
+}
+
+.empty h3,
+.name-area h1,
+.section-head h2,
+.stat strong {
+  color: var(--text);
+}
+
+html[data-theme="dark"] .cover {
+  background-image: linear-gradient(120deg,#106b35,#20372a);
+}
+
+html[data-theme="dark"] .avatar-wrap {
+  border-color: var(--card);
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+ <button class="icon-btn" id="menuBtn" aria-label="Open menu">
+  <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+ </button>
+ <div class="brand"><div class="brand-mark">M</div>MY <span>DELIVERY</span></div>
+</header>
+
+<div class="shade hidden" id="shade"></div>
+
+<aside class="sidebar" id="side">
+ <div class="side-head">
+  <div class="side-title">MY <span>DELIVERY</span></div>
+  <button class="side-close" id="sideClose"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+ </div>
+
+ <div class="side-label">MY ACCOUNT</div>
+ <button class="menu-btn" id="menuProfile">Profile</button>
+ <button class="menu-btn" id="menuProducts">My Products</button>
+ <button class="menu-btn" id="menuFollowing">Following</button>
+ <button class="menu-btn" id="menuFollowers">Followers</button>
+ <button class="menu-btn" id="menuOrders">Orders</button>
+ <button class="menu-btn" id="menuNotifs">Notifications</button>
+
+ <div class="side-label">PROFILE TOOLS</div>
+ <button class="menu-btn" id="menuEdit">Edit Profile</button>
+ <button class="menu-btn" id="menuPhoto">Change Logo / Photo</button>
+ <button class="menu-btn" id="menuCover">Change Cover Photo</button>
+
+ <div class="side-label">ACCOUNT</div>
+ <button class="menu-btn" id="menuSettings">Settings</button>
+ <button class="menu-btn danger" id="menuLogout">Logout</button>
+</aside>
+
+<main class="container">
+
+ <section class="profile-card" id="profileSec">
+  <div class="cover" id="coverArea"></div>
+
+  <div class="profile-main">
+   <div class="avatar-wrap">
+    <img class="avatar" id="profileImage" alt="Profile photo">
+   </div>
+
+   <div class="profile-heading">
+    <div class="name-area">
+     <h1 id="displayName">Loading profile...</h1>
+     <div class="email" id="displayEmail"></div>
+     <span class="role-tag" id="roleTag">Account</span>
+    </div>
+
+    <button class="edit-profile-btn" id="openEdit">
+     <svg viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 15z"/></svg>
+     Edit Profile
+    </button>
+   </div>
+
+   <p class="bio" id="displayBio"></p>
+
+   <div class="info-row">
+    <div class="info-item">
+     <svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg>
+     <span id="displayLoc">Location not added</span>
+    </div>
+    <div class="info-item">
+     <svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-3 2a15 15 0 0 0 6 6l2-3 5 2v4c0 1-1 2-2 2A17 17 0 0 1 3 5c0-1 1-2 2-2z"/></svg>
+     <span id="displayPhone">Phone not added</span>
+    </div>
+   </div>
+
+   <div class="stats">
+    <div class="stat"><strong id="productCount">0</strong> Products</div>
+    <div class="stat"><strong id="orderCount">0</strong> Orders</div>
+    <div class="stat"><strong id="followingCount">0</strong> Following</div>
+    <div class="stat"><strong id="followerCount">0</strong> Followers</div>
+   </div>
+  </div>
+ </section>
+
+ <div class="content">
+  <section id="productsSec" class="hidden">
+   <div class="section-head"><h2>My Products</h2></div>
+   <div class="products-grid" id="myProducts"><div class="loading">Loading products...</div></div>
+  </section>
+
+  <section id="followingSec" class="hidden">
+   <div class="section-head"><h2>Following</h2></div>
+   <div id="followingList"></div>
+  </section>
+
+  <section id="followersSec" class="hidden">
+   <div class="section-head"><h2>Followers</h2></div>
+   <div id="followersList"></div>
+  </section>
+
+  <section id="ordersSec" class="hidden">
+   <div class="section-head"><h2>My Orders</h2></div>
+   <div id="ordersList"></div>
+  </section>
+
+  <section id="notifsSec" class="hidden">
+   <div class="section-head"><h2>Notifications</h2></div>
+   <div id="notificationsList"></div>
+  </section>
+ </div>
+</main>
+
+<!-- EDIT PROFILE -->
+<div class="overlay" id="editOverlay">
+ <div class="modal">
+
+  <div class="modal-head">
+   <h2>Edit Profile</h2>
+   <button class="close-modal" id="closeEdit">
+    <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>
+   </button>
+  </div>
+
+  <p class="modal-subtitle">Halkan waxaad ka beddeli kartaa sawirka profile-ka, cover/background-ka iyo xogta account-kaaga.</p>
+
+  <!-- PROFILE PHOTO AND COVER -->
+  <div class="media-tools">
+
+   <button type="button" class="media-tool-btn" id="editPhotoBtn">
+    <svg viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="4"/></svg>
+    Change Profile Photo
+   </button>
+
+   <button type="button" class="media-tool-btn" id="editCoverBtn">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>
+    Change Cover
+   </button>
+
+  </div>
+
+  <form id="editForm">
+
+   <div class="edit-section-title">PERSONAL INFORMATION</div>
+
+   <div class="field">
+    <label for="editName">Full name</label>
+    <input id="editName" maxlength="60" placeholder="Enter your full name">
+   </div>
+
+   <div class="field">
+    <label for="editBio">Bio / About</label>
+    <textarea id="editBio" maxlength="250" placeholder="Tell people about yourself or your store"></textarea>
+    <small>Maximum 250 characters.</small>
+   </div>
+
+   <div class="edit-section-title">BUSINESS INFORMATION</div>
+
+   <div class="field">
+    <label for="editCompany">Business / Store name</label>
+    <input id="editCompany" maxlength="70" placeholder="Enter business name">
+   </div>
+
+   <div class="field">
+    <label for="editCategory">Business category</label>
+    <input id="editCategory" maxlength="60" placeholder="Food, Electronics, Clothing...">
+   </div>
+
+   <div class="edit-section-title">CONTACT INFORMATION</div>
+
+   <div class="field">
+    <label for="editPhone">Phone number</label>
+    <input id="editPhone" type="tel" maxlength="25" placeholder="Enter phone number">
+   </div>
+
+   <div class="field">
+    <label for="editCity">City</label>
+    <input id="editCity" maxlength="50" placeholder="Enter city">
+   </div>
+
+   <div class="field">
+    <label for="editAddress">Address</label>
+    <input id="editAddress" maxlength="120" placeholder="Enter address">
+   </div>
+
+   <div class="modal-actions">
+    <button type="button" class="cancel-btn" id="cancelEdit">Cancel</button>
+    <button type="submit" class="save-btn" id="saveBtn">Save Changes</button>
+   </div>
+
+   <p class="message" id="editMessage"></p>
+  </form>
+ </div>
+</div>
+
+<input type="file" id="photoInput" accept="image/*" hidden>
+<input type="file" id="coverInput" accept="image/*" hidden>
+
+<nav class="bottom-nav">
+ <a href="home.html">
+  <svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg>
+  Home
+ </a>
+ <a href="cart.html">
+  <svg viewBox="0 0 24 24"><path d="M3 3h2l2.5 12h11L21 7H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+  Cart
+ </a>
+ <a href="profile.html" class="current">
+  <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg>
+  Profile
+ </a>
+</nav>
+
+<script type="module">
+import {auth,db} from "./firebase.js";
+
+import {
+ onAuthStateChanged,
+ signOut
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+
+import {
+ doc,getDoc,setDoc,collection,getDocs,query,where,
+ collectionGroup,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+const ADMIN_EMAIL = "suhaybredson3@gmail.com";
+
+let me = null;
+let userData = {};
+let isSeller = false;
+let isAdmin = false;
+let canManageStore = false;
+
+const sections = [
+ "productsSec","followingSec","followersSec","ordersSec","notifsSec"
+];
+
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g,char=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+ })[char]);
+}
+
+function showSection(id){
+ $("profileSec").classList.toggle("hidden",id !== "profileSec");
+
+ sections.forEach(section=>{
+  $(section).classList.toggle("hidden",section !== id);
+ });
+
+ document.querySelectorAll(".menu-btn").forEach(btn=>{
+  btn.classList.remove("active");
+ });
+
+ const active = {
+  profileSec:"menuProfile",
+  productsSec:"menuProducts",
+  followingSec:"menuFollowing",
+  followersSec:"menuFollowers",
+  ordersSec:"menuOrders",
+  notifsSec:"menuNotifs"
+ }[id];
+
+ if(active && $(active)) $(active).classList.add("active");
+
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function toggleSide(open){
+ $("side").classList.toggle("open",open);
+ $("shade").classList.toggle("hidden",!open);
+}
+
+function closeSide(){toggleSide(false)}
+
+function getPhoto(){
+ return userData.photo || userData.photoURL || userData.photoUrl || "";
+}
+
+/* PROFILE DISPLAY */
+function paintProfile(){
+
+ const name =
+  userData.companyName ||
+  userData.fullName ||
+  me.displayName ||
+  "MY DELIVERY User";
+
+ $("displayName").textContent = name;
+ $("displayEmail").textContent = me.email || "";
+ $("displayPhone").textContent = userData.phone || "Phone not added";
+
+ $("displayLoc").textContent =
+  [userData.city,userData.address].filter(Boolean).join(", ") ||
+  "Location not added";
+
+ $("displayBio").textContent =
+  userData.description || userData.bio || "Welcome to my profile.";
+
+ $("roleTag").textContent =
+  isAdmin ? "Super Admin" : isSeller ? "Seller" : "Buyer";
+
+ const fallback = "data:image/svg+xml," + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150"><rect width="100%" height="100%" fill="#e5f4e9"/><text x="50%" y="55%" text-anchor="middle" font-size="55" fill="#168b45">M</text></svg>'
+ );
+
+ $("profileImage").src = getPhoto() || fallback;
+
+ $("coverArea").style.backgroundImage =
+  userData.coverPhoto
+   ? `url("${userData.coverPhoto}")`
+   : "linear-gradient(120deg,#168b45,#79c995)";
+
+ ["menuProducts","menuFollowers"].forEach(id=>{
+  $(id).classList.toggle("hidden",!canManageStore);
+ });
+
+ ["menuFollowing","menuOrders","menuNotifs"].forEach(id=>{
+  $(id).classList.toggle("hidden",isAdmin);
+ });
+
+ $("productCount").textContent = "0";
+ $("orderCount").textContent = "0";
+ $("followingCount").textContent = "0";
+ $("followerCount").textContent = "0";
+
+ loadCounts();
+ showSection("profileSec");
+
+ if(canManageStore) loadMyProducts();
+}
+
+/* IMAGE COMPRESSION */
+function compressImage(file,maxWidth=700,quality=.68,maxChars=220000){
+ return new Promise((resolve,reject)=>{
+  const reader = new FileReader();
+
+  reader.onload = event=>{
+   const image = new Image();
+
+   image.onload = ()=>{
+    const canvas = document.createElement("canvas");
+    let width = image.width;
+    let height = image.height;
+
+    if(width > maxWidth){
+     height = Math.round(height * maxWidth / width);
+     width = maxWidth;
+    }
+
+    canvas.width = width;
+    canvas.height = height;
+
+    const context = canvas.getContext("2d");
+    context.drawImage(image,0,0,width,height);
+
+    let q = quality;
+    let result = canvas.toDataURL("image/jpeg",q);
+
+    while(result.length > maxChars && q > .25){
+     q -= .08;
+     result = canvas.toDataURL("image/jpeg",q);
+    }
+
+    if(result.length > maxChars){
+     reject(new Error("Sawirku aad buu u weyn yahay. Dooro sawir ka yar."));
+     return;
+    }
+
+    resolve(result);
+   };
+
+   image.onerror = ()=>reject(new Error("Sawirka lama akhrin karin."));
+   image.src = event.target.result;
+  };
+
+  reader.onerror = ()=>reject(new Error("File-ka lama akhrin karin."));
+  reader.readAsDataURL(file);
+ });
+}
+
+/* CHANGE PHOTO */
+async function handlePhoto(file){
+ if(!file || !me) return;
+
+ if(!file.type.startsWith("image/")){
+  alert("Fadlan dooro sawir sax ah.");
+  return;
+ }
+
+ try{
+  const imageData = await compressImage(file,600,.65,220000);
+
+  await setDoc(doc(db,"users",me.uid),{
+   photo:imageData,
+   photoURL:imageData,
+   updatedAt:serverTimestamp()
+  },{merge:true});
+
+  userData.photo = imageData;
+  userData.photoURL = imageData;
+
+  paintProfile();
+  $("editMessage").textContent = "Profile photo waa la beddelay.";
+
+ }catch(error){
+  alert(error.message);
+ }
+}
+
+/* CHANGE COVER */
+async function handleCover(file){
+ if(!file || !me) return;
+
+ if(!file.type.startsWith("image/")){
+  alert("Fadlan dooro sawir sax ah.");
+  return;
+ }
+
+ try{
+  const imageData = await compressImage(file,1000,.60,220000);
+
+  await setDoc(doc(db,"users",me.uid),{
+   coverPhoto:imageData,
+   updatedAt:serverTimestamp()
+  },{merge:true});
+
+  userData.coverPhoto = imageData;
+  paintProfile();
+
+  $("editMessage").textContent = "Cover/background waa la beddelay.";
+
+ }catch(error){
+  alert(error.message);
+ }
+}
+
+/* EDIT PROFILE */
+function openEdit(){
+
+ $("editName").value = userData.fullName || "";
+ $("editCompany").value = userData.companyName || "";
+
+ $("editBio").value =
+  userData.description || userData.bio || "";
+
+ $("editPhone").value = userData.phone || "";
+ $("editCity").value = userData.city || "";
+ $("editAddress").value = userData.address || "";
+
+ $("editCategory").value =
+  userData.companyType || userData.category || "";
+
+ $("editMessage").textContent = "";
+ $("editOverlay").classList.add("show");
+}
+
+function closeEdit(){
+ $("editOverlay").classList.remove("show");
+}
+
+$("editForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+
+ if(!me) return;
+
+ const saveBtn = $("saveBtn");
+ saveBtn.disabled = true;
+ saveBtn.textContent = "Saving...";
+ $("editMessage").textContent = "";
+
+ try{
+  const updates = {
+   fullName:$("editName").value.trim(),
+   companyName:$("editCompany").value.trim(),
+   description:$("editBio").value.trim(),
+   phone:$("editPhone").value.trim(),
+   city:$("editCity").value.trim(),
+   address:$("editAddress").value.trim(),
+   companyType:$("editCategory").value.trim(),
+   updatedAt:serverTimestamp()
+  };
+
+  await setDoc(
+   doc(db,"users",me.uid),
+   updates,
+   {merge:true}
+  );
+
+  userData = {...userData,...updates};
+
+  paintProfile();
+  closeEdit();
+
+  alert("Profile-kaaga waa la cusboonaysiiyey.");
+
+ }catch(error){
+  console.error("Profile update error:",error);
+  $("editMessage").textContent = "Save failed: " + error.message;
+
+ }finally{
+  saveBtn.disabled = false;
+  saveBtn.textContent = "Save Changes";
+ }
+});
+
+/* LOAD MY PRODUCTS */
+async function loadMyProducts(){
+
+ const container = $("myProducts");
+ container.innerHTML = '<div class="loading">Loading your products...</div>';
+
+ if(!me || !canManageStore) return;
+
+ try{
+  const productsQuery = query(
+   collection(db,"products"),
+   where("sellerId","==",me.uid)
+  );
+
+  const snap = await getDocs(productsQuery);
+  $("productCount").textContent = snap.size;
+
+  if(snap.empty){
+   container.innerHTML = `
+    <div class="empty">
+     <h3>No products yet</h3>
+     <p>Alaab aad soo gelisay weli lagama helin account-kan.</p>
+    </div>`;
+   return;
+  }
+
+  container.innerHTML = "";
+
+  snap.forEach(item=>{
+   const p = item.data();
+   const image = p.imageUrl || p.image || p.photoURL || "";
+   const name = p.name || p.title || "Unnamed product";
+   const price = p.price ?? "";
+
+   const card = document.createElement("article");
+   card.className = "product-card";
+
+   const img = document.createElement("img");
+   img.className = "product-image";
+   img.alt = name;
+   img.loading = "lazy";
+
+   img.src = image || (
+    "data:image/svg+xml," + encodeURIComponent(
+     '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"><rect width="100%" height="100%" fill="#edf4ef"/><text x="50%" y="50%" text-anchor="middle" fill="#168b45" font-size="18">No Image</text></svg>'
+    )
+   );
+
+   const info = document.createElement("div");
+   info.className = "product-info";
+
+   const title = document.createElement("div");
+   title.className = "product-name";
+   title.textContent = name;
+
+   const priceEl = document.createElement("div");
+   priceEl.className = "product-price";
+   priceEl.textContent = `${price} ${p.currency || ""}`;
+
+   const meta = document.createElement("div");
+   meta.className = "product-meta";
+   meta.textContent = `${p.category || "Product"} · ${p.status || "Available"}`;
+
+   info.append(title,priceEl,meta);
+   card.append(img,info);
+   container.appendChild(card);
+  });
+
+ }catch(error){
+  console.error("Products loading error:",error);
+  container.innerHTML = `
+   <div class="empty">
+    <h3>Products could not load</h3>
+    <p>${escapeHTML(error.message)}</p>
+    <br>
+    <p>Hubi Firestore Rules iyo sellerId-ka alaabta.</p>
+   </div>`;
+ }
+}
+
+/* FOLLOWING */
+async function loadFollowing(){
+
+ const container = $("followingList");
+ container.innerHTML = '<div class="loading">Loading following...</div>';
+
+ try{
+  const snap = await getDocs(
+   collection(db,"users",me.uid,"following")
+  );
+
+  $("followingCount").textContent = snap.size;
+
+  if(snap.empty){
+   container.innerHTML = '<div class="empty">You are not following any stores yet.</div>';
+   return;
+  }
+
+  container.innerHTML = "";
+
+  snap.forEach(item=>{
+   const data = item.data();
+   const card = document.createElement("div");
+   card.className = "list-card";
+
+   const img = document.createElement("img");
+   img.className = "list-avatar";
+   img.src = data.photoURL || data.photo || "";
+   img.alt = "";
+
+   const info = document.createElement("div");
+   info.className = "list-info";
+
+   const name = document.createElement("strong");
+   name.textContent = data.storeName || data.fullName || "Store";
+
+   const small = document.createElement("small");
+   small.textContent = "Following";
+
+   info.append(name,small);
+   card.append(img,info);
+   container.appendChild(card);
+  });
+
+ }catch(error){
+  container.innerHTML = `<div class="empty">Could not load following: ${escapeHTML(error.message)}</div>`;
+ }
+}
+
+/* FOLLOWERS */
+async function loadFollowers(){
+
+ const container = $("followersList");
+ container.innerHTML = '<div class="loading">Loading followers...</div>';
+
+ try{
+  const q = query(
+   collectionGroup(db,"following"),
+   where("sellerId","==",me.uid)
+  );
+
+  const snap = await getDocs(q);
+  $("followerCount").textContent = snap.size;
+
+  if(snap.empty){
+   container.innerHTML = '<div class="empty">No followers yet.</div>';
+   return;
+  }
+
+  container.innerHTML = "";
+
+  snap.forEach(item=>{
+   const data = item.data();
+   const card = document.createElement("div");
+   card.className = "list-card";
+
+   const info = document.createElement("div");
+   info.className = "list-info";
+
+   const name = document.createElement("strong");
+   name.textContent = data.fullName || data.name || "Follower";
+
+   const small = document.createElement("small");
+   small.textContent = "Following your store";
+
+   info.append(name,small);
+   card.appendChild(info);
+   container.appendChild(card);
+  });
+
+ }catch(error){
+  console.error("Followers error:",error);
+  container.innerHTML = `<div class="empty">Followers could not load: ${escapeHTML(error.message)}</div>`;
+ }
+}
+
+/* ORDERS */
+async function loadOrders(){
+
+ const container = $("ordersList");
+ container.innerHTML = '<div class="loading">Loading orders...</div>';
+
+ try{
+  const q = query(
+   collection(db,"orders"),
+   where("buyerId","==",me.uid)
+  );
+
+  const snap = await getDocs(q);
+  $("orderCount").textContent = snap.size;
+
+  if(snap.empty){
+   container.innerHTML = '<div class="empty">You have no orders yet.</div>';
+   return;
+  }
+
+  container.innerHTML = "";
+
+  snap.forEach(item=>{
+   const order = item.data();
+   const card = document.createElement("div");
+   card.className = "list-card";
+
+   const info = document.createElement("div");
+   info.className = "list-info";
+
+   const title = document.createElement("strong");
+   title.textContent = "Order #" + item.id.slice(0,8);
+
+   const small = document.createElement("small");
+   small.textContent = order.status || "Pending";
+
+   const total = document.createElement("div");
+   total.className = "order-total";
+   total.textContent = order.total ?? "";
+
+   info.append(title,small);
+   card.append(info,total);
+   container.appendChild(card);
+  });
+
+ }catch(error){
+  container.innerHTML = `<div class="empty">Orders could not load: ${escapeHTML(error.message)}</div>`;
+ }
+}
+
+/* NOTIFICATIONS */
+async function loadNotifications(){
+
+ const container = $("notificationsList");
+ container.innerHTML = '<div class="loading">Loading notifications...</div>';
+
+ try{
+  const snap = await getDocs(
+   collection(db,"users",me.uid,"notifications")
+  );
+
+  if(snap.empty){
+   container.innerHTML = '<div class="empty">No notifications yet.</div>';
+   return;
+  }
+
+  container.innerHTML = "";
+
+  snap.forEach(item=>{
+   const data = item.data();
+   const card = document.createElement("div");
+   card.className = "list-card";
+
+   const info = document.createElement("div");
+   info.className = "list-info";
+
+   const title = document.createElement("strong");
+   title.textContent = data.title || "Notification";
+
+   const small = document.createElement("small");
+   small.textContent = data.message || "";
+
+   info.append(title,small);
+   card.appendChild(info);
+   container.appendChild(card);
+  });
+
+ }catch(error){
+  container.innerHTML = `<div class="empty">Notifications could not load: ${escapeHTML(error.message)}</div>`;
+ }
+}
+
+/* PROFILE COUNTS */
+async function loadCounts(){
+
+ if(!me) return;
+
+ if(canManageStore){
+  try{
+   const productSnap = await getDocs(query(
+    collection(db,"products"),
+    where("sellerId","==",me.uid)
+   ));
+   $("productCount").textContent = productSnap.size;
+  }catch(error){
+   console.log("Product count:",error.message);
+  }
+ }
+
+ if(!isAdmin){
+  try{
+   const followingSnap = await getDocs(
+    collection(db,"users",me.uid,"following")
+   );
+   $("followingCount").textContent = followingSnap.size;
+  }catch(error){
+   console.log("Following count:",error.message);
+  }
+
+  try{
+   const orderSnap = await getDocs(query(
+    collection(db,"orders"),
+    where("buyerId","==",me.uid)
+   ));
+   $("orderCount").textContent = orderSnap.size;
+  }catch(error){
+   console.log("Order count:",error.message);
+  }
+ }
+
+ if(canManageStore){
+  try{
+   const followerSnap = await getDocs(query(
+    collectionGroup(db,"following"),
+    where("sellerId","==",me.uid)
+   ));
+   $("followerCount").textContent = followerSnap.size;
+  }catch(error){
+   console.log("Follower count:",error.message);
+  }
+ }
+}
+
+/* NAVIGATION */
+$("menuBtn").onclick = ()=>toggleSide(true);
+$("sideClose").onclick = closeSide;
+$("shade").onclick = closeSide;
+
+$("menuProfile").onclick = ()=>{
+ closeSide();
+ showSection("profileSec");
+};
+
+$("menuProducts").onclick = ()=>{
+ closeSide();
+ if(!canManageStore) return;
+ showSection("productsSec");
+ loadMyProducts();
+};
+
+$("menuFollowing").onclick = ()=>{
+ closeSide();
+ if(isAdmin) return;
+ showSection("followingSec");
+ loadFollowing();
+};
+
+$("menuFollowers").onclick = ()=>{
+ closeSide();
+ if(!canManageStore) return;
+ showSection("followersSec");
+ loadFollowers();
+};
+
+$("menuOrders").onclick = ()=>{
+ closeSide();
+ if(isAdmin) return;
+ showSection("ordersSec");
+ loadOrders();
+};
+
+$("menuNotifs").onclick = ()=>{
+ closeSide();
+ if(isAdmin) return;
+ showSection("notifsSec");
+ loadNotifications();
+};
+
+$("menuSettings").onclick = ()=>{
+ location.href = "settings.html";
+};
+
+$("menuEdit").onclick = ()=>{
+ closeSide();
+ openEdit();
+};
+
+/* ONE EDIT BUTTON */
+$("openEdit").onclick = openEdit;
+$("closeEdit").onclick = closeEdit;
+$("cancelEdit").onclick = closeEdit;
+
+$("editOverlay").addEventListener("click",event=>{
+ if(event.target === $("editOverlay")) closeEdit();
+});
+
+/* CHANGE PHOTO AND COVER FROM EDIT PROFILE */
+$("editPhotoBtn").onclick = ()=>{
+ $("photoInput").click();
+};
+
+$("editCoverBtn").onclick = ()=>{
+ $("coverInput").click();
+};
+
+/* SIDEBAR PHOTO SHORTCUTS */
+$("menuPhoto").onclick = ()=>{
+ closeSide();
+ $("photoInput").click();
+};
+
+$("menuCover").onclick = ()=>{
+ closeSide();
+ $("coverInput").click();
+};
+
+$("photoInput").addEventListener("change",event=>{
+ const file = event.target.files[0];
+ if(file) handlePhoto(file);
+ event.target.value = "";
+});
+
+$("coverInput").addEventListener("change",event=>{
+ const file = event.target.files[0];
+ if(file) handleCover(file);
+ event.target.value = "";
+});
+
+/* LOGOUT */
+async function logoutUser(){
+
+ if(!confirm("Ma hubtaa inaad ka baxdo account-ka?")) return;
+
+ try{
+  await signOut(auth);
+  location.replace("login.html");
+ }catch(error){
+  alert("Logout error: " + error.message);
+ }
+}
+
+$("menuLogout").onclick = logoutUser;
+
+/* AUTHENTICATION */
+onAuthStateChanged(auth,async user=>{
+
+ if(!user){
+  location.replace("login.html");
+  return;
+ }
+
+ me = user;
+
+ $("displayName").textContent = "Loading profile...";
+ $("displayBio").textContent = "Please wait...";
+
+ try{
+  const userSnap = await getDoc(doc(db,"users",user.uid));
+
+  if(!userSnap.exists()){
+   $("displayName").textContent = "Profile not found";
+   $("displayBio").textContent = "Xogta account-ka lagama helin Firebase. Fadlan hubi users document-ka.";
+   $("displayEmail").textContent = user.email || "";
+   return;
+  }
+
+  userData = userSnap.data();
+
+  isAdmin =
+   user.emailVerified === true &&
+   user.email?.toLowerCase() === ADMIN_EMAIL;
+
+  isSeller =
+   !isAdmin &&
+   (
+    userData.role === "seller" ||
+    userData.accountType === "seller"
+   );
+
+  canManageStore = isAdmin || isSeller;
+
+  paintProfile();
+
+ }catch(error){
+
+  console.error("Profile loading error:",error);
+
+  $("displayName").textContent = "Profile could not load";
+  $("displayEmail").textContent = user.email || "";
+  $("displayBio").textContent = "Firebase error: " + error.message;
+
+  $("productCount").textContent = "—";
+  $("orderCount").textContent = "—";
+  $("followingCount").textContent = "—";
+  $("followerCount").textContent = "—";
+ }
+});
+</script>
+
+<script src="maintenance.js" defer></script>
+
+</body>
+</html>
