@@ -1,0 +1,689 @@
+
+<!DOCTYPE html>
+<html lang="so">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#168b45">
+<title>My Favorites — MY DELIVERY</title>
+
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js" defer></script>
+
+<style>
+*{
+ box-sizing:border-box;
+ -webkit-tap-highlight-color:transparent;
+}
+
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f3faf5;
+ color:#222;
+ transition:background .2s,color .2s;
+}
+
+button{
+ font-family:inherit;
+ cursor:pointer;
+}
+
+svg{
+ width:21px;
+ height:21px;
+ stroke:currentColor;
+ fill:none;
+ stroke-width:2;
+ stroke-linecap:round;
+ stroke-linejoin:round;
+ flex-shrink:0;
+}
+
+header{
+ background:#168b45;
+ color:white;
+ padding:13px 15px;
+ display:flex;
+ align-items:center;
+ gap:13px;
+ position:sticky;
+ top:0;
+ z-index:10;
+ box-shadow:0 2px 8px #0002;
+ min-height:56px;
+}
+
+.back{
+ width:36px;
+ height:36px;
+ display:grid;
+ place-items:center;
+ color:white;
+ text-decoration:none;
+ border-radius:9px;
+ background:#ffffff20;
+}
+
+header h2{
+ margin:0;
+ font-size:18px;
+ display:flex;
+ align-items:center;
+ gap:8px;
+}
+
+header h2 svg{
+ color:white;
+}
+
+.container{
+ max-width:1000px;
+ margin:auto;
+ padding:18px 14px 35px;
+}
+
+.heading{
+ margin-bottom:18px;
+}
+
+.heading h2{
+ margin:0 0 6px;
+ font-size:22px;
+}
+
+.heading p{
+ color:#777;
+ margin:5px 0;
+ font-size:14px;
+ line-height:1.5;
+}
+
+#count{
+ color:#168b45;
+ font-weight:bold;
+}
+
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:13px;
+}
+
+.card{
+ background:white;
+ border-radius:13px;
+ overflow:hidden;
+ box-shadow:0 2px 9px #0000000c;
+ border:1px solid #e8eee9;
+ min-width:0;
+}
+
+.product-image{
+ width:100%;
+ height:145px;
+ object-fit:cover;
+ background:#edf5ef;
+ display:block;
+}
+
+.info{
+ padding:11px;
+}
+
+.name{
+ font-size:15px;
+ font-weight:bold;
+ margin:0 0 7px;
+ overflow-wrap:anywhere;
+}
+
+.price{
+ color:#168b45;
+ font-weight:bold;
+ margin-bottom:8px;
+}
+
+.company{
+ font-size:12px;
+ color:#777;
+ margin-bottom:12px;
+ overflow-wrap:anywhere;
+}
+
+.actions{
+ display:flex;
+ gap:7px;
+}
+
+.actions button{
+ border:0;
+ border-radius:8px;
+ padding:10px 5px;
+ font-size:12px;
+ font-weight:bold;
+ cursor:pointer;
+ flex:1;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:5px;
+ min-width:0;
+}
+
+.actions button svg{
+ width:16px;
+ height:16px;
+}
+
+.actions button:disabled{
+ opacity:.6;
+ cursor:not-allowed;
+}
+
+.remove{
+ background:#fff0f0;
+ color:#d93636;
+}
+
+.view{
+ background:#168b45;
+ color:white;
+}
+
+.empty,.loading,.error{
+ background:white;
+ padding:35px 18px;
+ border-radius:13px;
+ text-align:center;
+ color:#777;
+ line-height:1.6;
+}
+
+.empty-icon{
+ width:52px;
+ height:52px;
+ margin:0 auto 10px;
+ color:#168b45;
+ display:grid;
+ place-items:center;
+}
+
+.empty-icon svg{
+ width:43px;
+ height:43px;
+}
+
+.empty h3{
+ color:#333;
+ margin:5px 0;
+}
+
+.shop{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:8px;
+ background:#168b45;
+ color:white;
+ padding:11px 20px;
+ border-radius:8px;
+ text-decoration:none;
+ margin-top:12px;
+ font-weight:bold;
+ font-size:13px;
+}
+
+@media(min-width:650px){
+ .grid{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+ }
+}
+
+@media(min-width:900px){
+ .grid{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+ }
+}
+
+/* DARK MODE */
+
+html[data-theme="dark"] body{
+ background:#111815;
+ color:#e8eee9;
+}
+
+html[data-theme="dark"] .heading p{
+ color:#aab5ad;
+}
+
+html[data-theme="dark"] #count{
+ color:#50c77b;
+}
+
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .empty,
+html[data-theme="dark"] .loading,
+html[data-theme="dark"] .error{
+ background:#1b2520;
+ border-color:#304238;
+ color:#aab5ad;
+}
+
+html[data-theme="dark"] .name,
+html[data-theme="dark"] .empty h3{
+ color:#f1f5f2;
+}
+
+html[data-theme="dark"] .price{
+ color:#50c77b;
+}
+
+html[data-theme="dark"] .company{
+ color:#aab5ad;
+}
+
+html[data-theme="dark"] .product-image{
+ background:#26372c;
+}
+
+html[data-theme="dark"] .remove{
+ background:#492626;
+ color:#ffaaaa;
+}
+
+html[data-theme="dark"] .empty-icon{
+ color:#50c77b;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+
+ <a class="back" href="home.html" aria-label="Back to Home">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+   <path d="M19 12H5"/>
+   <path d="m12 19-7-7 7-7"/>
+  </svg>
+ </a>
+
+ <h2>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+   <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/>
+  </svg>
+  <span>My Favorites</span>
+ </h2>
+
+</header>
+
+<main class="container">
+
+ <div class="heading">
+  <h2 data-i18n="heading">Alaabta aan jeclahay ♥</h2>
+
+  <p data-i18n="description">
+   Halkan waxaad ka helaysaa alaabta aad kaydsatay.
+  </p>
+
+  <p>
+   <span data-i18n="total">Wadarta:</span>
+   <span id="count">0</span>
+   <span data-i18n="products">alaab</span>
+  </p>
+ </div>
+
+ <div id="message" class="loading" data-i18n="loading">
+  Favorites-kaaga ayaa la soo akhrinayaa...
+ </div>
+
+ <div id="products" class="grid"></div>
+
+</main>
+
+<script type="module">
+import { auth, db } from "./firebase.js";
+
+import {
+ collection,
+ query,
+ where,
+ getDocs,
+ doc,
+ getDoc,
+ deleteDoc
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+
+import {
+ onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+
+/* =========================
+   LANGUAGE SYSTEM
+========================= */
+
+const translations = {
+
+ so:{
+  heading:"Alaabta aan jeclahay ♥",
+  description:"Halkan waxaad ka helaysaa alaabta aad kaydsatay.",
+  total:"Wadarta:",
+  products:"alaab",
+  loading:"Favorites-kaaga ayaa la soo akhrinayaa...",
+  emptyTitle:"Favorites-kaagu waa madhan yahay",
+  emptyText:"Weli ma aadan kaydsan wax alaab ah.",
+  shop:"Eeg Alaabta",
+  product:"Alaab",
+  noName:"Alaab aan magac lahayn",
+  company:"MY DELIVERY",
+  view:"Eeg",
+  remove:"Ka saar",
+  waiting:"Sug...",
+  login:"Fadlan marka hore gal akoonkaaga si aad u aragto Favorites-kaaga.",
+  loadError:"Favorites-ka lama soo akhrin karin. Fadlan hubi internet-kaaga iyo Firebase Rules-ka.",
+  removeError:"Alaabta lama saari karin. Mar kale isku day."
+ },
+
+ en:{
+  heading:"My Favorite Products ♥",
+  description:"Here you can find all the products you have saved.",
+  total:"Total:",
+  products:"products",
+  loading:"Loading your favorites...",
+  emptyTitle:"Your favorites are empty",
+  emptyText:"You have not saved any products yet.",
+  shop:"Browse Products",
+  product:"Product",
+  noName:"Unnamed Product",
+  company:"MY DELIVERY",
+  view:"View",
+  remove:"Remove",
+  waiting:"Please wait...",
+  login:"Please log in first to see your favorites.",
+  loadError:"Favorites could not be loaded. Please check your internet connection and Firebase Rules.",
+  removeError:"The product could not be removed. Please try again."
+ }
+
+};
+
+let language = localStorage.getItem("myDeliveryLanguage") || "so";
+
+if(!translations[language]){
+ language = "so";
+}
+
+function t(key){
+ return translations[language][key] || translations.so[key] || key;
+}
+
+function applyLanguage(){
+
+ document.documentElement.lang = language;
+
+ document.querySelectorAll("[data-i18n]").forEach(element=>{
+  const key = element.dataset.i18n;
+  element.textContent = t(key);
+ });
+
+ document.title = "My Favorites — MY DELIVERY";
+}
+
+applyLanguage();
+
+/* =========================
+   ORIGINAL FAVORITES SYSTEM
+========================= */
+
+const productsBox = document.getElementById("products");
+const message = document.getElementById("message");
+const count = document.getElementById("count");
+
+let currentUser = null;
+
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g,char=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#039;"
+ })[char]);
+}
+
+/* EMPTY STATE */
+
+function showEmpty(){
+
+ message.style.display = "block";
+ message.className = "empty";
+
+ message.innerHTML = `
+  <div class="empty-icon">
+   <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/>
+   </svg>
+  </div>
+
+  <h3>${escapeHTML(t("emptyTitle"))}</h3>
+
+  <p>${escapeHTML(t("emptyText"))}</p>
+
+  <a class="shop" href="home.html">
+   <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3 9h18l-2 11H5L3 9z"/>
+    <path d="M7 9l5-6 5 6"/>
+    <path d="M9 13v3m6-3v3"/>
+   </svg>
+   ${escapeHTML(t("shop"))}
+  </a>
+ `;
+}
+
+/* ERROR MESSAGE */
+
+function showError(text){
+
+ message.style.display = "block";
+ message.className = "error";
+ message.textContent = text;
+}
+
+/* LOAD FAVORITES */
+
+async function loadFavorites(){
+
+ if(!currentUser) return;
+
+ productsBox.innerHTML = "";
+
+ count.textContent = "0";
+
+ message.style.display = "block";
+ message.className = "loading";
+ message.textContent = t("loading");
+
+ try{
+
+  const q = query(
+   collection(db,"favorites"),
+   where("userId","==",currentUser.uid)
+  );
+
+  const snapshot = await getDocs(q);
+
+  if(snapshot.empty){
+   showEmpty();
+   return;
+  }
+
+  message.style.display = "none";
+
+  for(const favorite of snapshot.docs){
+
+   const favoriteData = favorite.data();
+   const productId = favoriteData.productId;
+
+   if(!productId || typeof productId !== "string"){
+    continue;
+   }
+
+   try{
+
+    const productRef = doc(db,"products",productId);
+    const productSnap = await getDoc(productRef);
+
+    if(!productSnap.exists()){
+     continue;
+    }
+
+    const product = productSnap.data();
+
+    const card = document.createElement("article");
+    card.className = "card";
+
+    const image = product.image || "";
+
+    const imageHTML = image
+     ? `<img class="product-image" src="${escapeHTML(image)}" alt="${escapeHTML(product.name || t("product"))}" loading="lazy">`
+     : `<div class="product-image"></div>`;
+
+    card.innerHTML = `
+     ${imageHTML}
+
+     <div class="info">
+
+      <p class="name">
+       ${escapeHTML(product.name || t("noName"))}
+      </p>
+
+      <div class="price">
+       ${escapeHTML(product.price ?? "")}
+      </div>
+
+      <div class="company">
+       ${escapeHTML(product.company || t("company"))}
+      </div>
+
+      <div class="actions">
+
+       <button class="view" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+         <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+         <circle cx="12" cy="12" r="3"/>
+        </svg>
+        ${escapeHTML(t("view"))}
+       </button>
+
+       <button class="remove" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+         <path d="M3 6h18"/>
+         <path d="M8 6V4h8v2"/>
+         <path d="m19 6-1 14H6L5 6"/>
+         <path d="M10 11v5m4-5v5"/>
+        </svg>
+        ${escapeHTML(t("remove"))}
+       </button>
+
+      </div>
+
+     </div>
+    `;
+
+    /* VIEW BUTTON - ORIGINAL LINK PRESERVED */
+
+    card.querySelector(".view").addEventListener("click",()=>{
+     window.location.href = "home.html";
+    });
+
+    /* REMOVE FAVORITE */
+
+    card.querySelector(".remove").addEventListener("click",async event=>{
+
+     const button = event.currentTarget;
+
+     button.disabled = true;
+     button.textContent = t("waiting");
+
+     try{
+
+      await deleteDoc(doc(db,"favorites",favorite.id));
+
+      card.remove();
+
+      count.textContent = Math.max(
+       0,
+       Number(count.textContent)-1
+      );
+
+      if(!productsBox.children.length){
+       showEmpty();
+      }
+
+     }catch(error){
+
+      console.error(error);
+
+      button.disabled = false;
+
+      button.innerHTML = `
+       <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1"/>
+       </svg>
+       ${escapeHTML(t("remove"))}
+      `;
+
+      alert(t("removeError"));
+     }
+    });
+
+    productsBox.appendChild(card);
+
+   }catch(error){
+
+    console.error("Product error:",error);
+
+   }
+  }
+
+  /* COUNT ONLY PRODUCTS THAT WERE ACTUALLY DISPLAYED */
+
+  count.textContent = productsBox.children.length;
+
+  if(!productsBox.children.length){
+   showEmpty();
+  }
+
+ }catch(error){
+
+  console.error("Favorites error:",error);
+
+  showError(t("loadError"));
+ }
+}
+
+/* AUTHENTICATION - ORIGINAL FLOW PRESERVED */
+
+onAuthStateChanged(auth,user=>{
+
+ currentUser = user;
+
+ if(!user){
+
+  count.textContent = "0";
+
+  productsBox.innerHTML = "";
+
+  showError(t("login"));
+
+  return;
+ }
+
+ loadFavorites();
+
+});
+
+</script>
+<script type="module" src="maintenance.js"></script>
+</body>
+</html>

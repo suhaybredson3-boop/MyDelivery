@@ -1,0 +1,682 @@
+
+<!DOCTYPE html>
+<html lang="so">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#168b45">
+<title>Seller Orders — MY DELIVERY</title>
+
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js" defer></script>
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg,#f3faf5);color:var(--text,#222);padding:65px 0 80px}
+.hidden{display:none!important}
+button{font-family:inherit;cursor:pointer}
+svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.top{position:fixed;top:0;left:0;right:0;height:56px;background:#168b45;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 12px;z-index:20}
+.brand{font-size:16px;font-weight:bold;display:flex;align-items:center;gap:8px}
+.brand-icon{width:32px;height:32px;background:white;color:#168b45;border-radius:8px;display:grid;place-items:center;font-weight:bold}
+.top button{border:0;color:white;background:#ffffff20;padding:8px;border-radius:8px;display:flex}
+
+main{max-width:700px;margin:auto;padding:12px}
+.heading{margin-bottom:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.heading h1{color:var(--green,#168b45);font-size:20px;margin:0 0 5px}
+.heading p{color:var(--muted,#777);font-size:13px;margin:0;line-height:1.5}
+.refresh-btn{background:#168b45;color:white;border:0;padding:9px 12px;border-radius:8px;font-size:12px;font-weight:bold;flex-shrink:0}
+
+.card{background:var(--card,#fff);border:1px solid var(--border,#e8f2eb);border-radius:13px;padding:14px;box-shadow:var(--shadow,0 2px 8px #0000000d);margin-bottom:13px}
+.order-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap}
+.order-id{font-size:12px;color:var(--muted,#777);overflow-wrap:anywhere;font-weight:bold}
+.order-date{font-size:11px;color:var(--muted,#999);margin-top:4px}
+
+.status{padding:6px 11px;border-radius:20px;font-size:11px;font-weight:bold;background:#e4f8e9;color:#126b32;text-transform:capitalize}
+.status.pending{background:#fff4d9;color:#a66a00}
+.status.confirmed{background:#e0f0ff;color:#0057a6}
+.status.shipped{background:#e8e0ff;color:#5a2fb8}
+.status.delivered{background:#e4f8e9;color:#126b32}
+.status.cancelled{background:#ffe9e9;color:#b42323}
+
+.section-title{font-size:13px;font-weight:bold;color:var(--green,#168b45);margin:14px 0 8px}
+.product{display:flex;gap:11px;padding:10px 0;border-bottom:1px solid var(--border,#edf3ef);align-items:center}
+.product:last-child{border-bottom:0}
+.product-img,.no-image{width:80px;height:80px;border-radius:9px;flex-shrink:0}
+.product-img{object-fit:cover;background:var(--soft,#edf5ef);display:block}
+.no-image{background:var(--soft,#edf5ef);display:grid;place-items:center;color:var(--green,#168b45);font-size:11px;text-align:center;padding:5px}
+.product-info{flex:1;min-width:0}
+.product-name{font-size:13px;font-weight:bold;overflow-wrap:anywhere;margin-bottom:5px}
+.product-meta{font-size:12px;color:var(--muted,#777);line-height:1.6}
+.product-price{font-size:13px;font-weight:bold;color:var(--green,#168b45);margin-top:4px}
+
+.details{background:var(--soft,#f6faf7);border-radius:9px;padding:11px;margin-top:12px}
+.detail-row{display:flex;justify-content:space-between;gap:12px;font-size:12px;padding:5px 0;line-height:1.5}
+.detail-label{color:var(--muted,#777);flex-shrink:0}
+.detail-value{text-align:right;font-weight:bold;overflow-wrap:anywhere}
+
+.total{font-size:15px;font-weight:bold;color:var(--green,#168b45);margin-top:10px;padding-top:10px;border-top:1px dashed var(--border,#d6ecdc);display:flex;justify-content:space-between;gap:10px}
+.confirm-btn{width:100%;border:0;background:#168b45;color:white;padding:13px;border-radius:9px;font-size:14px;font-weight:bold;margin-top:14px}
+.confirm-btn:disabled{opacity:.55;cursor:not-allowed}
+.confirmed-note{margin-top:13px;background:#e4f8e9;color:#126b32;padding:11px;border-radius:9px;text-align:center;font-size:12px;font-weight:bold}
+
+.empty{text-align:center;color:var(--muted,#888);padding:35px 10px;background:var(--card,#fff);border-radius:12px;font-size:14px}
+.loading{text-align:center;color:var(--green,#168b45);padding:35px 10px;font-size:14px;font-weight:bold}
+.loading::after{content:"";display:inline-block;width:16px;height:16px;margin-left:8px;border:2px solid #168b45;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.error-box{background:#ffe9e9;color:#b42323;padding:14px;border-radius:12px;font-size:13px;text-align:center;line-height:1.6}
+
+.bottom{position:fixed;bottom:0;left:0;right:0;height:60px;background:var(--card,#fff);display:flex;justify-content:space-around;align-items:center;box-shadow:0 -2px 8px #0002;z-index:20}
+.bottom a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--muted,#777);text-decoration:none}
+.bottom .on{color:var(--green,#168b45)}
+
+/* Maintenance */
+#maintenanceOverlay{position:fixed;inset:0;z-index:99999;background:var(--bg,#f3faf5);display:flex;align-items:center;justify-content:center;padding:22px}
+.maintenance-card{background:var(--card,#fff);color:var(--text,#222);width:100%;max-width:390px;padding:28px 20px;border-radius:16px;text-align:center;box-shadow:0 5px 25px #00000012}
+.maintenance-icon{width:65px;height:65px;margin:0 auto 17px;border-radius:50%;background:#e4f8e9;color:#168b45;display:grid;place-items:center;font-size:30px;font-weight:bold}
+.maintenance-card h2{font-size:20px;color:#168b45;margin:0 0 10px}
+.maintenance-card p{font-size:13px;color:var(--muted,#777);line-height:1.7;margin:0 0 20px}
+#maintenanceOk{width:100%;padding:13px;border:0;border-radius:9px;background:#168b45;color:white;font-weight:bold;font-size:14px}
+
+html[data-theme="dark"] .status.pending{background:#493b1d;color:#ffd36b}
+html[data-theme="dark"] .status.confirmed{background:#19354c;color:#8dcaff}
+html[data-theme="dark"] .status.shipped{background:#33264e;color:#c5a6ff}
+html[data-theme="dark"] .status.delivered{background:#1d402a;color:#8ce3a4}
+html[data-theme="dark"] .status.cancelled{background:#492727;color:#ffaaaa}
+html[data-theme="dark"] .confirmed-note{background:#1d402a;color:#8ce3a4}
+html[data-theme="dark"] .no-image{background:#263329}
+html[data-theme="dark"] .maintenance-icon{background:#1d402a;color:#8ce3a4}
+
+@media(min-width:650px){
+ main{padding:18px}
+}
+</style>
+</head>
+
+<body>
+
+<div id="maintenanceOverlay">
+ <div class="maintenance-card">
+  <div class="maintenance-icon">MD</div>
+  <h2 id="maintenanceTitle" data-i18n="checkingTitle">Hubinta website-ka</h2>
+  <p id="maintenanceMessage" data-i18n="checkingMessage">Fadlan sug, waxaan hubinaynaa xaaladda MY DELIVERY.</p>
+  <button id="maintenanceOk" class="hidden" data-i18n="ok">OK</button>
+ </div>
+</div>
+
+<div class="top">
+ <button onclick="location.href='home.html'" aria-label="Home">
+  <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+ </button>
+ <div class="brand">
+  <div class="brand-icon">MD</div>
+  <span data-i18n="pageTitle">Seller Orders</span>
+ </div>
+ <button onclick="location.href='profile.html'" aria-label="Profile">
+  <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>
+ </button>
+</div>
+
+<main>
+ <div class="heading">
+  <div>
+   <h1 data-i18n="heading">Dalabyada alaabtaada</h1>
+   <p data-i18n="description">Halkan waxaad ka arki kartaa alaabta lagaa dalbaday iyo faahfaahinta macmiilka.</p>
+  </div>
+  <button class="refresh-btn" id="refreshBtn" data-i18n="refresh">Cusboonaysii</button>
+ </div>
+
+ <div id="loading" class="loading" data-i18n="loading">Xogta dalabyada ayaa la soo qaadayaa</div>
+ <div id="ordersList"></div>
+ <div class="empty hidden" id="empty" data-i18n="empty">Weli ma jiro dalab alaabtaada.</div>
+</main>
+
+<nav class="bottom">
+ <a href="home.html">
+  <svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+  <span data-i18n="home">Home</span>
+ </a>
+ <a href="cart.html">
+  <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+  <span data-i18n="cart">Cart</span>
+ </a>
+ <a href="profile.html">
+  <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>
+  <span data-i18n="profile">Profile</span>
+ </a>
+</nav>
+
+<script type="module">
+import {auth,db} from "./firebase.js";
+
+import {
+ onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+
+import {
+ collection,query,where,doc,getDoc,updateDoc,
+ serverTimestamp,onSnapshot
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+
+/* LANGUAGE SYSTEM */
+let language = localStorage.getItem("myDeliveryLanguage")==="en" ? "en" : "so";
+
+const translations = {
+ so:{
+  pageTitle:"Seller Orders",
+  heading:"Dalabyada alaabtaada",
+  description:"Halkan waxaad ka arki kartaa alaabta lagaa dalbaday iyo faahfaahinta macmiilka.",
+  refresh:"Cusboonaysii",
+  loading:"Xogta dalabyada ayaa la soo qaadayaa",
+  empty:"Weli ma jiro dalab alaabtaada.",
+  home:"Home",cart:"Cart",profile:"Profile",
+  checkingTitle:"Hubinta website-ka",
+  checkingMessage:"Fadlan sug, waxaan hubinaynaa xaaladda MY DELIVERY.",
+  ok:"OK",
+  maintenanceTitle:"Website-ku waa xiran yahay",
+  maintenanceMessage:"MY DELIVERY hadda waa la xiray. Fadlan riix OK si aad uga baxdo boggan.",
+  connectionTitle:"Xiriirka lama xaqiijin",
+  connectionMessage:"Xaaladda website-ka lama hubin karin. Hubi internet-kaaga kadib riix OK.",
+  products:"Alaabta lagaa dalbaday",
+  customer:"Faahfaahinta macmiilka",
+  quantity:"Tirada: ",
+  noImage:"Sawir ma jiro",
+  product:"Alaab",
+  customerName:"Magaca",
+  phone:"Telefoon",
+  address:"Cinwaanka",
+  city:"Magaalada",
+  payment:"Payment",
+  total:"Wadarta alaabtaada:",
+  confirm:"✓ Xaqiiji dalabka",
+  confirming:"Waa la xaqiijinayaa...",
+  confirmed:"✓ Dalabka waa la xaqiijiyey",
+  confirmQuestion:"Ma xaqiijinaysaa dalabkan?",
+  confirmError:"Dalabka lama xaqiijin. Hubi Firestore Rules-ka iyo internet-ka.",
+  unavailable:"Website-ka hadda lama isticmaali karo.",
+  orderError:"Dalabyada lama soo akhrin karin. Hubi Firestore Rules-ka, sellerIds iyo internet-ka.",
+  pending:"Sugaya",
+  confirmedStatus:"La xaqiijiyey",
+  shipped:"La diray",
+  delivered:"La gaarsiiyey",
+  cancelled:"La joojiyey",
+  unknown:"Aan la aqoon"
+ },
+ en:{
+  pageTitle:"Seller Orders",
+  heading:"Your product orders",
+  description:"View orders for your products and customer details here.",
+  refresh:"Refresh",
+  loading:"Loading orders",
+  empty:"You have no product orders yet.",
+  home:"Home",cart:"Cart",profile:"Profile",
+  checkingTitle:"Checking website",
+  checkingMessage:"Please wait while we check MY DELIVERY.",
+  ok:"OK",
+  maintenanceTitle:"Website is closed",
+  maintenanceMessage:"MY DELIVERY is currently closed. Press OK to leave this page.",
+  connectionTitle:"Connection could not be verified",
+  connectionMessage:"We could not check the website status. Check your internet and press OK.",
+  products:"Your ordered products",
+  customer:"Customer details",
+  quantity:"Quantity: ",
+  noImage:"No image",
+  product:"Product",
+  customerName:"Name",
+  phone:"Phone",
+  address:"Address",
+  city:"City",
+  payment:"Payment",
+  total:"Your products total:",
+  confirm:"✓ Confirm order",
+  confirming:"Confirming...",
+  confirmed:"✓ Order confirmed",
+  confirmQuestion:"Do you want to confirm this order?",
+  confirmError:"Could not confirm the order. Check Firestore Rules and your internet connection.",
+  unavailable:"The website is currently unavailable.",
+  orderError:"Orders could not be loaded. Check Firestore Rules, sellerIds and your internet connection.",
+  pending:"Pending",
+  confirmedStatus:"Confirmed",
+  shipped:"Shipped",
+  delivered:"Delivered",
+  cancelled:"Cancelled",
+  unknown:"Unknown"
+ }
+};
+
+function t(key){
+ return translations[language][key] || translations.en[key] || key;
+}
+
+function applyLanguage(){
+ language = localStorage.getItem("myDeliveryLanguage")==="en" ? "en" : "so";
+ document.documentElement.lang = language;
+
+ document.querySelectorAll("[data-i18n]").forEach(el=>{
+  const key = el.dataset.i18n;
+  if(translations[language][key]) el.textContent = t(key);
+ });
+
+ if(!websiteEnabled){
+  $("maintenanceTitle").textContent = t("maintenanceTitle");
+  $("maintenanceMessage").textContent = t("maintenanceMessage");
+ }
+
+ if(lastOrders.length) renderOrders(lastOrders);
+}
+
+window.addEventListener("storage",e=>{
+ if(e.key==="myDeliveryLanguage") applyLanguage();
+});
+
+window.addEventListener("pageshow",applyLanguage);
+
+/* STATE */
+let me = null;
+let isSeller = false;
+let websiteEnabled = true;
+let maintenanceReady = false;
+let ordersUnsubscribe = null;
+let lastOrders = [];
+let authChecked = false;
+
+function stopOrdersListener(){
+ if(ordersUnsubscribe){
+  ordersUnsubscribe();
+  ordersUnsubscribe = null;
+ }
+}
+
+function showMaintenance(message,title=t("maintenanceTitle")){
+ $("maintenanceTitle").textContent = title;
+ $("maintenanceMessage").textContent = message;
+ $("maintenanceOk").classList.remove("hidden");
+ $("maintenanceOverlay").classList.remove("hidden");
+}
+
+$("maintenanceOk").addEventListener("click",()=>{
+ location.replace("index.html");
+});
+
+/* DATE AND MONEY */
+function formatDate(ts){
+ if(!ts) return "";
+ try{
+  let d;
+  if(typeof ts.toDate==="function") d=ts.toDate();
+  else if(ts.seconds) d=new Date(ts.seconds*1000);
+  else d=new Date(ts);
+
+  if(isNaN(d.getTime())) return "";
+
+  return d.toLocaleDateString(language==="en"?"en-US":"so-SO",{
+   day:"2-digit",month:"short",year:"numeric"
+  })+" "+d.toLocaleTimeString(language==="en"?"en-US":"so-SO",{
+   hour:"2-digit",minute:"2-digit"
+  });
+ }catch(e){
+  return "";
+ }
+}
+
+function money(value){
+ return "$"+Number(value||0).toFixed(2);
+}
+
+function addDetail(parent,label,value){
+ const row=document.createElement("div");
+ row.className="detail-row";
+
+ const left=document.createElement("span");
+ left.className="detail-label";
+ left.textContent=label;
+
+ const right=document.createElement("span");
+ right.className="detail-value";
+ right.textContent=value||"—";
+
+ row.append(left,right);
+ parent.append(row);
+}
+
+function getProductImage(item){
+ if(!item) return "";
+ return item.image ||
+  item.imageUrl ||
+  item.productImage ||
+  item.photo ||
+  item.thumbnail ||
+  (Array.isArray(item.images)?item.images[0]:"") || "";
+}
+
+/* PRODUCT DISPLAY */
+function createProduct(item){
+ const product=document.createElement("div");
+ product.className="product";
+
+ const imageUrl=getProductImage(item);
+
+ if(imageUrl && typeof imageUrl==="string"){
+  const img=document.createElement("img");
+  img.className="product-img";
+  img.alt=item.name||item.title||t("product");
+  img.loading="lazy";
+  img.src=imageUrl;
+
+  img.onerror=()=>{
+   const placeholder=document.createElement("div");
+   placeholder.className="no-image";
+   placeholder.textContent=t("noImage");
+   img.replaceWith(placeholder);
+  };
+
+  product.append(img);
+ }else{
+  const placeholder=document.createElement("div");
+  placeholder.className="no-image";
+  placeholder.textContent=t("noImage");
+  product.append(placeholder);
+ }
+
+ const info=document.createElement("div");
+ info.className="product-info";
+
+ const name=document.createElement("div");
+ name.className="product-name";
+ name.textContent=item.name||item.title||t("product");
+
+ const meta=document.createElement("div");
+ meta.className="product-meta";
+ meta.textContent=t("quantity")+Number(item.qty||1);
+
+ const price=document.createElement("div");
+ price.className="product-price";
+ price.textContent=money(Number(item.price||0)*Number(item.qty||1));
+
+ info.append(name,meta,price);
+ product.append(info);
+
+ return product;
+}
+
+function statusText(status){
+ const key=String(status||"pending").toLowerCase();
+ const map={
+  pending:"pending",
+  confirmed:"confirmedStatus",
+  shipped:"shipped",
+  delivered:"delivered",
+  cancelled:"cancelled"
+ };
+ return t(map[key]||"unknown");
+}
+
+/* ORDER DISPLAY */
+function renderOrder(orderId,o,myItems){
+ const card=document.createElement("div");
+ card.className="card";
+
+ const status=String(o.status||"pending").toLowerCase();
+
+ const top=document.createElement("div");
+ top.className="order-top";
+
+ const left=document.createElement("div");
+
+ const id=document.createElement("div");
+ id.className="order-id";
+ id.textContent="#"+orderId.slice(0,8).toUpperCase();
+
+ const date=document.createElement("div");
+ date.className="order-date";
+ date.textContent=formatDate(o.createdAt);
+
+ left.append(id,date);
+
+ const statusEl=document.createElement("div");
+ statusEl.className="status "+status;
+ statusEl.textContent=statusText(status);
+
+ top.append(left,statusEl);
+ card.append(top);
+
+ const title=document.createElement("div");
+ title.className="section-title";
+ title.textContent=t("products");
+ card.append(title);
+
+ const productsBox=document.createElement("div");
+ myItems.forEach(item=>productsBox.append(createProduct(item)));
+ card.append(productsBox);
+
+ const customerTitle=document.createElement("div");
+ customerTitle.className="section-title";
+ customerTitle.textContent=t("customer");
+ card.append(customerTitle);
+
+ const details=document.createElement("div");
+ details.className="details";
+
+ addDetail(details,t("customerName"),o.fullName||o.customer);
+ addDetail(details,t("phone"),o.phone);
+ addDetail(details,t("address"),o.address);
+ addDetail(details,t("city"),o.city);
+ addDetail(details,t("payment"),o.paymentMethod);
+
+ card.append(details);
+
+ const myTotal=myItems.reduce((sum,item)=>{
+  return sum+Number(item.price||0)*Number(item.qty||1);
+ },0);
+
+ const total=document.createElement("div");
+ total.className="total";
+
+ const totalLabel=document.createElement("span");
+ totalLabel.textContent=t("total");
+
+ const totalValue=document.createElement("span");
+ totalValue.textContent=money(myTotal);
+
+ total.append(totalLabel,totalValue);
+ card.append(total);
+
+ if(status==="pending"){
+  const confirmBtn=document.createElement("button");
+  confirmBtn.className="confirm-btn";
+  confirmBtn.textContent=t("confirm");
+
+  confirmBtn.addEventListener("click",async()=>{
+   if(!websiteEnabled||!maintenanceReady){
+    alert(t("unavailable"));
+    return;
+   }
+
+   if(!confirm(t("confirmQuestion"))) return;
+
+   confirmBtn.disabled=true;
+   confirmBtn.textContent=t("confirming");
+
+   try{
+    await updateDoc(doc(db,"orders",orderId),{
+     status:"confirmed",
+     updatedAt:serverTimestamp()
+    });
+   }catch(error){
+    console.error("Confirm error:",error);
+    confirmBtn.disabled=false;
+    confirmBtn.textContent=t("confirm");
+    alert(t("confirmError"));
+   }
+  });
+
+  card.append(confirmBtn);
+ }else if(status==="confirmed"){
+  const note=document.createElement("div");
+  note.className="confirmed-note";
+  note.textContent=t("confirmed");
+  card.append(note);
+ }
+
+ return card;
+}
+
+/* RENDER ALL ORDERS */
+function renderOrders(orders){
+ const box=$("ordersList");
+ const empty=$("empty");
+
+ box.innerHTML="";
+ empty.classList.add("hidden");
+
+ let found=false;
+
+ orders.forEach(order=>{
+  const o=order.data;
+  const items=Array.isArray(o.items)?o.items:[];
+
+  const myItems=items.filter(item=>
+   item && item.sellerId===me.uid
+  );
+
+  if(!myItems.length) return;
+
+  found=true;
+  box.append(renderOrder(order.id,o,myItems));
+ });
+
+ if(!found) empty.classList.remove("hidden");
+}
+
+/* REALTIME SELLER ORDERS */
+function startSellerOrders(){
+ if(!me||!isSeller||!websiteEnabled||!maintenanceReady) return;
+
+ stopOrdersListener();
+
+ $("ordersList").innerHTML="";
+ $("empty").classList.add("hidden");
+ $("loading").classList.remove("hidden");
+
+ const ordersQuery=query(
+  collection(db,"orders"),
+  where("sellerIds","array-contains",me.uid)
+ );
+
+ ordersUnsubscribe=onSnapshot(ordersQuery,snapshot=>{
+  if(!websiteEnabled) return;
+
+  lastOrders=snapshot.docs.map(d=>({
+   id:d.id,
+   data:d.data()
+  }));
+
+  lastOrders.sort((a,b)=>{
+   const dateA=a.data.createdAt?.seconds||0;
+   const dateB=b.data.createdAt?.seconds||0;
+   return dateB-dateA;
+  });
+
+  $("loading").classList.add("hidden");
+  renderOrders(lastOrders);
+
+ },error=>{
+  console.error("Orders realtime error:",error);
+  $("loading").classList.add("hidden");
+  $("ordersList").innerHTML="";
+
+  const errorBox=document.createElement("div");
+  errorBox.className="error-box";
+  errorBox.textContent=t("orderError");
+  $("ordersList").append(errorBox);
+ });
+
+}
+
+/* WEBSITE ON/OFF SYSTEM */
+onSnapshot(
+ doc(db,"systemSettings","global"),
+
+ snapshot=>{
+  websiteEnabled=snapshot.exists()
+   ? snapshot.data().websiteEnabled!==false
+   : true;
+
+  maintenanceReady=true;
+
+  if(!websiteEnabled){
+   stopOrdersListener();
+   showMaintenance(t("maintenanceMessage"));
+   return;
+  }
+
+  $("maintenanceOverlay").classList.add("hidden");
+
+  if(me&&isSeller){
+   startSellerOrders();
+  }
+ },
+
+ error=>{
+  console.error("Maintenance check error:",error);
+  maintenanceReady=false;
+  stopOrdersListener();
+
+  showMaintenance(
+   t("connectionMessage"),
+   t("connectionTitle")
+  );
+ }
+);
+
+/* AUTHENTICATION */
+onAuthStateChanged(auth,async user=>{
+ me=user;
+ isSeller=false;
+ authChecked=true;
+ lastOrders=[];
+ stopOrdersListener();
+
+ if(!user){
+  location.replace("login.html");
+  return;
+ }
+
+ try{
+  const snap=await getDoc(doc(db,"users",user.uid));
+  const data=snap.exists()?snap.data():{};
+
+  isSeller=
+   data.role==="seller"||
+   data.accountType==="seller";
+
+ }catch(error){
+  console.error("User check error:",error);
+  isSeller=false;
+ }
+
+ if(!isSeller){
+  location.replace("home.html");
+  return;
+ }
+
+ if(maintenanceReady&&websiteEnabled){
+  startSellerOrders();
+ }
+});
+
+/* MANUAL REFRESH */
+$("refreshBtn").addEventListener("click",()=>{
+ if(me&&isSeller&&websiteEnabled&&maintenanceReady){
+  startSellerOrders();
+ }
+});
+
+applyLanguage();
+
+</script>
+</body>
+</html>

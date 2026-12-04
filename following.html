@@ -1,0 +1,902 @@
+
+<!DOCTYPE html>
+<html lang="so">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#168b45">
+<title>Following — MY DELIVERY</title>
+
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js" defer></script>
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f3faf5;
+ color:#222;
+ padding-bottom:30px;
+}
+
+header{
+ background:#168b45;
+ color:white;
+ padding:17px 15px;
+ display:flex;
+ align-items:center;
+ gap:12px;
+ position:sticky;
+ top:0;
+ z-index:10;
+ box-shadow:0 2px 8px #0002;
+}
+
+header a{
+ color:white;
+ text-decoration:none;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ width:30px;
+ height:30px;
+}
+
+header a svg{
+ width:23px;
+ height:23px;
+ stroke:currentColor;
+ fill:none;
+ stroke-width:2;
+ stroke-linecap:round;
+ stroke-linejoin:round;
+}
+
+header h2{
+ font-size:19px;
+ margin:0;
+}
+
+.container{
+ padding:16px;
+ max-width:700px;
+ margin:auto;
+}
+
+.search{
+ width:100%;
+ padding:13px;
+ border:1px solid #ddd;
+ border-radius:10px;
+ outline:none;
+ font-size:15px;
+ margin-bottom:15px;
+ background:white;
+ color:#222;
+}
+
+.search:focus{
+ border-color:#168b45;
+}
+
+.count{
+ font-size:14px;
+ color:#666;
+ margin-bottom:15px;
+}
+
+.seller{
+ background:white;
+ padding:15px;
+ border-radius:13px;
+ margin-bottom:13px;
+ box-shadow:0 2px 8px #0000000c;
+}
+
+.seller-top{
+ display:flex;
+ align-items:center;
+ gap:12px;
+}
+
+.avatar{
+ width:48px;
+ height:48px;
+ border-radius:50%;
+ background:#e3f4e9;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ color:#168b45;
+ font-size:21px;
+ font-weight:bold;
+ flex-shrink:0;
+}
+
+.seller-info{
+ flex:1;
+ min-width:0;
+}
+
+.seller-info h3{
+ margin:0 0 5px;
+ font-size:16px;
+ overflow-wrap:anywhere;
+}
+
+.seller-info p{
+ margin:0;
+ color:#777;
+ font-size:12px;
+}
+
+.actions{
+ display:flex;
+ gap:8px;
+ margin-top:13px;
+}
+
+button{
+ border:0;
+ border-radius:8px;
+ padding:10px 13px;
+ font-size:13px;
+ cursor:pointer;
+ font-family:inherit;
+}
+
+button:disabled{
+ opacity:.6;
+ cursor:not-allowed;
+}
+
+.view{
+ background:#168b45;
+ color:white;
+ flex:1;
+}
+
+.unfollow{
+ background:#f2eeee;
+ color:#c62828;
+}
+
+.products{
+ display:none;
+ margin-top:15px;
+ border-top:1px solid #eee;
+ padding-top:12px;
+}
+
+.product{
+ display:flex;
+ gap:11px;
+ align-items:center;
+ padding:10px 0;
+ border-bottom:1px solid #eee;
+}
+
+.product img{
+ width:65px;
+ height:65px;
+ object-fit:cover;
+ border-radius:9px;
+ background:#eee;
+}
+
+.product-info{
+ flex:1;
+ min-width:0;
+}
+
+.product-info h4{
+ margin:0 0 6px;
+ font-size:14px;
+ overflow-wrap:anywhere;
+}
+
+.price{
+ color:#168b45;
+ font-weight:bold;
+ font-size:14px;
+}
+
+.add-cart{
+ background:#e5f5e9;
+ color:#168b45;
+ margin-top:7px;
+}
+
+.empty{
+ text-align:center;
+ padding:45px 15px;
+ color:#777;
+ background:white;
+ border-radius:13px;
+}
+
+.empty .symbol{
+ font-size:42px;
+ margin-bottom:12px;
+}
+
+.empty h3{
+ color:#333;
+}
+
+.empty a{
+ color:#168b45;
+ text-decoration:none;
+}
+
+.message{
+ text-align:center;
+ padding:25px;
+ color:#777;
+}
+
+/* DARK MODE — theme.js */
+
+html[data-theme="dark"] body{
+ background:#121a15;
+ color:#f1f5f2;
+}
+
+html[data-theme="dark"] .search{
+ background:#1d2921;
+ color:#f1f5f2;
+ border-color:#405247;
+}
+
+html[data-theme="dark"] .search::placeholder{
+ color:#9ba99f;
+}
+
+html[data-theme="dark"] .count,
+html[data-theme="dark"] .seller-info p,
+html[data-theme="dark"] .message{
+ color:#aab5ad;
+}
+
+html[data-theme="dark"] .seller,
+html[data-theme="dark"] .empty{
+ background:#1d2921;
+ color:#f1f5f2;
+ box-shadow:0 2px 8px #00000030;
+}
+
+html[data-theme="dark"] .empty h3{
+ color:#f1f5f2;
+}
+
+html[data-theme="dark"] .avatar{
+ background:#263d2e;
+ color:#55c982;
+}
+
+html[data-theme="dark"] .products{
+ border-top-color:#35453a;
+}
+
+html[data-theme="dark"] .product{
+ border-bottom-color:#35453a;
+}
+
+html[data-theme="dark"] .product img{
+ background:#26382c;
+}
+
+html[data-theme="dark"] .unfollow{
+ background:#432b2b;
+ color:#ff8585;
+}
+
+html[data-theme="dark"] .add-cart{
+ background:#263d2e;
+ color:#55c982;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+ <a href="home.html" aria-label="Back to home">
+  <svg viewBox="0 0 24 24">
+   <path d="m15 18-6-6 6-6"/>
+   <path d="M9 12h12"/>
+  </svg>
+ </a>
+
+ <h2 id="pageTitle">Following</h2>
+</header>
+
+<div class="container">
+
+ <input
+  class="search"
+  id="search"
+  type="search"
+  placeholder="Raadi shirkad..."
+ >
+
+ <div class="count" id="count">Loading...</div>
+
+ <div id="sellers">
+  <div class="message" id="initialMessage">Fadlan sug...</div>
+ </div>
+
+</div>
+
+<script type="module">
+
+import { auth, db } from "./firebase.js";
+
+import {
+ onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+
+import {
+ collection,
+ query,
+ where,
+ getDocs,
+ getDoc,
+ doc,
+ deleteDoc
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+
+
+/* =========================
+   ELEMENTS
+========================= */
+
+const sellersBox = document.getElementById("sellers");
+const countBox = document.getElementById("count");
+const searchInput = document.getElementById("search");
+
+
+/* =========================
+   LANGUAGE
+========================= */
+
+const language =
+ localStorage.getItem("myDeliveryLanguage") === "en"
+ ? "en"
+ : "so";
+
+document.documentElement.lang = language;
+
+const translations = {
+
+ so:{
+  title:"Shirkadaha aan raaco",
+  search:"Raadi shirkad...",
+  loading:"Waa la soo dejinayaa...",
+  pleaseWait:"Fadlan sug...",
+  count:"shirkadood ayaad Follow-garaysay",
+  seller:"Shirkad",
+  followed:"Shirkad aad Follow-garaysay",
+  view:"Eeg Alaabta",
+  hide:"Qari Alaabta",
+  unfollow:"Unfollow",
+  wait:"Sug...",
+  emptyTitle:"Weli shirkad ma Follow-garayn",
+  emptySearch:"Wax natiijo ah lama helin",
+  emptyDescription:"Markaad shirkad Follow-garayso, halkan ayay ka muuqanaysaa.",
+  searchAgain:"Isku day magac kale.",
+  findCompanies:"Raadi shirkado",
+  loadingProducts:"Alaabta waa la soo dejinayaa...",
+  noProducts:"Shirkaddani weli alaab ma soo gelin.",
+  addCart:"Ku dar Cart",
+  addedCart:"Alaabta Cart-ka ayaa lagu daray.",
+  confirm:"Ma hubtaa inaad shirkaddan Unfollow-garayso?",
+  unfollowFailed:"Unfollow waa fashilmay. Hubi Firestore Rules-ka.",
+  loadFailed:"Waa lagu guuldarraystay soo dejinta shirkadaha. Hubi Firestore Rules-ka.",
+  productsFailed:"Alaabta lama soo dejin karin. Hubi Firestore Rules-ka.",
+  product:"Alaab"
+ },
+
+ en:{
+  title:"Following",
+  search:"Search companies...",
+  loading:"Loading...",
+  pleaseWait:"Please wait...",
+  count:"companies followed",
+  seller:"Company",
+  followed:"Company you follow",
+  view:"View Products",
+  hide:"Hide Products",
+  unfollow:"Unfollow",
+  wait:"Please wait...",
+  emptyTitle:"You are not following any company yet",
+  emptySearch:"No results found",
+  emptyDescription:"Companies you follow will appear here.",
+  searchAgain:"Try another name.",
+  findCompanies:"Find companies",
+  loadingProducts:"Loading products...",
+  noProducts:"This company has not added any products yet.",
+  addCart:"Add to Cart",
+  addedCart:"Product added to cart.",
+  confirm:"Are you sure you want to unfollow this company?",
+  unfollowFailed:"Unfollow failed. Check Firestore Rules.",
+  loadFailed:"Could not load companies. Check Firestore Rules.",
+  productsFailed:"Could not load products. Check Firestore Rules.",
+  product:"Product"
+ }
+
+};
+
+const t = key => translations[language][key];
+
+
+/* =========================
+   APPLY LANGUAGE
+========================= */
+
+document.getElementById("pageTitle").textContent = t("title");
+
+searchInput.placeholder = t("search");
+
+document.getElementById("initialMessage").textContent =
+ t("pleaseWait");
+
+
+/* =========================
+   VARIABLES
+========================= */
+
+let followingList = [];
+let currentUser = null;
+
+
+/* =========================
+   AUTHENTICATION
+========================= */
+
+onAuthStateChanged(auth, async user => {
+
+ if(!user){
+
+  location.href = "login.html";
+
+  return;
+ }
+
+ currentUser = user;
+
+ await loadFollowing();
+
+});
+
+
+/* =========================
+   LOAD FOLLOWING
+========================= */
+
+async function loadFollowing(){
+
+ sellersBox.innerHTML =
+  '<div class="message">' + t("loading") + '</div>';
+
+ try{
+
+  const q = query(
+   collection(db,"follows"),
+   where("followerId","==",currentUser.uid)
+  );
+
+  const snap = await getDocs(q);
+
+  followingList = [];
+
+  for(const followDoc of snap.docs){
+
+   const data = followDoc.data();
+
+   const sellerId = data.sellerId;
+
+   if(!sellerId) continue;
+
+   let sellerName = t("seller");
+
+   let sellerCompany = "";
+
+   try{
+
+    const sellerSnap = await getDoc(
+     doc(db,"users",sellerId)
+    );
+
+    if(sellerSnap.exists()){
+
+     const seller = sellerSnap.data();
+
+     sellerName =
+      seller.companyName ||
+      seller.company ||
+      seller.fullName ||
+      seller.name ||
+      t("seller");
+
+     sellerCompany =
+      seller.companyName ||
+      seller.company ||
+      "";
+
+    }
+
+   }catch(error){
+
+    console.log("Seller profile lama akhrin:",error);
+
+   }
+
+   followingList.push({
+
+    id:followDoc.id,
+
+    sellerId,
+
+    sellerName,
+
+    sellerCompany
+
+   });
+
+  }
+
+  renderFollowing();
+
+ }catch(error){
+
+  console.error(error);
+
+  sellersBox.innerHTML =
+   '<div class="empty">' + t("loadFailed") + '</div>';
+
+  countBox.textContent = "";
+
+ }
+
+}
+
+
+/* =========================
+   RENDER FOLLOWING
+========================= */
+
+function renderFollowing(){
+
+ const search = searchInput.value.toLowerCase().trim();
+
+ const filtered = followingList.filter(s =>
+  s.sellerName.toLowerCase().includes(search) ||
+  s.sellerCompany.toLowerCase().includes(search)
+ );
+
+ countBox.textContent =
+  followingList.length + " " + t("count");
+
+
+ if(filtered.length === 0){
+
+  sellersBox.innerHTML = `
+   <div class="empty">
+    <div class="symbol">♡</div>
+
+    <h3>
+     ${search ? t("emptySearch") : t("emptyTitle")}
+    </h3>
+
+    <p>
+     ${search ? t("searchAgain") : t("emptyDescription")}
+    </p>
+
+    <a href="home.html">
+     ${t("findCompanies")}
+    </a>
+   </div>
+  `;
+
+  return;
+
+ }
+
+
+ sellersBox.innerHTML = "";
+
+
+ filtered.forEach(seller => {
+
+  const card = document.createElement("div");
+
+  card.className = "seller";
+
+  card.innerHTML = `
+   <div class="seller-top">
+
+    <div class="avatar">S</div>
+
+    <div class="seller-info">
+     <h3></h3>
+     <p>${t("followed")}</p>
+    </div>
+
+   </div>
+
+   <div class="actions">
+
+    <button class="view">${t("view")}</button>
+
+    <button class="unfollow">${t("unfollow")}</button>
+
+   </div>
+
+   <div class="products"></div>
+  `;
+
+
+  card.querySelector("h3").textContent =
+   seller.sellerName;
+
+
+  const viewBtn = card.querySelector(".view");
+
+  const unfollowBtn = card.querySelector(".unfollow");
+
+  const productsBox = card.querySelector(".products");
+
+
+  /* VIEW PRODUCTS */
+
+  viewBtn.addEventListener("click", async () => {
+
+   if(productsBox.style.display === "block"){
+
+    productsBox.style.display = "none";
+
+    viewBtn.textContent = t("view");
+
+    return;
+
+   }
+
+   productsBox.style.display = "block";
+
+   viewBtn.textContent = t("hide");
+
+   productsBox.innerHTML =
+    '<div class="message">' + t("loadingProducts") + '</div>';
+
+   await loadSellerProducts(
+    seller.sellerId,
+    productsBox
+   );
+
+  });
+
+
+  /* UNFOLLOW */
+
+  unfollowBtn.addEventListener("click", async () => {
+
+   const confirmUnfollow = confirm(t("confirm"));
+
+   if(!confirmUnfollow) return;
+
+   unfollowBtn.disabled = true;
+
+   unfollowBtn.textContent = t("wait");
+
+
+   try{
+
+    await deleteDoc(
+     doc(db,"follows",seller.id)
+    );
+
+    followingList = followingList.filter(
+     item => item.id !== seller.id
+    );
+
+    renderFollowing();
+
+   }catch(error){
+
+    console.error(error);
+
+    alert(t("unfollowFailed"));
+
+    unfollowBtn.disabled = false;
+
+    unfollowBtn.textContent = t("unfollow");
+
+   }
+
+  });
+
+
+  sellersBox.appendChild(card);
+
+ });
+
+}
+
+
+/* =========================
+   LOAD SELLER PRODUCTS
+========================= */
+
+async function loadSellerProducts(sellerId,box){
+
+ try{
+
+  const q = query(
+   collection(db,"products"),
+   where("sellerId","==",sellerId)
+  );
+
+  const snap = await getDocs(q);
+
+
+  if(snap.empty){
+
+   box.innerHTML =
+    '<div class="message">' + t("noProducts") + '</div>';
+
+   return;
+
+  }
+
+
+  box.innerHTML = "";
+
+
+  snap.forEach(productDoc => {
+
+   const p = productDoc.data();
+
+   const id = productDoc.id;
+
+
+   const item = document.createElement("div");
+
+   item.className = "product";
+
+
+   const image = document.createElement("img");
+
+   image.src = p.image || "";
+
+   image.alt = p.name || t("product");
+
+
+   const info = document.createElement("div");
+
+   info.className = "product-info";
+
+
+   const name = document.createElement("h4");
+
+   name.textContent = p.name || t("product");
+
+
+   const price = document.createElement("div");
+
+   price.className = "price";
+
+   price.textContent =
+    (Number(p.price)||0).toLocaleString() + "";
+
+
+   const addButton = document.createElement("button");
+
+   addButton.className = "add-cart";
+
+   addButton.textContent = t("addCart");
+
+
+   /* ADD TO CART */
+
+   addButton.addEventListener("click",() => {
+
+    let cart = [];
+
+    try{
+
+     cart = JSON.parse(
+      localStorage.getItem("cart")
+     ) || [];
+
+    }catch(e){
+
+     cart = [];
+
+    }
+
+
+    const existing = cart.find(x => x.id === id);
+
+
+    if(existing){
+
+     existing.qty = (Number(existing.qty)||1) + 1;
+
+    }else{
+
+     cart.push({
+
+      id,
+
+      name:p.name || "",
+
+      price:Number(p.price)||0,
+
+      image:p.image || "",
+
+      sellerId:p.sellerId || "",
+
+      qty:1
+
+     });
+
+    }
+
+
+    localStorage.setItem(
+     "cart",
+     JSON.stringify(cart)
+    );
+
+
+    alert(t("addedCart"));
+
+   });
+
+
+   info.appendChild(name);
+
+   info.appendChild(price);
+
+   info.appendChild(addButton);
+
+
+   item.appendChild(image);
+
+   item.appendChild(info);
+
+
+   box.appendChild(item);
+
+  });
+
+
+ }catch(error){
+
+  console.error(error);
+
+  box.innerHTML =
+   '<div class="message">' + t("productsFailed") + '</div>';
+
+ }
+
+}
+
+
+/* =========================
+   SEARCH
+========================= */
+
+searchInput.addEventListener(
+ "input",
+ renderFollowing
+);
+
+</script>
+<script type="module" src="maintenance.js"></script>
+</body>
+</html>

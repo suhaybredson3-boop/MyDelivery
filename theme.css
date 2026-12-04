@@ -1,0 +1,108 @@
+
+/* =================================
+   MY DELIVERY - GLOBAL THEME
+================================= */
+
+:root {
+  color-scheme: light;
+
+  --green: #168b45;
+  --dark-green: #106b35;
+
+  --bg: #f3faf5;
+  --card: #ffffff;
+  --text: #17251c;
+  --muted: #78857c;
+  --border: #e5ece7;
+  --soft: #edf8f0;
+
+  --danger: #e54848;
+  --shadow: 0 4px 18px rgba(20,70,35,.06);
+}
+
+/* DARK THEME */
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --green: #28a85d;
+  --dark-green: #168b45;
+
+  --bg: #101a14;
+  --card: #1a2920;
+  --text: #edf7ef;
+  --muted: #a4b4a8;
+  --border: #304337;
+  --soft: #20372a;
+
+  --danger: #ff7777;
+  --shadow: 0 4px 18px rgba(0,0,0,.18);
+}
+
+/* GLOBAL */
+html {
+  background: var(--bg);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  transition: background .2s, color .2s;
+}
+
+/* COMMON ELEMENTS */
+.card,
+.panel,
+.modal,
+.user-card,
+.topbar,
+.bottom-nav,
+.sidebar,
+.product-card,
+.settings-card {
+  background: var(--card);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+/* FORM ELEMENTS */
+input,
+textarea,
+select {
+  background: var(--card);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+}
+
+/* TEXT */
+.theme-text {
+  color: var(--text);
+}
+
+.theme-muted {
+  color: var(--muted);
+}
+
+/* BACKGROUNDS */
+.theme-card {
+  background: var(--card);
+}
+
+.theme-soft {
+  background: var(--soft);
+}
+
+/* BORDERS */
+.theme-border {
+  border-color: var(--border);
+}
+
+/* GREEN BUTTON */
+.theme-button {
+  background: var(--green);
+  color: #ffffff;
+}

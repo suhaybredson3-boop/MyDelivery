@@ -1,0 +1,767 @@
+
+<!DOCTYPE html>
+<html lang="so">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#168b45">
+<title>Cart — MY DELIVERY</title>
+
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js" defer></script>
+
+<style>
+*{
+ box-sizing:border-box;
+ -webkit-tap-highlight-color:transparent;
+}
+
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:var(--bg,#f3faf5);
+ color:var(--text,#222);
+ padding:60px 0 80px;
+}
+
+.hidden{display:none!important}
+button{font-family:inherit;cursor:pointer}
+
+svg{
+ width:21px;
+ height:21px;
+ stroke:currentColor;
+ fill:none;
+ stroke-width:2;
+ stroke-linecap:round;
+ stroke-linejoin:round;
+ flex-shrink:0;
+}
+
+.top{
+ position:fixed;
+ top:0;
+ left:0;
+ right:0;
+ height:56px;
+ background:#168b45;
+ color:white;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:0 12px;
+ z-index:20;
+}
+
+.brand{
+ font-size:16px;
+ font-weight:bold;
+ display:flex;
+ align-items:center;
+ gap:8px;
+}
+
+.brand-icon{
+ width:32px;
+ height:32px;
+ background:white;
+ color:#168b45;
+ border-radius:8px;
+ display:grid;
+ place-items:center;
+ font-weight:bold;
+}
+
+.top button{
+ border:0;
+ color:white;
+ background:#ffffff20;
+ padding:8px;
+ border-radius:8px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+}
+
+.top button svg{
+ width:22px;
+ height:22px;
+}
+
+main{
+ max-width:700px;
+ margin:auto;
+ padding:12px;
+}
+
+.heading{margin-bottom:12px}
+
+.heading h1{
+ color:var(--green,#168b45);
+ font-size:20px;
+ margin:0 0 5px;
+}
+
+.heading p{
+ color:var(--muted,#777);
+ font-size:13px;
+ margin:0;
+ line-height:1.6;
+}
+
+.card{
+ background:var(--card,#fff);
+ border:1px solid var(--border,#e8f2eb);
+ border-radius:13px;
+ padding:12px;
+ box-shadow:0 2px 8px #0000000d;
+ margin-bottom:10px;
+ display:flex;
+ gap:10px;
+ align-items:center;
+}
+
+.item-img{
+ width:64px;
+ height:64px;
+ border-radius:10px;
+ object-fit:cover;
+ background:#e3f2e7;
+ flex-shrink:0;
+}
+
+.item-info{
+ flex:1;
+ min-width:0;
+}
+
+.item-name{
+ font-size:14px;
+ font-weight:bold;
+ overflow-wrap:anywhere;
+}
+
+.item-price{
+ color:var(--green,#168b45);
+ font-weight:bold;
+ font-size:14px;
+ margin-top:3px;
+}
+
+.item-company{
+ color:var(--muted,#777);
+ font-size:12px;
+ margin-top:3px;
+}
+
+.qty{
+ display:flex;
+ align-items:center;
+ gap:7px;
+}
+
+.qty button{
+ width:30px;
+ height:30px;
+ border:0;
+ border-radius:8px;
+ background:#edf8f0;
+ color:#168b45;
+ font-weight:bold;
+ display:grid;
+ place-items:center;
+}
+
+.qty button svg{
+ width:16px;
+ height:16px;
+}
+
+.qty span{
+ min-width:22px;
+ text-align:center;
+ font-weight:bold;
+}
+
+.remove{
+ border:0;
+ background:#ffebee;
+ color:#e54848;
+ border-radius:8px;
+ padding:8px;
+ display:grid;
+ place-items:center;
+}
+
+.remove svg{
+ width:19px;
+ height:19px;
+}
+
+.summary{
+ background:var(--card,#fff);
+ border:1px solid var(--border,#e8f2eb);
+ border-radius:13px;
+ padding:15px;
+ box-shadow:0 2px 8px #0000000d;
+ margin-top:14px;
+}
+
+.summary-row{
+ display:flex;
+ justify-content:space-between;
+ gap:10px;
+ font-size:14px;
+ margin-bottom:8px;
+}
+
+.total{
+ font-size:18px;
+ font-weight:bold;
+ color:var(--green,#168b45);
+ border-top:1px solid var(--border,#e8f2eb);
+ padding-top:10px;
+ margin-top:6px;
+}
+
+.btn{
+ width:100%;
+ border:0;
+ border-radius:10px;
+ padding:13px;
+ background:#168b45;
+ color:white;
+ font-weight:bold;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:8px;
+ margin-top:12px;
+}
+
+.btn svg{
+ width:19px;
+ height:19px;
+}
+
+.btn.alt{
+ background:var(--card,#fff);
+ color:var(--green,#168b45);
+ border:1px solid var(--green,#168b45);
+}
+
+.empty{
+ text-align:center;
+ color:var(--muted,#888);
+ padding:35px 10px;
+ background:var(--card,#fff);
+ border:1px solid var(--border,#e8f2eb);
+ border-radius:12px;
+ font-size:14px;
+}
+
+.empty svg{
+ display:block;
+ width:45px;
+ height:45px;
+ margin:0 auto 12px;
+ color:var(--muted,#888);
+}
+
+.bottom{
+ position:fixed;
+ bottom:0;
+ left:0;
+ right:0;
+ height:60px;
+ background:var(--card,#fff);
+ display:flex;
+ justify-content:space-around;
+ align-items:center;
+ box-shadow:0 -2px 8px #0002;
+ border-top:1px solid var(--border,#e8f2eb);
+ z-index:20;
+}
+
+.bottom a{
+ flex:1;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:2px;
+ font-size:10px;
+ color:var(--muted,#777);
+ text-decoration:none;
+}
+
+.bottom a svg{
+ width:21px;
+ height:21px;
+}
+
+.bottom .on{
+ color:var(--green,#168b45);
+ font-weight:bold;
+}
+
+.error{
+ color:#c62828;
+ background:#ffebee;
+ padding:10px;
+ border-radius:9px;
+ font-size:12px;
+ margin-top:10px;
+}
+
+/* DARK MODE - CENTRAL THEME */
+
+html[data-theme="dark"] body{
+ background:var(--bg,#101a14);
+ color:var(--text,#e8f2eb);
+}
+
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .summary,
+html[data-theme="dark"] .empty{
+ background:var(--card,#17251c);
+ border-color:var(--border,#2c3b31);
+ color:var(--text,#e8f2eb);
+}
+
+html[data-theme="dark"] .heading p,
+html[data-theme="dark"] .item-company{
+ color:var(--muted,#aab8ae);
+}
+
+html[data-theme="dark"] .bottom{
+ background:var(--card,#17251c);
+ border-color:var(--border,#2c3b31);
+}
+
+html[data-theme="dark"] .qty button{
+ background:#203c2a;
+ color:#70d493;
+}
+
+html[data-theme="dark"] .remove{
+ background:#3b2023;
+ color:#ff8888;
+}
+
+html[data-theme="dark"] .btn.alt{
+ background:var(--card,#17251c);
+}
+
+html[data-theme="dark"] .error{
+ background:#351c1c;
+ color:#ffaaaa;
+}
+</style>
+</head>
+
+<body>
+
+<div class="top">
+
+ <button onclick="location.href='home.html'" aria-label="Home">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+   <path d="m3 10 9-7 9 7"></path>
+   <path d="M5 9v11h14V9"></path>
+   <path d="M9 20v-7h6v7"></path>
+  </svg>
+ </button>
+
+ <div class="brand">
+  <div class="brand-icon">MD</div>
+  <span data-i18n="cart">Cart</span>
+ </div>
+
+ <button onclick="location.href='profile.html'" aria-label="Profile">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+   <circle cx="12" cy="8" r="4"></circle>
+   <path d="M4 21c0-4 4-7 8-7s8 3 8 7"></path>
+  </svg>
+ </button>
+
+</div>
+
+<main>
+
+ <div class="heading">
+  <h1 data-i18n="yourCart">Cart-kaaga</h1>
+  <p data-i18n="description">
+   Hubi alaabta aad dooratay, ka dibna samee dalab.
+  </p>
+ </div>
+
+ <div id="cartList"></div>
+
+ <div class="summary hidden" id="summary">
+
+  <div class="summary-row">
+   <span data-i18n="items">Alaabta</span>
+   <span id="itemCount">0</span>
+  </div>
+
+  <div class="summary-row total">
+   <span data-i18n="total">Wadarta</span>
+   <span>$<span id="total">0.00</span></span>
+  </div>
+
+  <div id="errorMessage" class="error hidden"></div>
+
+  <button class="btn" id="checkoutBtn">
+   <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M20 6 9 17l-5-5"></path>
+   </svg>
+   <span data-i18n="checkout">Checkout</span>
+  </button>
+
+  <button class="btn alt" onclick="location.href='home.html'">
+   <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3 12h18"></path>
+    <path d="m12 5 7 7-7 7"></path>
+   </svg>
+   <span data-i18n="continueShopping">Sii iibso</span>
+  </button>
+
+ </div>
+
+ <div class="empty hidden" id="empty">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+   <circle cx="9" cy="21" r="1"></circle>
+   <circle cx="20" cy="21" r="1"></circle>
+   <path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"></path>
+  </svg>
+  <span data-i18n="empty">Cart-kaagu waa madhan.</span>
+ </div>
+
+</main>
+
+<nav class="bottom">
+
+ <a href="home.html">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+   <path d="m3 10 9-7 9 7"></path>
+   <path d="M5 9v11h14V9"></path>
+   <path d="M9 20v-7h6v7"></path>
+  </svg>
+  <span data-i18n="home">Home</span>
+ </a>
+
+ <a href="cart.html" class="on">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+   <circle cx="9" cy="21" r="1"></circle>
+   <circle cx="20" cy="21" r="1"></circle>
+   <path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"></path>
+  </svg>
+  <span data-i18n="cart">Cart</span>
+ </a>
+
+ <a href="profile.html">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+   <circle cx="12" cy="8" r="4"></circle>
+   <path d="M4 21c0-4 4-7 8-7s8 3 8 7"></path>
+  </svg>
+  <span data-i18n="profile">Profile</span>
+ </a>
+
+</nav>
+
+<script>
+
+/* ==================================
+   LANGUAGE - SETTINGS
+================================== */
+
+const translations={
+
+ so:{
+  cart:"Cart",
+  yourCart:"Cart-kaaga",
+  description:"Hubi alaabta aad dooratay, ka dibna samee dalab.",
+  items:"Alaabta",
+  total:"Wadarta",
+  checkout:"Checkout",
+  continueShopping:"Sii iibso",
+  empty:"Cart-kaagu waa madhan.",
+  home:"Home",
+  profile:"Profile",
+  product:"Alaab",
+  remove:"Ka saar",
+  invalid:"Xogta qaar ee alaabta Cart-ka kuma filna. Dib uga dooro alaabta Home.",
+  emptyAlert:"Cart-kaagu waa madhan."
+ },
+
+ en:{
+  cart:"Cart",
+  yourCart:"Your Cart",
+  description:"Review the items you selected, then place your order.",
+  items:"Items",
+  total:"Total",
+  checkout:"Checkout",
+  continueShopping:"Continue Shopping",
+  empty:"Your cart is empty.",
+  home:"Home",
+  profile:"Profile",
+  product:"Product",
+  remove:"Remove",
+  invalid:"Some cart items have incomplete information. Please select them again from Home.",
+  emptyAlert:"Your cart is empty."
+ }
+
+};
+
+let currentLanguage="so";
+
+function applyLanguage(lang){
+
+ if(!translations[lang]) lang="so";
+
+ currentLanguage=lang;
+
+ document.documentElement.lang=lang;
+
+ document.querySelectorAll("[data-i18n]").forEach(element=>{
+  const key=element.dataset.i18n;
+  if(translations[lang][key]){
+   element.textContent=translations[lang][key];
+  }
+ });
+
+}
+
+applyLanguage(
+ localStorage.getItem("myDeliveryLanguage")||"so"
+);
+
+function t(key){
+ return translations[currentLanguage][key]||translations.so[key]||key;
+}
+
+/* ==================================
+   CART FUNCTIONS
+================================== */
+
+const $=id=>document.getElementById(id);
+
+function getCart(){
+
+ try{
+  const data=JSON.parse(localStorage.getItem("cart")||"[]");
+  return Array.isArray(data)?data:[];
+ }catch(error){
+  return [];
+ }
+
+}
+
+function getProductId(item){
+ return item.productId||item.productID||item.id||"";
+}
+
+function saveCart(cart){
+ localStorage.setItem("cart",JSON.stringify(cart));
+ render();
+}
+
+function render(){
+
+ const cart=getCart();
+ const box=$("cartList");
+
+ box.innerHTML="";
+
+ const validCart=cart.filter(item=>
+  item&&
+  Number.isInteger(Number(item.qty))&&
+  Number(item.qty)>0&&
+  Number.isFinite(Number(item.price))&&
+  Number(item.price)>=0
+ );
+
+ const count=validCart.reduce(
+  (sum,item)=>sum+Number(item.qty),0
+ );
+
+ const total=validCart.reduce(
+  (sum,item)=>sum+Number(item.price)*Number(item.qty),0
+ );
+
+ $("itemCount").textContent=count;
+ $("total").textContent=total.toFixed(2);
+
+ $("summary").classList.toggle(
+  "hidden",
+  validCart.length===0
+ );
+
+ $("empty").classList.toggle(
+  "hidden",
+  validCart.length!==0
+ );
+
+ $("errorMessage").classList.add("hidden");
+
+ validCart.forEach((item,index)=>{
+
+  const el=document.createElement("div");
+  el.className="card";
+
+  const img=document.createElement("img");
+  img.className="item-img";
+  img.src=item.image||"";
+  img.alt=item.name||t("product");
+
+  img.onerror=()=>{
+   img.style.display="none";
+  };
+
+  const info=document.createElement("div");
+  info.className="item-info";
+
+  const name=document.createElement("div");
+  name.className="item-name";
+  name.textContent=item.name||t("product");
+
+  const price=document.createElement("div");
+  price.className="item-price";
+  price.textContent="$"+Number(item.price).toFixed(2);
+
+  const company=document.createElement("div");
+  company.className="item-company";
+  company.textContent=item.company||"";
+
+  info.append(name,price,company);
+
+  const qty=document.createElement("div");
+  qty.className="qty";
+
+  const minus=document.createElement("button");
+  minus.type="button";
+  minus.setAttribute("aria-label","Decrease quantity");
+  minus.dataset.action="minus";
+  minus.dataset.index=index;
+  minus.innerHTML=`
+   <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M5 12h14"></path>
+   </svg>
+  `;
+
+  const number=document.createElement("span");
+  number.textContent=item.qty;
+
+  const plus=document.createElement("button");
+  plus.type="button";
+  plus.setAttribute("aria-label","Increase quantity");
+  plus.dataset.action="plus";
+  plus.dataset.index=index;
+  plus.innerHTML=`
+   <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 5v14"></path>
+    <path d="M5 12h14"></path>
+   </svg>
+  `;
+
+  qty.append(minus,number,plus);
+
+  const remove=document.createElement("button");
+  remove.type="button";
+  remove.className="remove";
+  remove.dataset.action="remove";
+  remove.dataset.index=index;
+  remove.setAttribute("aria-label",t("remove"));
+
+  remove.innerHTML=`
+   <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3 6h18"></path>
+    <path d="M8 6V4h8v2"></path>
+    <path d="M19 6l-1 14H6L5 6"></path>
+    <path d="M10 11v5"></path>
+    <path d="M14 11v5"></path>
+   </svg>
+  `;
+
+  el.append(img,info,qty,remove);
+  box.append(el);
+
+ });
+
+ box.querySelectorAll("button[data-action]").forEach(btn=>{
+
+  btn.onclick=()=>{
+
+   const action=btn.dataset.action;
+   const index=Number(btn.dataset.index);
+   const current=getCart();
+
+   if(!current[index]) return;
+
+   if(action==="plus"){
+    current[index].qty=Number(current[index].qty)+1;
+   }
+
+   if(action==="minus"){
+    current[index].qty=Number(current[index].qty)-1;
+
+    if(current[index].qty<=0){
+     current.splice(index,1);
+    }
+   }
+
+   if(action==="remove"){
+    current.splice(index,1);
+   }
+
+   saveCart(current);
+
+  };
+
+ });
+
+}
+
+/* ==================================
+   CHECKOUT
+================================== */
+
+$("checkoutBtn").onclick=()=>{
+
+ const cart=getCart();
+
+ if(!cart.length){
+  alert(t("emptyAlert"));
+  return;
+ }
+
+ const invalid=cart.some(item=>
+  !item||
+  !getProductId(item)||
+  !Number.isInteger(Number(item.qty))||
+  Number(item.qty)<1||
+  !Number.isFinite(Number(item.price))||
+  Number(item.price)<0
+ );
+
+ if(invalid){
+
+  $("errorMessage").textContent=t("invalid");
+  $("errorMessage").classList.remove("hidden");
+
+  return;
+ }
+
+ location.href="checkout.html";
+
+};
+
+/* ==================================
+   INITIAL RENDER
+================================== */
+
+render();
+
+</script>
+<script type="module" src="maintenance.js"></script>
+</body>
+</html>
