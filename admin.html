@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#168b45">
+<title>Admin Dashboard — MY DELIVERY</title>
+
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js" defer></script>
+
+<style>
+:root{
+ --green:#168b45;--dark:#106b35;--bg:#f3faf5;
+ --card:#fff;--text:#17251c;--muted:#78857c;
+ --border:#e5ece7;--red:#dc3545;--orange:#e69a20
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.topbar{background:var(--card);border-bottom:1px solid var(--border);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--green)}
+.brand img{width:38px;height:38px;object-fit:contain}
+.topbar-actions{display:flex;align-items:center;gap:8px}
+.btn{border:0;border-radius:9px;padding:10px 14px;font-weight:700}
+.btn-green{background:var(--green);color:white}
+.btn-light{background:var(--soft,#edf7f0);color:var(--dark)}
+.btn-red{background:#fff0f0;color:var(--red)}
+main{width:min(1100px,100%);margin:auto;padding:20px 14px 50px}
+.welcome{background:linear-gradient(120deg,#168b45,#106b35);color:white;padding:22px;border-radius:16px;margin-bottom:18px}
+.welcome h1{font-size:23px;margin:0 0 7px}
+.welcome p{margin:0 0 5px;opacity:.9}
+.website-card,.panel,.stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:17px}
+.website-card{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:20px}
+.website-card h2{font-size:17px;margin:0 0 6px}
+.website-card p{font-size:13px;color:var(--muted);margin:0}
+.website-state{display:inline-block;margin-top:8px;font-size:12px;font-weight:800}
+.website-state.on{color:var(--green)}
+.website-state.off{color:var(--red)}
+.toggle-btn{background:var(--green);color:white;border:0;border-radius:9px;padding:12px 16px;font-weight:800;min-width:100px}
+.toggle-btn.is-off{background:var(--red)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:3px 0 13px;margin-bottom:12px}
+.tabs button{flex-shrink:0;border:1px solid var(--border);background:var(--card);color:var(--text);padding:11px 14px;border-radius:9px;font-weight:700}
+.tabs button.on{background:var(--green);color:white;border-color:var(--green)}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0 14px}
+.section-title h2{font-size:19px;margin:0}
+.refresh{background:var(--soft,#edf7f0);color:var(--dark);border:0;padding:9px 12px;border-radius:8px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat{min-width:0}
+.stat h3{font-size:25px;margin:0 0 5px}
+.stat small{color:var(--muted)}
+.stat-icon{width:38px;height:38px;border-radius:10px;background:var(--soft,#edf7f0);color:var(--green);display:grid;place-items:center;margin-bottom:10px}
+.list{display:grid;gap:10px}
+.admin-item{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;min-width:0}
+.admin-item p{margin:7px 0;overflow-wrap:anywhere}
+.admin-item .name{display:block;font-weight:800;margin-bottom:7px}
+.admin-item img{max-width:100%;max-height:160px;object-fit:contain;border-radius:9px}
+.admin-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.admin-actions button,.admin-item>button{border:0;border-radius:8px;padding:9px 11px;font-weight:700}
+.primary-btn{background:var(--soft,#edf7f0);color:var(--dark)}
+.warning-btn{background:#fff7e8;color:#a66a00}
+.danger-btn{background:#fff0f0;color:var(--red)}
+.sub-status{display:inline-block;font-size:11px;padding:5px 8px;border-radius:20px;margin:5px 4px 0 0;background:var(--soft,#edf7f0);color:var(--green)}
+.sub-status.expired{background:#fff0f0;color:var(--red)}
+.empty{text-align:center;padding:25px;color:var(--muted);background:var(--card);border:1px dashed var(--border);border-radius:12px}
+.hidden{display:none!important}
+.message{display:none;margin-top:10px;padding:11px;border-radius:9px}
+.message.show{display:block}
+.message.error{background:#fff0f0;color:var(--red)}
+.message.success{background:#eaf8ee;color:var(--green)}
+.loading{padding:18px;text-align:center;color:var(--muted)}
+.overlay{position:fixed;inset:0;background:#0008;z-index:30;display:grid;place-items:center;padding:15px}
+.modal{background:var(--card);color:var(--text);width:min(520px,100%);max-height:85vh;overflow:auto;border-radius:15px;padding:20px}
+.modal h3{margin-top:0}
+.close{background:var(--soft,#edf7f0);color:var(--dark);border:0;border-radius:8px;padding:10px 14px}
+input:not([type=checkbox]):not([type=radio]),textarea,select{display:block;width:100%;padding:11px;margin:7px 0 13px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text)}
+textarea{min-height:100px;resize:vertical}
+label{font-size:14px;font-weight:600}
+.recipient-item{display:flex;align-items:center;gap:9px;padding:9px;background:var(--bg);border-radius:8px;margin:5px 0;overflow-wrap:anywhere}
+.recipient-item input{flex-shrink:0}
+html[data-theme="dark"] body{background:var(--bg);color:var(--text)}
+html[data-theme="dark"] .topbar,html[data-theme="dark"] .website-card,html[data-theme="dark"] .panel,html[data-theme="dark"] .stat,html[data-theme="dark"] .admin-item,html[data-theme="dark"] .empty,html[data-theme="dark"] .modal{background:var(--card);color:var(--text);border-color:var(--border)}
+html[data-theme="dark"] .tabs button{background:var(--card);color:var(--text);border-color:var(--border)}
+html[data-theme="dark"] .tabs button.on{background:var(--green);color:white}
+html[data-theme="dark"] input,html[data-theme="dark"] textarea,html[data-theme="dark"] select{background:var(--card);color:var(--text);border-color:var(--border)}
+html[data-theme="dark"] .recipient-item{background:var(--bg);color:var(--text)}
+@media(max-width:650px){
+ main{padding:14px 10px 35px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .website-card{align-items:flex-start;flex-direction:column}
+ .welcome h1{font-size:20px}
+ .admin-actions{width:100%}
+ .admin-actions button{flex:1}
+ .topbar{padding:10px}
+ .topbar-actions{gap:5px}
+ .brand{font-size:13px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+ <div class="brand">
+  <img src="logo.png" alt="MY DELIVERY">
+  <span>MY DELIVERY ADMIN</span>
+ </div>
+ <div class="topbar-actions">
+  <button class="btn btn-light" id="settingsBtn" type="button">Settings</button>
+  <button class="btn btn-light" id="homeBtn" type="button">Home</button>
+ </div>
+</header>
+
+<main>
+
+<section class="welcome">
+ <h1>Welcome, Super Admin</h1>
+ <p>Maamulka guud ee MY DELIVERY marketplace.</p>
+ <p id="adminEmail"></p>
+</section>
+
+<section class="website-card">
+ <div>
+  <h2>Website Control</h2>
+  <p>Maamul xaaladda guud ee website-ka.</p>
+  <div id="websiteState" class="website-state">Checking...</div>
+ </div>
+ <button id="websiteToggle" class="toggle-btn" disabled>Loading...</button>
+</section>
+
+<div id="websiteMsg" class="message"></div>
+<div id="globalMsg" class="message"></div>
+
+<nav class="tabs">
+ <button class="on" data-tab="statsSec">Statistics</button>
+ <button data-tab="productsSec">Products</button>
+ <button data-tab="sellersSec">Sellers</button>
+ <button data-tab="ordersSec">Orders</button>
+ <button data-tab="adsSec">Advertisements</button>
+ <button data-tab="subscriptionsSec">Subscriptions</button>
+ <button data-tab="messagesSec">Messages</button>
+</nav>
+
+<section id="statsSec" class="tab-panel">
+ <div class="section-title">
+  <h2>Dashboard Overview</h2>
+  <button class="refresh" id="refreshStats">Refresh</button>
+ </div>
+ <div class="stats">
+  <div class="stat"><div class="stat-icon">▦</div><h3 id="statProducts">0</h3><small>Total Products</small></div>
+  <div class="stat"><div class="stat-icon">♙</div><h3 id="statSellers">0</h3><small>Total Sellers</small></div>
+  <div class="stat"><div class="stat-icon">🛒</div><h3 id="statOrders">0</h3><small>Total Orders</small></div>
+  <div class="stat"><div class="stat-icon">♙</div><h3 id="statUsers">0</h3><small>Total Users</small></div>
+ </div>
+</section>
+
+<section id="productsSec" class="tab-panel hidden">
+ <div class="section-title"><h2>Manage Products</h2><button class="refresh" id="refreshProducts">Refresh</button></div>
+ <div id="productList" class="list"></div>
+ <div id="noProducts" class="empty hidden">No products found.</div>
+</section>
+
+<section id="sellersSec" class="tab-panel hidden">
+ <div class="section-title"><h2>Manage Sellers</h2><button class="refresh" id="refreshSellers">Refresh</button></div>
+ <div id="sellerList" class="list"></div>
+ <div id="noSellers" class="empty hidden">No sellers found.</div>
+</section>
+
+<section id="ordersSec" class="tab-panel hidden">
+ <div class="section-title"><h2>Manage Orders</h2><button class="refresh" id="refreshOrders">Refresh</button></div>
+ <div id="orderList" class="list"></div>
+ <div id="noOrders" class="empty hidden">No orders found.</div>
+</section>
+
+<section id="adsSec" class="tab-panel hidden">
+ <div class="section-title"><h2>Advertisement Management</h2><button class="refresh" id="refreshAds">Refresh</button></div>
+ <div class="panel">
+  <h3>Create Advertisement</h3>
+  <label><input type="radio" name="adType" value="text" checked> Text</label>
+  <label><input type="radio" name="adType" value="image"> Image</label>
+  <label><input type="radio" name="adType" value="both"> Both</label>
+  <label for="adTitle">Title</label><input id="adTitle" maxlength="100">
+  <label for="adText">Text</label><textarea id="adText" maxlength="1500"></textarea>
+  <div id="adImageField" class="hidden">
+   <label for="adFile">Image</label><input id="adFile" type="file" accept="image/*">
+   <img id="adPreview" class="hidden" alt="Preview" style="max-width:100%;max-height:180px">
+  </div>
+  <label for="adExpiry">Expiry date</label><input id="adExpiry" type="datetime-local">
+  <button class="btn btn-green" id="saveAd">Save Advertisement</button>
+  <button class="btn btn-light" id="clearAd">Clear</button>
+  <div id="adMsg" class="message"></div>
+ </div>
+ <h3>Created Advertisements</h3>
+ <div id="adList" class="list"></div>
+ <div id="noAds" class="empty hidden">No advertisements.</div>
+</section>
+
+<section id="subscriptionsSec" class="tab-panel hidden">
+ <div class="section-title"><h2>Subscription Management</h2><button class="refresh" id="refreshSubscriptions">Refresh</button></div>
+ <div class="stats">
+  <div class="stat"><h3 id="activeSubs">0</h3><small>Active</small></div>
+  <div class="stat"><h3 id="expiredSubs">0</h3><small>Expired / Inactive</small></div>
+  <div class="stat"><h3 id="noSubs">0</h3><small>No Subscription</small></div>
+ </div>
+ <div id="subscriptionList" class="list" style="margin-top:14px"></div>
+ <div id="noSubscriptionSellers" class="empty hidden">No sellers found.</div>
+ <div id="subscriptionMsg" class="message"></div>
+</section>
+
+<section id="messagesSec" class="tab-panel hidden">
+ <div class="section-title"><h2>Send Message</h2><button class="refresh" id="refreshRecipients">Refresh</button></div>
+ <div class="panel">
+  <h3>Buyers</h3>
+  <label><input type="checkbox" id="allBuyers"> Select all buyers</label>
+  <div id="buyerRecipients" class="list"></div>
+  <h3>Sellers</h3>
+  <label><input type="checkbox" id="allSellers"> Select all sellers</label>
+  <div id="sellerRecipients" class="list"></div>
+  <p id="selectedSummary">0 recipients selected</p>
+  <label for="messageTitle">Message title</label><input id="messageTitle" maxlength="100">
+  <label for="messageText">Message</label><textarea id="messageText" maxlength="2000"></textarea>
+  <button class="btn btn-green" id="sendMessage">Send Message</button>
+  <div id="messageMsg" class="message"></div>
+ </div>
+</section>
+
+</main>
+
+<div class="overlay hidden" id="orderModal">
+ <div class="modal">
+  <h3>Order Details</h3>
+  <div id="orderDetails"></div>
+  <button class="close" id="closeOrder">Close</button>
+ </div>
+</div>
+
+<div class="overlay hidden" id="subscriptionModal">
+ <div class="modal">
+  <h3>Manage Subscription</h3>
+  <p id="selectedSeller"></p>
+  <form id="subscriptionForm">
+   <label for="subscriptionMonths">Subscription duration</label>
+   <select id="subscriptionMonths" required>
+    <option value="">Choose months</option>
+    <option value="1">1 Month</option><option value="2">2 Months</option>
+    <option value="3">3 Months</option><option value="6">6 Months</option>
+    <option value="12">12 Months</option><option value="24">24 Months</option>
+   </select>
+   <button class="btn btn-green" type="submit" id="activateSubscription">Activate Subscription</button>
+   <button class="close" type="button" id="cancelSubscription">Cancel</button>
+  </form>
+ </div>
+</div>
+
+<script type="module">
+import {auth,db} from "./firebase.js";
+
+import {onAuthStateChanged,signOut}
+from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+
+import {
+ collection,getDocs,getDoc,doc,updateDoc,deleteDoc,addDoc,
+ setDoc,serverTimestamp,limit,query,Timestamp,writeBatch,onSnapshot
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+
+const OWNER_EMAIL="suhaybredson3@gmail.com";
+const $=id=>document.getElementById(id);
+
+let currentUser=null;
+let adminReady=false;
+let websiteUnsubscribe=null;
+let selectedSellerId=null;
+let adImageData="";
+let buyerUsers=[];
+let sellerUsers=[];
+
+const selectedBuyers=new Set();
+const selectedSellers=new Set();
+
+/* SETTINGS: Language and Theme are controlled in settings.html */
+$("settingsBtn").onclick=()=>location.href="settings.html";
+$("homeBtn").onclick=()=>location.href="home.html";
+
+/* Read language preference without providing a language switch here. */
+const LANGUAGE_KEY="myDeliveryLanguage";
+
+const translations={
+ en:{
+  loading:"Loading...",
+  websiteOn:"Website is ON",websiteOff:"Website is OFF",
+  turnOn:"Turn ON",turnOff:"Turn OFF",
+  home:"Home",refresh:"Refresh"
+ },
+ so:{
+  loading:"Waa la soo rarayaa...",
+  websiteOn:"Website-ku wuu shaqaynayaa",
+  websiteOff:"Website-ku wuu dansan yahay",
+  turnOn:"Daar",turnOff:"Demi",
+  home:"Bogga Hore",refresh:"Cusboonaysii"
+ }
+};
+
+function getLanguage(){
+ try{return localStorage.getItem(LANGUAGE_KEY)==="en"?"en":"so";}
+ catch{return "so";}
+}
+function tr(key){return translations[getLanguage()][key]||key;}
+
+function applyLanguage(){
+ document.documentElement.lang=getLanguage();
+ document.querySelectorAll(".refresh").forEach(b=>b.textContent=tr("refresh"));
+ if(adminReady){
+  const on=$("websiteState").classList.contains("on");
+  $("websiteState").textContent=on?tr("websiteOn"):tr("websiteOff");
+  $("websiteToggle").textContent=on?tr("turnOff"):tr("turnOn");
+ }
+}
+window.addEventListener("storage",e=>{
+ if(e.key===LANGUAGE_KEY)applyLanguage();
+});
+applyLanguage();
+
+/* Helpers */
+function safe(value,fallback=""){
+ return value===undefined||value===null||value===""?fallback:String(value);
+}
+function make(tag,cls="",content=""){
+ const el=document.createElement(tag);
+ if(cls)el.className=cls;
+ if(content!=="")el.textContent=content;
+ return el;
+}
+function showMessage(id,message,type="error"){
+ const el=$(id);if(!el)return;
+ el.textContent=message;el.className="message show "+type;
+}
+function clearMessage(id){
+ const el=$(id);if(!el)return;
+ el.textContent="";el.className="message";
+}
+function showError(error){
+ console.error("ADMIN ERROR:",error);
+ alert("Khalad: "+(error.code||error.message||error));
+}
+function loading(id){
+ const el=$(id);if(el)el.textContent=tr("loading");
+}
+function showLoadError(id,error){
+ console.error("LOAD ERROR:",id,error);
+ const el=$(id);if(!el)return;
+ el.innerHTML="";
+ const msg=make("div","empty","Xogta lama soo rari karin. Hubi internet-ka iyo Firestore Rules, kadib Refresh riix.");
+ el.append(msg);
+}
+function getDate(value){
+ if(!value)return null;
+ if(value.toDate)return value.toDate();
+ const d=value instanceof Date?value:new Date(value);
+ return Number.isNaN(d.getTime())?null:d;
+}
+function formatDate(value){
+ const d=getDate(value);if(!d)return "—";
+ return new Intl.DateTimeFormat(getLanguage()==="so"?"so-SO":"en-GB",{dateStyle:"medium"}).format(d);
+}
+function isSeller(user){
+ return String(user.role||"").toLowerCase()==="seller"||
+ String(user.accountType||"").toLowerCase()==="seller";
+}
+function checkAdmin(){
+ if(!adminReady||!currentUser)throw new Error("Admin login lama xaqiijin.");
+}
+async function readCollection(name,fn){
+ checkAdmin();
+ try{return await fn();}
+ catch(error){console.error(name+" ERROR:",error);throw error;}
+}
+
+/* Authentication */
+onAuthStateChanged(auth,async user=>{
+ if(!user){location.replace("login.html");return;}
+ try{
+  await user.reload();
+  await user.getIdToken(true);
+  const verifiedUser=auth.currentUser;
+
+  if(
+   verifiedUser.email?.toLowerCase()!==OWNER_EMAIL.toLowerCase()||
+   verifiedUser.emailVerified!==true
+  ){
+   alert("Ma lihid oggolaanshaha Super Admin.");
+   await signOut(auth);
+   location.replace("login.html");
+   return;
+  }
+
+  currentUser=verifiedUser;
+  adminReady=true;
+  $("adminEmail").textContent=currentUser.email;
+  $("websiteToggle").disabled=false;
+
+  applyLanguage();
+  await loadDashboard();
+  startWebsiteStatus();
+
+ }catch(error){
+  console.error(error);
+  alert("Admin lama furin: "+(error.code||error.message));
+ }
+});
+
+/* Website Control */
+function startWebsiteStatus(){
+ if(!adminReady)return;
+ const ref=doc(db,"systemSettings","global");
+ if(websiteUnsubscribe)websiteUnsubscribe();
+
+ websiteUnsubscribe=onSnapshot(ref,snap=>{
+  const enabled=snap.exists()?snap.data().websiteEnabled!==false:true;
+  $("websiteToggle").textContent=enabled?tr("turnOff"):tr("turnOn");
+  $("websiteToggle").classList.toggle("is-off",!enabled);
+  $("websiteState").textContent=enabled?tr("websiteOn"):tr("websiteOff");
+  $("websiteState").className="website-state "+(enabled?"on":"off");
+ },error=>{
+  $("websiteState").textContent="Could not load website status";
+  showMessage("websiteMsg","Website status lama soo rari karin: "+(error.code||error.message));
+ });
+
+ $("websiteToggle").onclick=async()=>{
+  const button=$("websiteToggle");button.disabled=true;
+  try{
+   const snap=await getDoc(ref);
+   const enabled=snap.exists()?snap.data().websiteEnabled!==false:true;
+   await setDoc(ref,{
+    websiteEnabled:!enabled,
+    updatedAt:serverTimestamp(),
+    updatedBy:currentUser.uid
+   },{merge:true});
+  }catch(error){showError(error);}
+  finally{button.disabled=false;}
+ };
+}
+
+/* Tabs */
+document.querySelectorAll("[data-tab]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  document.querySelectorAll("[data-tab]").forEach(b=>b.classList.remove("on"));
+  document.querySelectorAll(".tab-panel").forEach(p=>p.classList.add("hidden"));
+  button.classList.add("on");
+  $(button.dataset.tab)?.classList.remove("hidden");
+ });
+});
+
+/* Dashboard */
+async function loadDashboard(){
+ checkAdmin();
+ const tasks=[
+  ["Statistics",loadStats],
+  ["Products",loadProducts],
+  ["Sellers",loadSellers],
+  ["Orders",loadOrders],
+  ["Advertisements",loadAds],
+  ["Subscriptions",loadSubscriptions],
+  ["Recipients",loadRecipients]
+ ];
+ const results=await Promise.allSettled(tasks.map(t=>t[1]()));
+ results.forEach((r,i)=>{
+  if(r.status==="rejected"){
+   console.error(tasks[i][0],r.reason);
+   const target={
+    Products:"productList",Sellers:"sellerList",Orders:"orderList",
+    Advertisements:"adList",Subscriptions:"subscriptionList"
+   }[tasks[i][0]];
+   if(target)showLoadError(target,r.reason);
+   if(tasks[i][0]==="Statistics")showMessage("globalMsg","Statistics lama soo rari karin. Hubi Firestore Rules.");
+   if(tasks[i][0]==="Recipients")showMessage("messageMsg","Liiska dadka lama soo rari karin.");
+  }
+ });
+}
+
+/* Statistics */
+async function loadStats(){
+ checkAdmin();
+ const [products,users,orders]=await Promise.all([
+  getDocs(collection(db,"products")),
+  getDocs(collection(db,"users")),
+  getDocs(collection(db,"orders"))
+ ]);
+ let sellers=0;
+ users.forEach(d=>{if(isSeller(d.data()))sellers++;});
+ $("statProducts").textContent=products.size;
+ $("statSellers").textContent=sellers;
+ $("statOrders").textContent=orders.size;
+ $("statUsers").textContent=users.size;
+}
+
+/* Products */
+async function loadProducts(){
+ checkAdmin();loading("productList");
+ try{
+  const snap=await readCollection("PRODUCTS",()=>getDocs(query(collection(db,"products"),limit(300))));
+  const box=$("productList");box.innerHTML="";
+  $("noProducts").classList.toggle("hidden",!snap.empty);
+
+  snap.forEach(item=>{
+   const p=item.data(),title=p.name||p.title||p.productName||"Product";
+   const card=make("div","admin-item");
+   card.append(
+    make("strong","name",safe(title)),
+    make("p","","Price: "+safe(p.price??p.salePrice,"—")),
+    make("p","","Seller: "+safe(p.companyName||p.company||p.sellerName,"Seller"))
+   );
+   const image=p.image||p.imageUrl||p.photo||p.productImage||p.imageURL;
+   if(image){
+    const img=make("img");img.src=image;img.alt=title;
+    img.onerror=()=>img.remove();card.prepend(img);
+   }
+   const del=make("button","danger-btn","Delete Product");
+   del.onclick=async()=>{
+    if(!confirm("Ma tirtiraysaa product-kan?"))return;
+    del.disabled=true;
+    try{await deleteDoc(doc(db,"products",item.id));await loadProducts();await loadStats();}
+    catch(error){showError(error);del.disabled=false;}
+   };
+   card.append(del);box.append(card);
+  });
+ }catch(error){showLoadError("productList",error);throw error;}
+}
+
+/* Sellers */
+async function getSellerDocuments(){
+ const snap=await getDocs(collection(db,"users"));
+ return snap.docs.filter(d=>isSeller(d.data()));
+}
+async function loadSellers(){
+ checkAdmin();loading("sellerList");
+ try{
+  const sellers=await getSellerDocuments();
+  const box=$("sellerList");box.innerHTML="";
+  $("noSellers").classList.toggle("hidden",sellers.length>0);
+
+  sellers.forEach(item=>{
+   const u=item.data(),name=u.companyName||u.fullName||u.name||"Seller";
+   const approved=u.approved===true||String(u.approvalStatus||"").toLowerCase()==="approved";
+   const card=make("div","admin-item");
+   card.append(
+    make("strong","name",safe(name)),
+    make("p","","Email: "+safe(u.email,"—")),
+    make("p","","Phone: "+safe(u.phone,"—")),
+    make("p","","Work: "+safe(u.workType,"—")),
+    make("span","sub-status",approved?"APPROVED":"PENDING"),
+    make("span","sub-status",u.blocked?"BLOCKED":"NOT BLOCKED")
+   );
+   const actions=make("div","admin-actions");
+
+   const approve=make("button","primary-btn",approved?"Reject Seller":"Approve Seller");
+   approve.onclick=async()=>{
+    approve.disabled=true;
+    try{
+     await updateDoc(doc(db,"users",item.id),{
+      approved:!approved,
+      approvalStatus:!approved?"approved":"pending",
+      approvalUpdatedAt:serverTimestamp(),
+      approvalUpdatedBy:currentUser.uid
+     });
+     await loadSellers();
+    }catch(error){showError(error);approve.disabled=false;}
+   };
+
+   const block=make("button","warning-btn",u.blocked?"Unblock Seller":"Block Seller");
+   block.onclick=async()=>{
+    const value=!u.blocked;
+    if(!confirm(value?"Ma xannibaysaa seller-kan?":"Ma furaysaa seller-kan?"))return;
+    block.disabled=true;
+    try{
+     await updateDoc(doc(db,"users",item.id),{
+      blocked:value,
+      blockedAt:value?serverTimestamp():null,
+      blockedBy:value?currentUser.uid:null
+     });
+     await loadSellers();
+    }catch(error){showError(error);block.disabled=false;}
+   };
+
+   const del=make("button","danger-btn","Delete Seller");
+   del.onclick=async()=>{
+    if(!confirm("Tirtiridda profile-ka seller-kan iyo products-kiisa ma hubtaa?"))return;
+    del.disabled=true;
+    try{
+     const products=await getDocs(collection(db,"products"));
+     const owned=products.docs.filter(p=>{
+      const d=p.data();
+      return d.sellerId===item.id||d.userId===item.id||d.ownerId===item.id;
+     });
+     const refs=[...owned.map(p=>doc(db,"products",p.id)),doc(db,"users",item.id)];
+     for(let i=0;i<refs.length;i+=450){
+      const batch=writeBatch(db);
+      refs.slice(i,i+450).forEach(ref=>batch.delete(ref));
+      await batch.commit();
+     }
+     await loadSellers();await loadStats();
+     alert("Seller profile iyo "+owned.length+" products waa la tirtiray. Firebase Auth account-ka lama tirtirin.");
+    }catch(error){showError(error);del.disabled=false;}
+   };
+   actions.append(approve,block,del);card.append(actions);box.append(card);
+  });
+ }catch(error){showLoadError("sellerList",error);throw error;}
+}
+
+/* Orders */
+async function loadOrders(){
+ checkAdmin();loading("orderList");
+ try{
+  const snap=await readCollection("ORDERS",()=>getDocs(query(collection(db,"orders"),limit(300))));
+  const box=$("orderList");box.innerHTML="";
+  $("noOrders").classList.toggle("hidden",!snap.empty);
+
+  snap.forEach(item=>{
+   const o=item.data();
+   const customer=o.customerName||o.fullName||o.name||"Customer";
+   const total=o.total??o.totalPrice??o.amount??"—";
+   const card=make("div","admin-item");
+   card.append(
+    make("strong","name","Order #"+item.id.slice(0,8)),
+    make("p","","Customer: "+safe(customer)),
+    make("p","","Total: "+safe(total)),
+    make("p","","Status: "+safe(o.status,"Pending")),
+    make("small","","Phone: "+safe(o.phone,"—"))
+   );
+   const view=make("button","primary-btn","View Details");
+   view.onclick=()=>{
+    const details=$("orderDetails");details.innerHTML="";
+    const fields=[
+     ["Order ID",item.id],["Customer",customer],["Phone",o.phone],
+     ["Address",o.address],["Buyer ID",o.buyerId||o.userId],
+     ["Seller ID",o.sellerId],["Company",o.companyName||o.company],
+     ["Total",total],["Status",o.status],["Payment",o.paymentMethod],
+     ["Created",formatDate(o.createdAt)]
+    ];
+    fields.forEach(([key,value])=>{
+     if(value!==undefined&&value!==null&&value!=="")details.append(make("p","",key+": "+safe(value)));
+    });
+    if(Array.isArray(o.items)){
+     details.append(make("h4","","Products"));
+     o.items.forEach(p=>details.append(make("p","",safe(p.name||p.title,"Product")+" × "+safe(p.quantity,"1"))));
+    }
+    $("orderModal").classList.remove("hidden");
+   };
+   card.append(view);box.append(card);
+  });
+ }catch(error){showLoadError("orderList",error);throw error;}
+}
+$("closeOrder").onclick=()=>$("orderModal").classList.add("hidden");
+$("orderModal").onclick=e=>{if(e.target===$("orderModal"))$("orderModal").classList.add("hidden");};
+
+/* Advertisements */
+function getAdType(){
+ return document.querySelector('input[name="adType"]:checked')?.value||"text";
+}
+function updateAdType(){
+ const type=getAdType();
+ $("adImageField").classList.toggle("hidden",type==="text");
+ if(type==="text"){
+  adImageData="";$("adPreview").src="";$("adPreview").classList.add("hidden");
+ }
+}
+document.querySelectorAll('input[name="adType"]').forEach(el=>el.addEventListener("change",updateAdType));
+
+function compressAdImage(file){
+ return new Promise((resolve,reject)=>{
+  if(!file||!file.type.startsWith("image/"))return reject(new Error("Dooro sawir sax ah."));
+  const reader=new FileReader();
+  reader.onload=()=>{
+   const img=new Image();
+   img.onload=()=>{
+    const canvas=document.createElement("canvas");
+    let w=img.width,h=img.height;
+    if(w>1000){h=Math.round(h*1000/w);w=1000;}
+    canvas.width=w;canvas.height=h;
+    canvas.getContext("2d").drawImage(img,0,0,w,h);
+    const result=canvas.toDataURL("image/jpeg",0.72);
+    if(result.length>850000)return reject(new Error("Sawirku aad buu u weyn yahay."));
+    resolve(result);
+   };
+   img.onerror=()=>reject(new Error("Sawirka lama akhrin karin."));
+   img.src=reader.result;
+  };
+  reader.onerror=()=>reject(new Error("Sawirka lama akhrin karin."));
+  reader.readAsDataURL(file);
+ });
+}
+$("adFile").onchange=async e=>{
+ try{
+  adImageData=await compressAdImage(e.target.files[0]);
+  $("adPreview").src=adImageData;$("adPreview").classList.remove("hidden");
+  showMessage("adMsg","Sawirka waa diyaar.","success");
+ }catch(error){adImageData="";showError(error);}
+};
+
+async function loadAds(){
+ checkAdmin();loading("adList");
+ try{
+  const snap=await readCollection("ADS",()=>getDocs(collection(db,"ads")));
+  const ads=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(getDate(b.createdAt)?.getTime()||0)-(getDate(a.createdAt)?.getTime()||0));
+  const box=$("adList");box.innerHTML="";
+  $("noAds").classList.toggle("hidden",ads.length>0);
+
+  ads.forEach(ad=>{
+   const card=make("div","admin-item");
+   card.append(
+    make("strong","name",safe(ad.title,"Advertisement")),
+    make("p","",safe(ad.text)),
+    make("p","","Type: "+safe(ad.type)),
+    make("p","","Status: "+(ad.active===false?"Inactive":"Active")),
+    make("small","","Expires: "+formatDate(ad.expiresAt))
+   );
+   if(ad.image){
+    const img=make("img");img.src=ad.image;img.alt="Advertisement";card.append(img);
+   }
+   const del=make("button","danger-btn","Delete Ad");
+   del.onclick=async()=>{
+    if(!confirm("Ma tirtiraysaa xayeysiiskan?"))return;
+    del.disabled=true;
+    try{await deleteDoc(doc(db,"ads",ad.id));await loadAds();}
+    catch(error){showError(error);del.disabled=false;}
+   };
+   card.append(del);box.append(card);
+  });
+ }catch(error){showLoadError("adList",error);throw error;}
+}
+
+$("saveAd").onclick=async()=>{
+ checkAdmin();
+ const type=getAdType(),title=$("adTitle").value.trim();
+ const message=$("adText").value.trim(),expiry=$("adExpiry").value;
+ if(!title||!message||!expiry)return showMessage("adMsg","Buuxi cinwaanka, qoraalka iyo expiry date.");
+ if(type!=="text"&&!adImageData)return showMessage("adMsg","Dooro sawirka.");
+ const date=new Date(expiry);
+ if(Number.isNaN(date.getTime())||date<=new Date())return showMessage("adMsg","Expiry date waa inuu mustaqbalka yahay.");
+ const button=$("saveAd");button.disabled=true;
+ try{
+  await addDoc(collection(db,"ads"),{
+   type,title,text:message,image:type==="text"?"":adImageData,
+   active:true,createdAt:serverTimestamp(),createdBy:currentUser.uid,
+   expiresAt:Timestamp.fromDate(date)
+  });
+  $("adTitle").value="";$("adText").value="";$("adFile").value="";
+  $("adExpiry").value="";$("adPreview").src="";
+  $("adPreview").classList.add("hidden");adImageData="";
+  showMessage("adMsg","Xayeysiiska waa la kaydiyey.","success");
+  await loadAds();
+ }catch(error){showError(error);}
+ finally{button.disabled=false;}
+};
+
+$("clearAd").onclick=()=>{
+ $("adTitle").value="";$("adText").value="";$("adFile").value="";
+ $("adExpiry").value="";$("adPreview").src="";
+ $("adPreview").classList.add("hidden");adImageData="";
+ clearMessage("adMsg");
+};
+
+/* Subscriptions */
+function addMonths(date,months){
+ const result=new Date(date),day=result.getDate();
+ result.setDate(1);result.setMonth(result.getMonth()+months);
+ const last=new Date(result.getFullYear(),result.getMonth()+1,0).getDate();
+ result.setDate(Math.min(day,last));return result;
+}
+async function loadSubscriptions(){
+ checkAdmin();loading("subscriptionList");
+ try{
+  const sellers=await getSellerDocuments(),box=$("subscriptionList");
+  box.innerHTML="";
+  let active=0,expired=0,none=0;
+
+  sellers.forEach(item=>{
+   const s=item.data(),end=getDate(s.subscriptionEnd);
+   const has=!!(end||s.subscriptionStatus||s.subscriptionPlan);
+   const isActive=s.subscriptionStatus==="active"&&end&&end>new Date()&&s.blocked!==true;
+   if(isActive)active++;else if(has)expired++;else none++;
+
+   const name=s.companyName||s.fullName||s.name||"Seller";
+   const card=make("div","admin-item");
+   card.append(
+    make("strong","name",safe(name)),
+    make("p","","Plan: "+safe(s.subscriptionPlan,"None")),
+    make("p","","Status: "+(isActive?"ACTIVE":has?"EXPIRED / INACTIVE":"NO SUBSCRIPTION")),
+    make("p","","Expires: "+formatDate(end))
+   );
+   const button=make("button","primary-btn","Manage Subscription");
+   button.onclick=()=>{
+    selectedSellerId=item.id;$("selectedSeller").textContent=name;
+    $("subscriptionMonths").value="";$("subscriptionModal").classList.remove("hidden");
+   };
+   card.append(button);box.append(card);
+  });
+
+  $("activeSubs").textContent=active;$("expiredSubs").textContent=expired;$("noSubs").textContent=none;
+  $("noSubscriptionSellers").classList.toggle("hidden",sellers.length>0);
+ }catch(error){showLoadError("subscriptionList",error);throw error;}
+}
+function closeSubscription(){
+ selectedSellerId=null;$("subscriptionModal").classList.add("hidden");
+}
+$("cancelSubscription").onclick=closeSubscription;
+$("subscriptionModal").onclick=e=>{if(e.target===$("subscriptionModal"))closeSubscription();};
+
+$("subscriptionForm").onsubmit=async e=>{
+ e.preventDefault();checkAdmin();
+ if(!selectedSellerId)return showMessage("subscriptionMsg","Dooro seller marka hore.");
+ const months=Number($("subscriptionMonths").value);
+ if(!Number.isInteger(months)||months<1||months>24)return showMessage("subscriptionMsg","Dooro 1 ilaa 24 bilood.");
+ const button=$("activateSubscription");button.disabled=true;
+ try{
+  const ref=doc(db,"users",selectedSellerId),snap=await getDoc(ref);
+  if(!snap.exists())throw new Error("Seller lama helin.");
+  const seller=snap.data(),oldEnd=getDate(seller.subscriptionEnd),now=new Date();
+  const start=oldEnd&&oldEnd>now?oldEnd:now,end=addMonths(start,months);
+  await updateDoc(ref,{
+   subscriptionPlan:months+" Month(s)",subscriptionStatus:"active",
+   subscriptionStart:Timestamp.fromDate(start),subscriptionEnd:Timestamp.fromDate(end),
+   subscriptionUpdatedAt:serverTimestamp(),subscriptionUpdatedBy:currentUser.uid
+  });
+  closeSubscription();
+  showMessage("subscriptionMsg","Subscription waa la cusboonaysiiyey.","success");
+  await loadSubscriptions();
+ }catch(error){showError(error);}
+ finally{button.disabled=false;}
+};
+
+/* Messages */
+async function loadRecipients(){
+ checkAdmin();
+ const snap=await getDocs(collection(db,"users"));
+ buyerUsers=[];sellerUsers=[];
+ snap.forEach(d=>{
+  const u={id:d.id,...d.data()};
+  if(isSeller(u))sellerUsers.push(u);else buyerUsers.push(u);
+ });
+ renderRecipients();
+}
+function renderRecipients(){
+ $("buyerRecipients").innerHTML="";$("sellerRecipients").innerHTML="";
+ function add(box,user,set){
+  const label=make("label","recipient-item"),input=document.createElement("input");
+  input.type="checkbox";input.checked=set.has(user.id);
+  input.onchange=()=>{
+   if(input.checked)set.add(user.id);else set.delete(user.id);
+   updateSelectedSummary();updateSelectAll();
+  };
+  label.append(input,document.createTextNode(user.companyName||user.fullName||user.name||user.email||"User"));
+  box.append(label);
+ }
+ buyerUsers.forEach(u=>add($("buyerRecipients"),u,selectedBuyers));
+ sellerUsers.forEach(u=>add($("sellerRecipients"),u,selectedSellers));
+ updateSelectedSummary();updateSelectAll();
+}
+function updateSelectAll(){
+ $("allBuyers").checked=buyerUsers.length>0&&buyerUsers.every(u=>selectedBuyers.has(u.id));
+ $("allSellers").checked=sellerUsers.length>0&&sellerUsers.every(u=>selectedSellers.has(u.id));
+}
+function updateSelectedSummary(){
+ $("selectedSummary").textContent=(selectedBuyers.size+selectedSellers.size)+" recipients selected";
+}
+$("allBuyers").onchange=e=>{
+ selectedBuyers.clear();if(e.target.checked)buyerUsers.forEach(u=>selectedBuyers.add(u.id));
+ renderRecipients();
+};
+$("allSellers").onchange=e=>{
+ selectedSellers.clear();if(e.target.checked)sellerUsers.forEach(u=>selectedSellers.add(u.id));
+ renderRecipients();
+};
+$("sendMessage").onclick=async()=>{
+ checkAdmin();
+ const title=$("messageTitle").value.trim(),message=$("messageText").value.trim();
+ const recipients=[
+  ...[...selectedBuyers].map(id=>({id,role:"buyer"})),
+  ...[...selectedSellers].map(id=>({id,role:"seller"}))
+ ];
+ if(!title||!message)return showMessage("messageMsg","Geli cinwaanka iyo fariinta.");
+ if(!recipients.length)return showMessage("messageMsg","Dooro dadka fariinta loo dirayo.");
+ const button=$("sendMessage");button.disabled=true;
+ try{
+  for(let i=0;i<recipients.length;i+=450){
+   const batch=writeBatch(db);
+   recipients.slice(i,i+450).forEach(user=>{
+    const ref=doc(collection(db,"notifications"));
+    batch.set(ref,{
+     userId:user.id,recipientRole:user.role,title,text:message,
+     read:false,isRead:false,createdAt:serverTimestamp(),createdBy:currentUser.uid
+    });
+   });
+   await batch.commit();
+  }
+  showMessage("messageMsg","Fariinta waxaa loo diray "+recipients.length+" qof.","success");
+  $("messageTitle").value="";$("messageText").value="";
+  selectedBuyers.clear();selectedSellers.clear();renderRecipients();
+ }catch(error){showError(error);}
+ finally{button.disabled=false;}
+};
+
+/* Refresh buttons */
+function connectRefresh(id,fn){
+ $(id).onclick=async()=>{
+  const button=$(id);button.disabled=true;
+  try{await fn();}
+  catch(error){showError(error);}
+  finally{button.disabled=false;}
+ };
+}
+connectRefresh("refreshStats",loadStats);
+connectRefresh("refreshProducts",loadProducts);
+connectRefresh("refreshSellers",loadSellers);
+connectRefresh("refreshOrders",loadOrders);
+connectRefresh("refreshAds",loadAds);
+connectRefresh("refreshSubscriptions",loadSubscriptions);
+connectRefresh("refreshRecipients",loadRecipients);
+
+</script>
+</body>
+</html>
