@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#168b45">
+<title>My Delivery</title>
+
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js" defer></script>
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:Arial,sans-serif;background:#f3faf5;margin:0;padding:116px 0 74px;color:#222}
+svg.i{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hidden{display:none!important}
+button{font-family:inherit;cursor:pointer}
+
+.top{position:fixed;top:0;left:0;right:0;height:56px;background:#168b45;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 10px;z-index:20;box-shadow:0 2px 6px #0003}
+.top .ib{background:none;border:none;color:#fff;padding:8px;display:flex}
+.brand{display:flex;align-items:center;gap:8px;font-weight:bold;font-size:18px}
+.brand img{height:38px;width:38px;object-fit:contain;background:#fff;border-radius:8px;padding:2px}
+.searchbar{position:fixed;top:56px;left:0;right:0;background:#fff;padding:10px;z-index:19;box-shadow:0 2px 6px #0002}
+.searchbar input{width:100%;padding:11px 14px;border:1px solid #ccc;border-radius:22px;font-size:15px}
+
+.shade{position:fixed;inset:0;background:#0006;z-index:30}
+.side{position:fixed;top:0;left:0;bottom:0;width:270px;max-width:85vw;background:#fff;z-index:31;transform:translateX(-110%);transition:transform .25s;padding:16px;overflow:auto}
+.side.open{transform:translateX(0)}
+.side h3{color:#168b45;margin:0 0 15px}
+.side a,.side button.l{display:flex;align-items:center;gap:12px;width:100%;padding:13px 6px;border:none;background:none;color:#333;font-size:15px;text-decoration:none;cursor:pointer;border-bottom:1px solid #eee;text-align:left;font-family:inherit}
+.side svg.i{color:#168b45}
+.admin-link{color:#168b45!important;font-weight:bold!important;background:#effaf2!important;border-radius:9px;margin-top:8px}
+.admin-link svg.i{color:#168b45!important}
+
+.cats{display:flex;gap:10px;overflow-x:auto;padding:14px 12px 4px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat{flex:0 0 auto;width:78px;text-align:center;font-size:11px;color:#444;cursor:pointer}
+.cat .c{width:54px;height:54px;margin:0 auto 4px;border-radius:50%;background:#fff;border:2px solid #d6efdc;display:flex;align-items:center;justify-content:center;color:#168b45}
+.cat.on .c{background:#168b45;color:#fff;border-color:#168b45}
+.cat svg.i{width:26px;height:26px}
+
+.adsBox{background:#fff;padding:12px;border-radius:12px;margin:12px;display:none;box-shadow:0 2px 7px #0002;border:1px solid #e1eee4}
+.adsBox.show{display:block}
+.adContent{width:100%}
+.adLabel{color:#168b45;font-size:11px;font-weight:bold;margin-bottom:8px}
+.adContent h3{color:#222;font-size:17px;margin:0 0 9px;overflow-wrap:anywhere}
+.adContent img{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:9px;margin-bottom:8px}
+.adContent p{color:#555;font-size:14px;line-height:1.6;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+
+main{padding:12px;max-width:900px;margin:auto}
+.fbar{display:flex;gap:8px;margin-bottom:12px}
+.fbar button{flex:1;padding:12px;border:none;border-radius:10px;background:#168b45;color:#fff;font-size:15px}
+.fbar button.alt{background:#fff;color:#168b45;border:1px solid #168b45}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
+.item{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px #0002;display:flex;flex-direction:column;min-width:0}
+.item img{width:100%;height:120px;object-fit:cover;background:#e3f2e7}
+.item .b{padding:10px;flex:1}
+.item h4{margin:0 0 4px;font-size:15px;overflow-wrap:anywhere}
+.item .p{color:#168b45;font-weight:bold}
+.item small{color:#777}
+.item button{border:none;background:#168b45;color:#fff;padding:10px;font-size:14px}
+.item button.f{background:#fff;color:#168b45;border:1px solid #168b45;margin-top:6px}
+.item button.favorite{background:#fff;color:#e53935;border:1px solid #e53935;margin-top:6px}
+.item button.favorite.saved{background:#ffebee;color:#c62828}
+.item button:disabled{opacity:.6}
+.empty{text-align:center;color:#777;margin-top:40px}
+
+.bottom{position:fixed;bottom:0;left:0;right:0;height:64px;background:#fff;display:flex;justify-content:space-around;align-items:center;box-shadow:0 -2px 8px #0002;z-index:20}
+.bottom a,.bottom button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#777;text-decoration:none;background:none;border:none;cursor:pointer;position:relative;font-family:inherit}
+.bottom .on{color:#168b45}
+.badge{position:absolute;top:-4px;right:calc(50% - 22px);background:#e53935;color:#fff;border-radius:10px;font-size:10px;padding:1px 5px}
+
+.count-badge{background:#e53935;color:#fff;border-radius:12px;min-width:19px;padding:3px 6px;font-size:10px;font-weight:bold;text-align:center;line-height:1.2}
+.side .count-badge{position:static;margin-left:auto}
+.bottom .count-badge{position:absolute;top:-5px;right:calc(50% - 22px)}
+
+.overlay{position:fixed;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;z-index:40;padding:15px}
+.box{background:#fff;padding:22px;border-radius:14px;width:90%;max-width:340px;max-height:90vh;overflow:auto}
+.box h3{color:#168b45;margin-top:0}
+.box input,.box textarea,.box select{width:100%;padding:11px;margin-top:8px;border:1px solid #ccc;border-radius:8px;font-size:15px;font-family:inherit;background:#fff}
+.box button{width:100%;padding:12px;margin-top:10px;border:none;border-radius:8px;background:#168b45;color:#fff;font-size:15px}
+.box button:disabled{opacity:.6}
+.box .c{background:#fff;color:#777;border:1px solid #ccc}
+#msg{color:red;font-size:13px;text-align:center;margin-top:6px}
+.pick{display:flex;align-items:center;justify-content:center;height:150px;border:2px dashed #168b45;border-radius:12px;color:#168b45;cursor:pointer;overflow:hidden;background:#f3faf5}
+.pick div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px}
+.pick svg.i{width:36px;height:36px}
+.pick img{width:100%;height:100%;object-fit:cover}
+
+.notice-overlay{position:fixed;inset:0;background:#0008;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px}
+.notice-box{width:100%;max-width:390px;background:#fff;border-radius:16px;padding:22px;text-align:center;box-shadow:0 8px 30px #0003}
+.notice-icon{width:55px;height:55px;border-radius:50%;background:#e9f7ed;color:#168b45;display:grid;place-items:center;margin:0 auto 13px}
+.notice-icon svg{width:29px;height:29px}
+.notice-box h3{color:#168b45;margin:0 0 10px;font-size:19px}
+.notice-box p{font-size:14px;line-height:1.7;color:#555;margin:0 0 16px}
+.notice-box button{width:100%;border:0;border-radius:9px;padding:13px;background:#168b45;color:white;font-weight:bold;font-size:15px}
+.notice-box.warning .notice-icon{background:#fff3e0;color:#ef6c00}
+.notice-box.warning h3{color:#ef6c00}
+.notice-box.danger .notice-icon{background:#ffebee;color:#c62828}
+.notice-box.danger h3{color:#c62828}
+
+@media(min-width:650px){
+ .grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+ .item img{height:150px}
+}
+
+html[data-theme="dark"] body{background:var(--bg,#101810);color:var(--text,#f1f5f1)}
+html[data-theme="dark"] .searchbar,
+html[data-theme="dark"] .side,
+html[data-theme="dark"] .bottom,
+html[data-theme="dark"] .item,
+html[data-theme="dark"] .adsBox,
+html[data-theme="dark"] .box,
+html[data-theme="dark"] .notice-box{background:var(--card,#1b261d);color:var(--text,#f1f5f1)}
+html[data-theme="dark"] .searchbar input,
+html[data-theme="dark"] .box input,
+html[data-theme="dark"] .box textarea,
+html[data-theme="dark"] .box select{background:#18231a;color:#f1f5f1;border-color:#405044}
+html[data-theme="dark"] .side a,
+html[data-theme="dark"] .side button.l{color:#e6eee7;border-color:#354238}
+html[data-theme="dark"] .side h3,
+html[data-theme="dark"] .adContent h3,
+html[data-theme="dark"] .notice-box h3{color:#72d28e}
+html[data-theme="dark"] .adContent p,
+html[data-theme="dark"] .notice-box p{color:#c2cec4}
+html[data-theme="dark"] .cat{color:#d5e0d7}
+html[data-theme="dark"] .cat .c{background:#1b261d;border-color:#405d47;color:#72d28e}
+html[data-theme="dark"] .cat.on .c{background:#168b45;color:white;border-color:#168b45}
+html[data-theme="dark"] .item small,
+html[data-theme="dark"] .bottom a,
+html[data-theme="dark"] .bottom button{color:#aebcaf}
+html[data-theme="dark"] .bottom .on{color:#72d28e}
+html[data-theme="dark"] .item button.f{background:#1b261d}
+html[data-theme="dark"] .item button.favorite{background:#1b261d}
+html[data-theme="dark"] .item button.favorite.saved{background:#46252a}
+html[data-theme="dark"] .box .c{background:#263329;color:#dce6dd;border-color:#526256}
+html[data-theme="dark"] .pick{background:#1a291d;color:#72d28e}
+html[data-theme="dark"] .admin-link{background:#1d3524!important;color:#8be0a2!important}
+html[data-theme="dark"] .empty{color:#b5c1b7}
+</style>
+</head>
+
+<body>
+
+<div class="top">
+ <button class="ib" id="menuBtn" aria-label="Menu">
+  <svg class="i" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+ </button>
+ <div class="brand">
+  <img src="logo.png" alt="" onerror="this.style.display='none'">
+  My Delivery
+ </div>
+ <button class="ib" id="searchBtn" aria-label="Search">
+  <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+ </button>
+</div>
+
+<div class="searchbar hidden" id="searchbar">
+ <input id="q" placeholder="Raadi alaab..." data-i18n-placeholder="searchPlaceholder">
+</div>
+
+<div class="shade hidden" id="shade"></div>
+
+<aside class="side" id="side">
+ <h3>MY DELIVERY</h3>
+
+ <a href="profile.html">
+  <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+  <span data-i18n="profile">Profile</span>
+ </a>
+
+ <a href="feed.html">
+  <svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>
+  <span>Feed</span>
+ </a>
+
+ <!-- ACCOUNTS LINK -->
+ <a href="accounts.html">
+  <svg class="i" viewBox="0 0 24 24">
+   <circle cx="12" cy="12" r="10"/>
+   <path d="M8 12h8M12 8v8"/>
+  </svg>
+  <span>Accounts</span>
+ </a>
+
+ <a href="settings.html">
+  <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a2 2 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l.1.1a2 2 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+  <span data-i18n="settings">Settings</span>
+ </a>
+
+ <a href="addresses.html">
+  <svg class="i" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2"/></svg>
+  <span data-i18n="addresses">My Addresses</span>
+ </a>
+
+ <a href="favorites.html">
+  <svg class="i" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg>
+  <span data-i18n="favorites">Favorites</span>
+ </a>
+
+ <a href="notifications.html">
+  <svg class="i" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+  <span data-i18n="notifications">Notifications</span>
+  <span class="count-badge hidden" id="sideNotifBadge">0</span>
+ </a>
+
+ <a href="seller-orders.html" id="sOrders" class="hidden">
+  <svg class="i" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+  <span data-i18n="sellerOrders">Dalabaadka la iga dalbaday</span>
+  <span class="count-badge hidden" id="sideOrdersBadge">0</span>
+ </a>
+
+ <a href="admin.html" id="sAdmin" class="hidden admin-link">
+  <svg class="i" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
+  Admin Dashboard
+ </a>
+
+ <a href="login.html" id="sLogin">
+  <svg class="i" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+  <span data-i18n="login">Login</span>
+ </a>
+
+ <button class="l hidden" id="sOut">
+  <svg class="i" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+  <span data-i18n="logout">Logout</span>
+ </button>
+</aside>
+
+<div class="adsBox" id="adsBox">
+ <div class="adContent">
+  <div class="adLabel" data-i18n="advertisement">MY DELIVERY · XAYEYSIIS</div>
+  <h3 id="adTitle"></h3>
+  <img id="adImageShow" class="hidden" alt="Advertisement">
+  <p id="adTextShow"></p>
+ </div>
+</div>
+
+<div class="cats" id="cats"></div>
+
+<main>
+ <div class="fbar hidden" id="fbar">
+  <button id="followBtn">Follow</button>
+  <button id="feedBtn" class="alt" data-i18n="followedProducts">Alaabta la raacay</button>
+ </div>
+ <div class="grid" id="list"></div>
+ <div class="empty hidden" id="empty" data-i18n="empty">Alaab lama helin.</div>
+</main>
+
+<nav class="bottom">
+ <a href="home.html" class="on">
+  <svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+  <span data-i18n="home">Home</span>
+ </a>
+
+ <a href="cart.html">
+  <svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+  <span class="badge hidden" id="badge">0</span>
+  <span data-i18n="cart">Cart</span>
+ </a>
+
+ <button id="ordersBtn" class="hidden">
+  <svg class="i" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+  <span class="count-badge hidden" id="bottomOrdersBadge">0</span>
+  <span data-i18n="orders">Orders</span>
+ </button>
+
+ <button id="addBtn" class="hidden">
+  <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+  <span data-i18n="addProduct">Add product</span>
+ </button>
+
+ <a href="profile.html">
+  <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+  <span data-i18n="profile">Profile</span>
+ </a>
+</nav>
+
+<div class="overlay hidden" id="modal">
+ <form class="box" id="pf">
+  <h3 data-i18n="addProduct">Add product</h3>
+  <label class="pick" for="pfile">
+   <img id="prev" class="hidden" alt="Product preview">
+   <div id="pickTxt">
+    <svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+    <span data-i18n="chooseImage">Dooro sawir</span>
+   </div>
+  </label>
+  <input id="pfile" type="file" accept="image/*" class="hidden">
+  <input id="pname" placeholder="Magaca alaabta" data-i18n-placeholder="productName" required>
+  <input id="pprice" type="number" min="0" step="0.01" placeholder="Qiimaha ($)" data-i18n-placeholder="price" required>
+  <select id="pcat" required><option value="" data-i18n="chooseCategory">Dooro category</option></select>
+  <textarea id="pdesc" rows="3" placeholder="Sharaxaad" data-i18n-placeholder="description"></textarea>
+  <button type="submit" id="saveBtn" data-i18n="save">Save</button>
+  <button type="button" class="c" id="cancel" data-i18n="cancel">Cancel</button>
+  <div id="msg"></div>
+ </form>
+</div>
+
+<div class="notice-overlay hidden" id="noticeOverlay">
+ <div class="notice-box" id="noticeBox">
+  <div class="notice-icon" id="noticeIcon">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+  </div>
+  <h3 id="noticeTitle">Welcome</h3>
+  <p id="noticeText"></p>
+  <button id="noticeOK">OK</button>
+ </div>
+</div>
+
+<script type="module">
+import {auth,db} from "./firebase.js";
+import {onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+import {
+ doc,getDoc,addDoc,setDoc,deleteDoc,
+ collection,query,where,orderBy,limit,
+ onSnapshot,serverTimestamp,getDocs,updateDoc
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+const ADMIN_EMAIL = "suhaybredson3@gmail.com";
+
+let me=null,company="",cat="All",term="",products=[];
+let imgData="",currentSeller="",isFollowing=false;
+let currentRole="",favoriteIds=new Set(),productsUnsubscribe=null;
+let sellerCanAdd=false,sellerStatus="none",welcomePending=false,noticeMode="";
+
+let notificationsUnsubscribe=null;
+let sellerOrdersUnsubscribe=null;
+
+function stopBadgeListeners(){
+ if(notificationsUnsubscribe){
+  notificationsUnsubscribe();
+  notificationsUnsubscribe=null;
+ }
+ if(sellerOrdersUnsubscribe){
+  sellerOrdersUnsubscribe();
+  sellerOrdersUnsubscribe=null;
+ }
+}
+
+function updateBadge(id,count){
+ const el=$(id);
+ if(!el)return;
+ const n=Number(count)||0;
+ el.textContent=n>99?"99+":String(n);
+ el.classList.toggle("hidden",n<=0);
+}
+
+function resetBadges(){
+ updateBadge("sideNotifBadge",0);
+ updateBadge("sideOrdersBadge",0);
+ updateBadge("bottomOrdersBadge",0);
+}
+
+function startNotificationBadge(uid){
+ if(notificationsUnsubscribe){
+  notificationsUnsubscribe();
+  notificationsUnsubscribe=null;
+ }
+ updateBadge("sideNotifBadge",0);
+
+ const q=query(collection(db,"notifications"),where("userId","==",uid));
+ notificationsUnsubscribe=onSnapshot(q,snap=>{
+  let unread=0;
+  snap.forEach(d=>{
+   const data=d.data();
+   if(data.read!==true && data.isRead!==true)unread++;
+  });
+  updateBadge("sideNotifBadge",unread);
+ },error=>{
+  console.error("Notification badge error:",error);
+ });
+}
+
+function startSellerOrdersBadge(uid){
+ if(sellerOrdersUnsubscribe){
+  sellerOrdersUnsubscribe();
+  sellerOrdersUnsubscribe=null;
+ }
+ updateBadge("sideOrdersBadge",0);
+ updateBadge("bottomOrdersBadge",0);
+
+ const q=query(collection(db,"orders"),where("sellerIds","array-contains",uid));
+ sellerOrdersUnsubscribe=onSnapshot(q,snap=>{
+  let pending=0;
+  snap.forEach(d=>{
+   const order=d.data();
+   const hasMyProduct=Array.isArray(order.items)&&order.items.some(item=>item.sellerId===uid);
+   if(order.status==="pending"&&hasMyProduct)pending++;
+  });
+  updateBadge("sideOrdersBadge",pending);
+  updateBadge("bottomOrdersBadge",pending);
+ },error=>{
+  console.error("Seller orders badge error:",error);
+ });
+}
+
+const svg=p=>`<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
+
+let language=localStorage.getItem("myDeliveryLanguage")==="en"?"en":"so";
+
+const translations={
+ so:{
+  searchPlaceholder:"Raadi alaab...",profile:"Profile",settings:"Settings",
+  addresses:"Cinwaanadayda",favorites:"Kuwa aan jeclahay",
+  notifications:"Ogeysiisyada",sellerOrders:"Dalabaadka la iga dalbaday",
+  login:"Gal account-ka",logout:"Ka bax",advertisement:"MY DELIVERY · XAYEYSIIS",
+  followedProducts:"Alaabta la raacay",empty:"Alaab lama helin.",
+  home:"Home",cart:"Cart",orders:"Orders",addProduct:"Ku dar alaab",
+  chooseImage:"Dooro sawir",productName:"Magaca alaabta",price:"Qiimaha ($)",
+  chooseCategory:"Dooro category",description:"Sharaxaad",save:"Kaydi",
+  cancel:"Jooji",follow:"Raac",unfollow:"Jooji raacista",
+  all:"Dhammaan",clothes:"Dharka",electronics:"Elektaroonig",
+  food:"Cunto & Raashin",restaurant:"Makhaayad",beauty:"Qurux & Isqurxin",
+  homeFurniture:"Guriga & Alaabta",services:"Adeegyo",other:"Kale",
+  addToCart:"Ku dar Cart",added:"Waa lagu daray ✓",
+  followSeller:"Raac shirkadda",savedFavorite:"♥ Waxaa ku jira Favorites",
+  addFavorite:"♡ Ku dar Favorites",untitled:"Alaab aan magac lahayn",
+  welcome:"Ku soo dhowow MY DELIVERY!",
+  welcomeBuyer:"Halkan waxaad ka heli kartaa alaabo kala duwan, waxaadna si fudud uga dalban kartaa shirkadaha aad jeceshahay.",
+  welcomeSeller:"Hambalyo! Ku soo dhowow MY DELIVERY. Waxaan kuu rajaynaynaa ganacsi guulaysta iyo macaamiil badan.",
+  pendingTitle:"Codsigaaga waa la sugayaa",
+  pendingText:"Shirkaddaada weli ma ansixin Super Admin. Ma soo gelin kartid alaab ilaa maamulka MY DELIVERY ansixiyo.",
+  blockedTitle:"Account-ka waa la xanibay",
+  blockedText:"Account-ka shirkaddaada waxaa si ku-meel-gaar ah u xannibay maamulka MY DELIVERY. Fadlan la xiriir maamulka.",
+  expiredTitle:"Subscription-ka wuu dhammaaday",
+  expiredText:"Muddadii subscription-ka shirkaddaadu way dhammaatay. Fadlan la xiriir maamulka MY DELIVERY si dib loogu cusboonaysiiyo.",
+  noSubTitle:"Subscription ma jiro",
+  noSubText:"Shirkaddaadu weli ma laha subscription shaqaynaya. Fadlan la xiriir maamulka MY DELIVERY.",
+  loginFavorite:"Fadlan login samee si aad Favorites u isticmaasho.",
+  loginFollow:"Fadlan login samee.",invalidFollow:"Account-kan ma isticmaali karo Follow.",
+  selfFollow:"Ma follow-garayn kartid naftaada.",companyMissing:"Shirkadda lama helin.",
+  sellerOnly:"Waxaad follow-garayn kartaa Seller oo keliya.",
+  imageRequired:"Fadlan dooro sawir.",imageReadError:"Sawirka lama akhrin karo.",
+  loginRequired:"Fadlan login samee.",sellerProfileMissing:"Seller profile lama helin.",
+  sellerNotVerified:"Seller account lama xaqiijin.",
+  approvalRequired:"Waa inaad marka hore heshaa ansixinta Admin iyo subscription shaqaynaya.",
+  cannotAdd:"Ma ku dari kartid alaab. Sug ansixinta Admin iyo subscription shaqaynaya.",
+  productLoadError:"Alaabta lama soo qaadi karin. Hubi Firestore Rules.",
+  saveError:"Fariinta lama kaydin: ",logoutError:"Logout error: ",
+  saving:"Waa la kaydinayaa...",adDefault:"Ogaysiis",
+  cannotOrderOwn:"Ma dalban kartid alaabta shirkaddaada. Waxaad dalban kartaa alaabta Sellers-ka kale."
+ },
+ en:{
+  searchPlaceholder:"Search products...",profile:"Profile",settings:"Settings",
+  addresses:"My Addresses",favorites:"Favorites",notifications:"Notifications",
+  sellerOrders:"Orders received",login:"Login",logout:"Logout",
+  advertisement:"MY DELIVERY · ADVERTISEMENT",followedProducts:"Followed products",
+  empty:"No products found.",home:"Home",cart:"Cart",orders:"Orders",
+  addProduct:"Add product",chooseImage:"Choose image",productName:"Product name",
+  price:"Price ($)",chooseCategory:"Choose category",description:"Description",
+  save:"Save",cancel:"Cancel",follow:"Follow",unfollow:"Unfollow",
+  all:"All",clothes:"Clothes",electronics:"Electronics",food:"Food & Grocery",
+  restaurant:"Restaurant",beauty:"Beauty & Cosmetics",homeFurniture:"Home & Furniture",
+  services:"Services",other:"Other",addToCart:"Add to cart",added:"Added ✓",
+  followSeller:"Follow seller",savedFavorite:"♥ Saved to Favorites",
+  addFavorite:"♡ Add to Favorites",untitled:"Untitled product",
+  welcome:"Welcome to MY DELIVERY!",
+  welcomeBuyer:"Discover a variety of products and easily order from the companies you like.",
+  welcomeSeller:"Congratulations! Welcome to MY DELIVERY. We wish you a successful business and many customers.",
+  pendingTitle:"Your application is pending",
+  pendingText:"Your company has not yet been approved by the Super Admin. You cannot upload products until MY DELIVERY administration approves it.",
+  blockedTitle:"Account blocked",
+  blockedText:"Your company account has been temporarily blocked by MY DELIVERY administration. Please contact the administration.",
+  expiredTitle:"Subscription expired",
+  expiredText:"Your company's subscription period has ended. Please contact MY DELIVERY administration to renew it.",
+  noSubTitle:"No subscription",
+  noSubText:"Your company does not have an active subscription yet. Please contact MY DELIVERY administration.",
+  loginFavorite:"Please log in to use Favorites.",loginFollow:"Please log in.",
+  invalidFollow:"This account cannot use Follow.",selfFollow:"You cannot follow yourself.",
+  companyMissing:"Company not found.",sellerOnly:"You can only follow sellers.",
+  imageRequired:"Please choose an image.",imageReadError:"The image could not be read.",
+  loginRequired:"Please log in.",sellerProfileMissing:"Seller profile not found.",
+  sellerNotVerified:"Seller account could not be verified.",
+  approvalRequired:"You must first receive Admin approval and have an active subscription.",
+  cannotAdd:"You cannot add products. Wait for Admin approval and an active subscription.",
+  productLoadError:"Products could not be loaded. Check Firestore Rules.",
+  saveError:"Could not save the message: ",logoutError:"Logout error: ",
+  saving:"Saving...",adDefault:"Announcement",
+  cannotOrderOwn:"You cannot order products from your own company. You can order from other sellers."
+ }
+};
+
+function t(key){
+ return translations[language][key]||translations.en[key]||key;
+}
+
+function applyLanguage(){
+ language=localStorage.getItem("myDeliveryLanguage")==="en"?"en":"so";
+ document.documentElement.lang=language;
+ document.querySelectorAll("[data-i18n]").forEach(el=>{
+  const key=el.dataset.i18n;
+  if(translations[language][key])el.textContent=translations[language][key];
+ });
+ document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{
+  const key=el.dataset.i18nPlaceholder;
+  if(translations[language][key])el.placeholder=translations[language][key];
+ });
+ $("noticeOK").textContent="OK";
+ renderCategories();
+ render();
+}
+
+window.addEventListener("storage",e=>{
+ if(e.key==="myDeliveryLanguage")applyLanguage();
+});
+window.addEventListener("pageshow",applyLanguage);
+
+const CATS=[
+ ["All",'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',"all"],
+ ["Clothes & Fashion",'<path d="M20.4 6.6 16 4a4 4 0 0 1-8 0L3.6 6.6a1 1 0 0 0-.5 1.2l1 3a1 1 0 0 0 1 .7H7v9h10v-9h1.9a1 1 0 0 0 1-.7l1-3a1 1 0 0 0-.5-1.2z"/>',"clothes"],
+ ["Electronics",'<rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>',"electronics"],
+ ["Food & Grocery",'<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>',"food"],
+ ["Restaurant",'<path d="M3 2v7a3 3 0 0 0 3 3v10"/><path d="M7 2v7"/><path d="M11 2v7a3 3 0 0 1-3 3"/><path d="M18 2c-2 2-3 5-3 8h3v12"/>',"restaurant"],
+ ["Beauty & Cosmetics",'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>',"beauty"],
+ ["Home & Furniture",'<path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3"/><path d="M2 13a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4H2z"/>',"homeFurniture"],
+ ["Services",'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5z"/>',"services"],
+ ["Other",'<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',"other"]
+];
+
+function renderCategories(){
+ $("cats").innerHTML="";
+ const selected=cat;
+ CATS.forEach(([name,path,key])=>{
+  const d=document.createElement("div");
+  d.className="cat"+(name===selected?" on":"");
+  d.innerHTML=`<div class="c">${svg(path)}</div><span>${t(key)}</span>`;
+  d.onclick=()=>{
+   cat=name;
+   document.querySelectorAll(".cat").forEach(x=>x.classList.remove("on"));
+   d.classList.add("on");
+   render();
+  };
+  $("cats").append(d);
+ });
+ const oldValue=$("pcat").value;
+ $("pcat").innerHTML="";
+ $("pcat").add(new Option(t("chooseCategory"),""));
+ CATS.slice(1).forEach(([name,,key])=>{
+  $("pcat").add(new Option(t(key),name));
+ });
+ if(oldValue)$("pcat").value=oldValue;
+}
+
+applyLanguage();
+
+function cartCount(){
+ let c=[];
+ try{
+  c=JSON.parse(localStorage.getItem("cart")||"[]");
+  if(!Array.isArray(c))c=[];
+ }catch{c=[];}
+ const n=c.reduce((s,x)=>s+(Number(x.qty)||0),0);
+ $("badge").textContent=n;
+ $("badge").classList.toggle("hidden",n===0);
+}
+
+function addToCart(id,p){
+ if(me&&currentRole==="seller"&&p.sellerId===me.uid){
+  alert(t("cannotOrderOwn"));
+  return false;
+ }
+ let c=[];
+ try{
+  c=JSON.parse(localStorage.getItem("cart")||"[]");
+  if(!Array.isArray(c))c=[];
+ }catch{c=[];}
+ const f=c.find(x=>x.id===id);
+ if(f)f.qty=(Number(f.qty)||0)+1;
+ else c.push({id:id,productId:id,name:p.name||"",price:Number(p.price)||0,image:p.image||"",sellerId:p.sellerId||"",qty:1});
+ localStorage.setItem("cart",JSON.stringify(c));
+ cartCount();
+ return true;
+}
+cartCount();
+
+function showNotice(title,message,type="welcome",mode=""){
+ noticeMode=mode;
+ $("noticeTitle").textContent=title;
+ $("noticeText").textContent=message;
+ $("noticeBox").className="notice-box "+type;
+ $("noticeOverlay").classList.remove("hidden");
+}
+
+$("noticeOK").onclick=async()=>{
+ if(welcomePending&&me&&noticeMode==="welcome"){
+  try{
+   await updateDoc(doc(db,"users",me.uid),{welcomeSeen:true});
+   welcomePending=false;
+  }catch(error){
+   alert(t("saveError")+error.message);
+   return;
+  }
+ }
+ $("noticeOverlay").classList.add("hidden");
+ noticeMode="";
+};
+
+async function loadFavorites(){
+ favoriteIds.clear();
+ if(!me)return;
+ try{
+  const q=query(collection(db,"favorites"),where("userId","==",me.uid));
+  const snap=await getDocs(q);
+  snap.forEach(d=>{
+   const id=d.data().productId;
+   if(id)favoriteIds.add(id);
+  });
+ }catch(error){
+  console.error("Favorites error:",error);
+ }
+ render();
+}
+
+async function toggleFavorite(id,p,btn){
+ if(!me){
+  alert(t("loginFavorite"));
+  return;
+ }
+ btn.disabled=true;
+ const ref=doc(db,"favorites",me.uid+"_"+id);
+ try{
+  if(favoriteIds.has(id)){
+   await deleteDoc(ref);
+   favoriteIds.delete(id);
+  }else{
+   await setDoc(ref,{
+    userId:me.uid,productId:id,name:p.name||"",
+    price:Number(p.price)||0,image:p.image||"",
+    company:p.company||"",sellerId:p.sellerId||"",
+    category:p.category||"",createdAt:serverTimestamp()
+   });
+   favoriteIds.add(id);
+  }
+  render();
+ }catch(error){
+  alert("Favorite error: "+error.message);
+  btn.disabled=false;
+ }
+}
+
+async function checkFollow(sellerId){
+ if(!me){alert(t("loginFollow"));return;}
+ if(currentRole!=="buyer"&&currentRole!=="seller"){alert(t("invalidFollow"));return;}
+ if(!sellerId||sellerId===me.uid){alert(t("selfFollow"));return;}
+ try{
+  const sellerSnap=await getDoc(doc(db,"users",sellerId));
+  if(!sellerSnap.exists()){alert(t("companyMissing"));return;}
+  const target=sellerSnap.data();
+  const targetRole=target.role||target.accountType||"";
+  if(targetRole!=="seller"){alert(t("sellerOnly"));return;}
+  currentSeller=sellerId;
+  const followId=me.uid+"_"+sellerId;
+  const snap=await getDoc(doc(db,"follows",followId));
+  isFollowing=snap.exists();
+  $("followBtn").textContent=isFollowing?t("unfollow"):t("follow");
+  $("fbar").classList.remove("hidden");
+ }catch(error){
+  alert("Follow error: "+error.message);
+ }
+}
+
+$("followBtn").onclick=async()=>{
+ if(!me||!currentSeller)return;
+ if(currentRole!=="buyer"&&currentRole!=="seller")return;
+ const id=me.uid+"_"+currentSeller;
+ try{
+  const sellerSnap=await getDoc(doc(db,"users",currentSeller));
+  if(!sellerSnap.exists())throw new Error("Seller lama helin.");
+  const target=sellerSnap.data();
+  if((target.role||target.accountType)!=="seller")throw new Error(t("sellerOnly"));
+  if(isFollowing){
+   await deleteDoc(doc(db,"follows",id));
+   isFollowing=false;
+  }else{
+   await setDoc(doc(db,"follows",id),{followerId:me.uid,sellerId:currentSeller,createdAt:serverTimestamp()});
+   isFollowing=true;
+  }
+  $("followBtn").textContent=isFollowing?t("unfollow"):t("follow");
+ }catch(error){
+  alert("Follow error: "+error.message);
+ }
+};
+
+$("feedBtn").onclick=()=>location.href="feed.html";
+
+function render(){
+ const search=term.toLowerCase();
+ const rows=products.filter(([id,p])=>
+  (cat==="All"||p.category===cat)&&
+  (!search||((p.name||"")+" "+(p.company||"")).toLowerCase().includes(search))
+ );
+ $("list").innerHTML="";
+ $("empty").classList.toggle("hidden",rows.length>0);
+ rows.forEach(([id,p])=>{
+  const el=document.createElement("div");
+  el.className="item";
+  const img=document.createElement("img");
+  img.alt=p.name||"Product image";
+  if(p.image)img.src=p.image;
+  img.onerror=()=>img.removeAttribute("src");
+  const b=document.createElement("div");
+  b.className="b";
+  const h=document.createElement("h4");
+  h.textContent=p.name||t("untitled");
+  const pr=document.createElement("div");
+  pr.className="p";
+  pr.textContent="$"+(Number(p.price)||0);
+  const sm=document.createElement("small");
+  sm.textContent=p.company||"";
+  b.append(h,pr,sm);
+  const btn=document.createElement("button");
+  btn.textContent=t("addToCart");
+  btn.onclick=()=>{
+   const added=addToCart(id,p);
+   if(!added)return;
+   btn.textContent=t("added");
+   setTimeout(()=>btn.textContent=t("addToCart"),1200);
+  };
+  const fb=document.createElement("button");
+  fb.className="f";
+  fb.textContent=t("followSeller");
+  fb.onclick=()=>checkFollow(p.sellerId);
+  const fav=document.createElement("button");
+  fav.className="favorite";
+  if(favoriteIds.has(id)){
+   fav.classList.add("saved");
+   fav.textContent=t("savedFavorite");
+  }else fav.textContent=t("addFavorite");
+  fav.onclick=()=>toggleFavorite(id,p,fav);
+  el.append(img,b,btn,fb,fav);
+  $("list").append(el);
+ });
+}
+
+function startProducts(){
+ if(productsUnsubscribe)productsUnsubscribe();
+ const q=query(collection(db,"products"),orderBy("createdAt","desc"));
+ productsUnsubscribe=onSnapshot(q,snap=>{
+  products=snap.docs.map(d=>[d.id,d.data()]);
+  render();
+ },error=>{
+  console.error("Products error:",error);
+  $("empty").textContent=t("productLoadError");
+  $("empty").classList.remove("hidden");
+ });
+}
+
+function compress(file,max=600,quality=0.7){
+ return new Promise((resolve,reject)=>{
+  const r=new FileReader();
+  r.onerror=reject;
+  r.onload=()=>{
+   const im=new Image();
+   im.onerror=reject;
+   im.onload=()=>{
+    const s=Math.min(1,max/Math.max(im.width,im.height));
+    const c=document.createElement("canvas");
+    c.width=Math.round(im.width*s);
+    c.height=Math.round(im.height*s);
+    c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+    resolve(c.toDataURL("image/jpeg",quality));
+   };
+   im.src=r.result;
+  };
+  r.readAsDataURL(file);
+ });
+}
+
+function getAdExpiry(value){
+ if(!value)return null;
+ if(typeof value.toDate==="function")return value.toDate();
+ const d=new Date(value);
+ return Number.isNaN(d.getTime())?null:d;
+}
+
+async function loadAds(){
+ try{
+  const adsQuery=query(collection(db,"ads"),orderBy("createdAt","desc"),limit(50));
+  const snap=await getDocs(adsQuery);
+  const now=Date.now();
+  const activeAds=snap.docs.map(d=>d.data()).filter(ad=>{
+   const expiryValue=ad.expiresAt||ad.expiryDate;
+   if(!expiryValue)return true;
+   const expiry=getAdExpiry(expiryValue);
+   return expiry&&expiry.getTime()>now;
+  });
+  if(!activeAds.length){
+   $("adsBox").classList.remove("show");
+   $("adImageShow").classList.add("hidden");
+   $("adImageShow").removeAttribute("src");
+   $("adTitle").textContent="";
+   $("adTextShow").textContent="";
+   return;
+  }
+  const ad=activeAds[0];
+  $("adTitle").textContent=ad.title||t("adDefault");
+  $("adTextShow").textContent=ad.text||"";
+  if(ad.image){
+   $("adImageShow").src=ad.image;
+   $("adImageShow").classList.remove("hidden");
+  }else{
+   $("adImageShow").removeAttribute("src");
+   $("adImageShow").classList.add("hidden");
+  }
+  $("adsBox").classList.add("show");
+ }catch(error){
+  console.error("Ads error:",error);
+  $("adsBox").classList.remove("show");
+ }
+}
+
+function getSubscriptionDate(value){
+ if(!value)return null;
+ if(typeof value.toDate==="function")return value.toDate();
+ const date=new Date(value);
+ return Number.isNaN(date.getTime())?null:date;
+}
+
+function getSellerStatus(data){
+ if(data.blocked===true)return "blocked";
+ if(data.approved!==true||data.approvalStatus!=="approved")return "pending";
+ const end=getSubscriptionDate(data.subscriptionEnd);
+ if(!end)return "none";
+ if(end.getTime()<=Date.now())return "expired";
+ return "active";
+}
+
+function updateSellerAccess(data){
+ sellerStatus=getSellerStatus(data);
+ sellerCanAdd=sellerStatus==="active";
+ $("addBtn").classList.toggle("hidden",!sellerCanAdd);
+ $("sOrders").classList.toggle("hidden",data.blocked===true);
+ $("ordersBtn").classList.toggle("hidden",data.blocked===true);
+ if(sellerStatus==="pending")showNotice(t("pendingTitle"),t("pendingText"),"warning","status");
+ else if(sellerStatus==="blocked")showNotice(t("blockedTitle"),t("blockedText"),"danger","status");
+ else if(sellerStatus==="expired")showNotice(t("expiredTitle"),t("expiredText"),"warning","status");
+ else if(sellerStatus==="none")showNotice(t("noSubTitle"),t("noSubText"),"warning","status");
+}
+
+function resetRoleUI(){
+ $("sLogin").classList.remove("hidden");
+ $("sOut").classList.add("hidden");
+ $("sAdmin").classList.add("hidden");
+ $("addBtn").classList.add("hidden");
+ $("sOrders").classList.add("hidden");
+ $("ordersBtn").classList.add("hidden");
+ sellerCanAdd=false;
+ sellerStatus="none";
+ currentRole="";
+}
+
+onAuthStateChanged(auth,async user=>{
+ stopBadgeListeners();
+ resetBadges();
+ me=user;
+ company="";
+ welcomePending=false;
+ currentSeller="";
+ isFollowing=false;
+ $("fbar").classList.add("hidden");
+ resetRoleUI();
+
+ if(!user){
+  favoriteIds.clear();
+  render();
+  loadAds();
+  return;
+ }
+
+ $("sLogin").classList.add("hidden");
+ $("sOut").classList.remove("hidden");
+ try{await user.reload();}
+ catch(error){console.error("User refresh error:",error);}
+ const freshUser=auth.currentUser||user;
+ me=freshUser;
+ startNotificationBadge(freshUser.uid);
+
+ const currentEmail=(freshUser.email||"").trim().toLowerCase();
+ const ownerEmail=ADMIN_EMAIL.trim().toLowerCase();
+ const isSuperAdmin=freshUser.emailVerified===true&&currentEmail===ownerEmail;
+ $("sAdmin").classList.toggle("hidden",!isSuperAdmin);
+
+ try{
+  const snap=await getDoc(doc(db,"users",freshUser.uid));
+  const d=snap.exists()?snap.data():{};
+  company=d.companyName||d.fullName||"";
+  const role=d.role||d.accountType||"";
+  currentRole=role;
+
+  if(role==="seller"){
+   updateSellerAccess(d);
+   if(d.blocked!==true)startSellerOrdersBadge(freshUser.uid);
+   if(d.workType){
+    const match=[...$("pcat").options].find(o=>o.value===d.workType);
+    if(match)$("pcat").value=d.workType;
+   }
+  }else $("addBtn").classList.add("hidden");
+
+  await loadFavorites();
+  if(snap.exists()&&d.welcomeSeen!==true&&(role==="buyer"||role==="seller")&&(role!=="seller"||sellerStatus==="active")){
+   welcomePending=true;
+   showNotice(t("welcome"),role==="seller"?t("welcomeSeller"):t("welcomeBuyer"),"welcome","welcome");
+  }
+ }catch(error){
+  console.error("User profile error:",error);
+ }
+ loadAds();
+});
+
+startProducts();
+
+const toggleSide=open=>{
+ $("side").classList.toggle("open",open);
+ $("shade").classList.toggle("hidden",!open);
+};
+$("menuBtn").onclick=()=>toggleSide(true);
+$("shade").onclick=()=>toggleSide(false);
+$("side").querySelectorAll("a").forEach(a=>{
+ a.addEventListener("click",()=>toggleSide(false));
+});
+
+$("searchBtn").onclick=()=>{
+ $("searchbar").classList.toggle("hidden");
+ if(!$("searchbar").classList.contains("hidden"))$("q").focus();
+};
+$("q").oninput=e=>{
+ term=e.target.value;
+ render();
+};
+
+$("ordersBtn").onclick=()=>location.href="seller-orders.html";
+$("addBtn").onclick=()=>{
+ if(!me){location.href="login.html";return;}
+ if(!sellerCanAdd){alert(t("cannotAdd"));return;}
+ $("modal").classList.remove("hidden");
+};
+$("cancel").onclick=()=>$("modal").classList.add("hidden");
+
+$("pfile").onchange=async e=>{
+ const f=e.target.files[0];
+ if(!f)return;
+ if(!f.type.startsWith("image/")){
+  $("msg").textContent=t("imageRequired");
+  return;
+ }
+ try{
+  imgData=await compress(f);
+  $("prev").src=imgData;
+  $("prev").classList.remove("hidden");
+  $("pickTxt").classList.add("hidden");
+  $("msg").textContent="";
+ }catch{
+  $("msg").textContent=t("imageReadError");
+ }
+};
+
+$("pf").onsubmit=async e=>{
+ e.preventDefault();
+ $("msg").textContent="";
+ if(!me){$("msg").textContent=t("loginRequired");return;}
+ if(!sellerCanAdd){$("msg").textContent=t("approvalRequired");return;}
+ if(!imgData){$("msg").textContent=t("imageRequired");return;}
+ $("saveBtn").disabled=true;
+ $("saveBtn").textContent=t("saving");
+ try{
+  const userSnap=await getDoc(doc(db,"users",me.uid));
+  if(!userSnap.exists())throw new Error(t("sellerProfileMissing"));
+  const latest=userSnap.data();
+  if((latest.role||latest.accountType)!=="seller")throw new Error(t("sellerNotVerified"));
+  if(getSellerStatus(latest)!=="active"){
+   updateSellerAccess(latest);
+   throw new Error(t("approvalRequired"));
+  }
+  await addDoc(collection(db,"products"),{
+   name:$("pname").value.trim(),
+   price:Number($("pprice").value),
+   category:$("pcat").value,
+   image:imgData,
+   description:$("pdesc").value.trim(),
+   company,
+   sellerId:me.uid,
+   createdAt:serverTimestamp()
+  });
+  $("pf").reset();
+  imgData="";
+  $("prev").classList.add("hidden");
+  $("prev").removeAttribute("src");
+  $("pickTxt").classList.remove("hidden");
+  $("modal").classList.add("hidden");
+ }catch(error){
+  console.error("Save product error:",error);
+  $("msg").textContent=error.message;
+ }
+ $("saveBtn").disabled=false;
+ $("saveBtn").textContent=t("save");
+};
+
+$("sOut").onclick=async()=>{
+ try{
+  stopBadgeListeners();
+  resetBadges();
+  await signOut(auth);
+  location.href="login.html";
+ }catch(error){
+  alert(t("logoutError")+error.message);
+ }
+};
+</script>
+
+<script type="module" src="maintenance.js"></script>
+</body>
+</html>
