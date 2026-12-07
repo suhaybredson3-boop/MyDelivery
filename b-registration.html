@@ -1,0 +1,633 @@
+
+<!DOCTYPE html>
+<html lang="so" data-theme="system">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#168b45">
+<meta name="description" content="MY DELIVERY Buyer Registration and Login">
+<title>Buyer Account — MY DELIVERY</title>
+
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js" defer></script>
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+ margin:0;min-height:100vh;padding:22px 14px;
+ font-family:Arial,sans-serif;
+ background:var(--bg,#f3faf5);color:var(--text,#17251c)
+}
+.container{width:100%;max-width:460px;margin:auto}
+.header{
+ display:flex;align-items:center;justify-content:space-between;
+ margin-bottom:20px
+}
+.brand{
+ display:flex;align-items:center;gap:9px;
+ color:var(--green,#168b45);font-size:18px;font-weight:800
+}
+.brand img{width:42px;height:42px;object-fit:contain}
+.back{
+ display:inline-block;margin-bottom:18px;
+ color:var(--green,#168b45);font-size:13px;
+ font-weight:bold;text-decoration:none
+}
+.card{
+ background:var(--card,#fff);
+ border:1px solid var(--border,#dce9df);
+ border-radius:20px;padding:24px 20px;
+ box-shadow:0 10px 30px #00000009
+}
+h1{font-size:25px;margin:0 0 8px;color:var(--green,#168b45)}
+.subtitle{
+ font-size:13px;line-height:1.6;
+ color:var(--muted,#718078);margin:0 0 20px
+}
+.tabs{
+ display:grid;grid-template-columns:1fr 1fr;
+ padding:4px;margin-bottom:20px;
+ background:var(--bg,#f3faf5);
+ border:1px solid var(--border,#dce9df);
+ border-radius:12px
+}
+.tab{
+ border:0;background:transparent;color:var(--muted);
+ padding:12px 5px;border-radius:9px;font-weight:bold
+}
+.tab.active{background:#168b45;color:white}
+.panel{display:none}
+.panel.active{display:block}
+.field{margin-bottom:15px}
+label{
+ display:block;font-size:13px;font-weight:bold;margin-bottom:7px
+}
+input,select,textarea{
+ width:100%;min-height:46px;padding:13px 12px;
+ border:1px solid var(--border,#dce9df);
+ border-radius:10px;background:var(--bg,#f8fbf9);
+ color:var(--text,#17251c);font:inherit;outline:none
+}
+textarea{min-height:75px;resize:vertical}
+input:focus,select:focus,textarea:focus{
+ border-color:#168b45;box-shadow:0 0 0 2px #168b4520
+}
+::placeholder{color:var(--muted,#718078)}
+.password-check,.checkline{
+ display:flex;align-items:center;gap:8px;
+ color:var(--muted,#718078);font-size:12px;
+ margin-top:9px
+}
+.password-check input,.checkline input{
+ width:16px;min-height:16px;height:16px;
+ margin:0;accent-color:#168b45
+}
+.options{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:10px;margin:13px 0 18px
+}
+.options .checkline{margin:0}
+a{color:#168b45;text-decoration:none;font-weight:bold}
+.small-link{font-size:12px}
+.primary{
+ width:100%;padding:14px;border:0;border-radius:11px;
+ background:#168b45;color:white;font-weight:800;
+ margin-top:8px;cursor:pointer
+}
+.primary:disabled{opacity:.6;cursor:wait}
+.message{
+ display:none;padding:11px;border-radius:9px;
+ margin:0 0 14px;font-size:13px;line-height:1.5
+}
+.message.show{display:block}
+.message.error{background:#ffe9e9;color:#a32323}
+.message.success{background:#e5f7eb;color:#176b36}
+.message.info{background:#fff3d9;color:#8b5a0b}
+.terms{
+ border-top:1px solid var(--border);
+ margin-top:17px;padding-top:12px;
+ font-size:12px;line-height:1.7;color:var(--muted)
+}
+.footer{
+ text-align:center;color:var(--muted);
+ font-size:12px;margin:18px 0
+}
+.maintenance{
+ display:none;text-align:center;padding:25px 18px;
+ border:1px solid var(--border);border-radius:18px;
+ background:var(--card)
+}
+.maintenance.show{display:block}
+.maintenance h2{color:#168b45;font-size:21px}
+.maintenance p{font-size:13px;line-height:1.7;color:var(--muted)}
+.hidden{display:none!important}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header class="header">
+ <div class="brand">
+  <img src="logo.png" alt="MY DELIVERY">
+  <span>MY DELIVERY</span>
+ </div>
+</header>
+
+<a href="index.html" class="back" data-i18n="back">← Dib u noqo</a>
+
+<main class="card" id="accountCard">
+
+ <h1 id="mainTitle" data-i18n="welcome">Ku soo dhawoow!</h1>
+ <p class="subtitle" id="mainSubtitle" data-i18n="subtitle">
+  Gal account-kaaga ama sameyso account cusub.
+ </p>
+
+ <div class="tabs">
+  <button class="tab active" id="loginTab" type="button" data-i18n="login">LOGIN</button>
+  <button class="tab" id="signupTab" type="button" data-i18n="signup">SIGN UP</button>
+ </div>
+
+ <div id="message" class="message" role="status"></div>
+
+ <!-- LOGIN -->
+ <section class="panel active" id="loginPanel">
+  <form id="loginForm">
+
+   <div class="field">
+    <label for="loginEmail" data-i18n="email">Email</label>
+    <input id="loginEmail" type="email" autocomplete="email"
+     placeholder="Geli email-kaaga" required>
+   </div>
+
+   <div class="field">
+    <label for="loginPassword" data-i18n="password">Password</label>
+    <input id="loginPassword" type="password"
+     autocomplete="current-password" required>
+
+    <label class="password-check">
+     <input type="checkbox" id="showLogin">
+     <span data-i18n="showPassword">Show Password</span>
+    </label>
+   </div>
+
+   <div class="options">
+    <label class="checkline">
+     <input type="checkbox" id="rememberMe" checked>
+     <span data-i18n="remember">I xasuuso</span>
+    </label>
+    <a href="#" id="forgotLink" class="small-link"
+     data-i18n="forgot">Password ma illowday?</a>
+   </div>
+
+   <button class="primary" id="loginButton" type="submit"
+    data-i18n="login">LOGIN</button>
+  </form>
+
+  <div class="terms" data-i18n="loginTerms">
+   Markaad isticmaasho MY DELIVERY waxaad aqbalaysaa
+   Privacy Policy iyo Terms.
+  </div>
+ </section>
+
+ <!-- SIGNUP -->
+ <section class="panel" id="signupPanel">
+  <form id="signupForm">
+
+   <div class="field">
+    <label for="firstName" data-i18n="firstName">First Name</label>
+    <input id="firstName" type="text" autocomplete="given-name" required>
+   </div>
+
+   <div class="field">
+    <label for="lastName" data-i18n="lastName">Second Name</label>
+    <input id="lastName" type="text" autocomplete="family-name" required>
+   </div>
+
+   <div class="field">
+    <label for="phone" data-i18n="phone">Phone Number</label>
+    <input id="phone" type="tel" autocomplete="tel"
+     inputmode="tel" placeholder="+252..." required>
+   </div>
+
+   <div class="field">
+    <label for="dob" data-i18n="dob">Date of Birth</label>
+    <input id="dob" type="date" required>
+   </div>
+
+   <div class="field">
+    <label for="address" data-i18n="address">Address</label>
+    <textarea id="address" required></textarea>
+   </div>
+
+   <div class="field">
+    <label for="gender" data-i18n="gender">Gender</label>
+    <select id="gender" required>
+     <option value="" data-i18n="chooseGender">Choose Gender</option>
+     <option value="Male" data-i18n="male">Male</option>
+     <option value="Female" data-i18n="female">Female</option>
+     <option value="Other" data-i18n="other">Other</option>
+    </select>
+   </div>
+
+   <div class="field">
+    <label for="signupEmail" data-i18n="email">Email</label>
+    <input id="signupEmail" type="email" autocomplete="email" required>
+   </div>
+
+   <div class="field">
+    <label for="signupPassword" data-i18n="password">Password</label>
+    <input id="signupPassword" type="password"
+     autocomplete="new-password" minlength="6" required>
+
+    <label class="password-check">
+     <input type="checkbox" id="showSignup">
+     <span data-i18n="showPassword">Show Password</span>
+    </label>
+   </div>
+
+   <div class="terms">
+    <label class="checkline">
+     <input type="checkbox" id="acceptTerms" required>
+     <span data-i18n="acceptTerms">
+      Waxaan aqbalay Privacy Policy iyo Terms.
+     </span>
+    </label>
+   </div>
+
+   <button class="primary" id="signupButton" type="submit"
+    data-i18n="signup">SIGN UP</button>
+  </form>
+ </section>
+</main>
+
+<section class="maintenance" id="maintenance">
+ <h2 data-i18n="maintenanceTitle">Website-ka waa xiran yahay</h2>
+ <p data-i18n="maintenanceText">
+  Website-ka si ku-meel-gaar ah ayuu u xiran yahay. Fadlan mar kale isku day goor dambe.
+ </p>
+ <button class="primary" id="retryButton" type="button"
+  data-i18n="retry">Mar kale isku day</button>
+</section>
+
+<p class="footer">MY DELIVERY — Delivery Made Easy.</p>
+</div>
+
+<script type="module">
+import {auth,db} from "./firebase.js";
+
+import {
+ createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,
+ sendEmailVerification,
+ sendPasswordResetEmail,
+ setPersistence,
+ browserLocalPersistence,
+ browserSessionPersistence,
+ updateProfile,
+ onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+
+import {
+ doc,setDoc,serverTimestamp,onSnapshot
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+
+const $=id=>document.getElementById(id);
+const message=$("message");
+
+const translations={
+ so:{
+  back:"← Dib u noqo",
+  welcome:"Ku soo dhawoow!",
+  subtitle:"Gal account-kaaga ama sameyso account cusub.",
+  login:"LOGIN",signup:"SIGN UP",
+  email:"Email",password:"Password",
+  showPassword:"Show Password",
+  remember:"I xasuuso",
+  forgot:"Password ma illowday?",
+  firstName:"Magaca koowaad",
+  lastName:"Magaca labaad",
+  phone:"Lambarka telefoonka",
+  dob:"Taariikhda dhalashada",
+  address:"Cinwaankaaga",
+  gender:"Jinsiga",
+  chooseGender:"Dooro jinsiga",
+  male:"Lab",female:"Dhedig",other:"Kale",
+  acceptTerms:"Waxaan aqbalay Privacy Policy iyo Terms.",
+  loginTerms:"Markaad isticmaasho MY DELIVERY waxaad aqbalaysaa Privacy Policy iyo Terms.",
+  createTitle:"Sameyso Account",
+  createSubtitle:"Buuxi xogtaada si aad account u samaysato.",
+  loginSuccess:"Waad gashay. Waa lagu wareejinayaa...",
+  signupSuccess:"Account-ka waa la sameeyay. Email-kaaga xaqiiji.",
+  resetSent:"Password reset link ayaa email-kaaga loo diray.",
+  fill:"Fadlan buuxi dhammaan meelaha.",
+  acceptRequired:"Fadlan aqbal shuruudaha.",
+  wrong:"Email ama password waa khaldan yahay.",
+  notVerified:"Email-kaaga weli lama xaqiijin. Hubi email-kaaga.",
+  emailUsed:"Email-kan horay ayaa loo isticmaalay.",
+  weak:"Password-ku waa inuu ugu yaraan 6 xaraf ahaadaa.",
+  invalidEmail:"Email-ka aad gelisay sax ma aha.",
+  network:"Internet-kaaga hubi oo mar kale isku day.",
+  generic:"Waxbaa khaldamay. Mar kale isku day.",
+  resetFirst:"Marka hore geli email-kaaga.",
+  loading:"Fadlan sug...",
+  maintenanceTitle:"WEBSITE-KU WAA XIRAN YAHAY",
+  maintenanceText:"Website-ka si ku-meel-gaar ah ayuu u xiran yahay. Fadlan mar kale isku day goor dambe.",
+  retry:"Mar kale isku day",
+  checking:"Hubinta website-ka..."
+ },
+ en:{
+  back:"← Go Back",
+  welcome:"Welcome!",
+  subtitle:"Login to your account or create a new account.",
+  login:"LOGIN",signup:"SIGN UP",
+  email:"Email",password:"Password",
+  showPassword:"Show Password",
+  remember:"Remember Me",
+  forgot:"Forgot Password?",
+  firstName:"First Name",
+  lastName:"Second Name",
+  phone:"Phone Number",
+  dob:"Date of Birth",
+  address:"Your Address",
+  gender:"Gender",
+  chooseGender:"Choose Gender",
+  male:"Male",female:"Female",other:"Other",
+  acceptTerms:"I accept the Privacy Policy and Terms.",
+  loginTerms:"By using MY DELIVERY, you agree to our Privacy Policy and Terms.",
+  createTitle:"Create Account",
+  createSubtitle:"Complete your details to create an account.",
+  loginSuccess:"Login successful. Redirecting...",
+  signupSuccess:"Account created. Please verify your email.",
+  resetSent:"Password reset link sent to your email.",
+  fill:"Please complete all fields.",
+  acceptRequired:"Please accept the terms.",
+  wrong:"Incorrect email or password.",
+  notVerified:"Your email is not verified yet. Please check your email.",
+  emailUsed:"This email is already registered.",
+  weak:"Password must be at least 6 characters.",
+  invalidEmail:"Please enter a valid email.",
+  network:"Check your internet connection and try again.",
+  generic:"Something went wrong. Please try again.",
+  resetFirst:"Enter your email address first.",
+  loading:"Please wait...",
+  maintenanceTitle:"WEBSITE TEMPORARILY CLOSED",
+  maintenanceText:"The website is temporarily unavailable. Please try again later.",
+  retry:"Try Again",
+  checking:"Checking website..."
+ }
+};
+
+let language=localStorage.getItem("myDeliveryLanguage")||"so";
+if(!translations[language]) language="so";
+
+function t(key){return translations[language][key]||key;}
+
+function applyLanguage(){
+ document.documentElement.lang=language;
+ document.querySelectorAll("[data-i18n]").forEach(el=>{
+  const key=el.dataset.i18n;
+  if(translations[language][key]) el.textContent=translations[language][key];
+ });
+ $("mainTitle").textContent=
+  $("signupPanel").classList.contains("active")?t("createTitle"):t("welcome");
+ $("mainSubtitle").textContent=
+  $("signupPanel").classList.contains("active")?t("createSubtitle"):t("subtitle");
+}
+
+function showMessage(text,type="error"){
+ message.textContent=text;
+ message.className="message show "+type;
+}
+function clearMessage(){
+ message.textContent="";
+ message.className="message";
+}
+
+function openTab(tab){
+ const login=tab==="login";
+ $("loginPanel").classList.toggle("active",login);
+ $("signupPanel").classList.toggle("active",!login);
+ $("loginTab").classList.toggle("active",login);
+ $("signupTab").classList.toggle("active",!login);
+ clearMessage();
+ applyLanguage();
+}
+
+$("loginTab").addEventListener("click",()=>openTab("login"));
+$("signupTab").addEventListener("click",()=>openTab("signup"));
+
+$("showLogin").addEventListener("change",e=>{
+ $("loginPassword").type=e.target.checked?"text":"password";
+});
+$("showSignup").addEventListener("change",e=>{
+ $("signupPassword").type=e.target.checked?"text":"password";
+});
+
+function getError(error){
+ switch(error.code){
+  case "auth/invalid-credential":
+  case "auth/wrong-password":
+  case "auth/user-not-found":return t("wrong");
+  case "auth/email-already-in-use":return t("emailUsed");
+  case "auth/weak-password":return t("weak");
+  case "auth/invalid-email":return t("invalidEmail");
+  case "auth/network-request-failed":return t("network");
+  case "auth/too-many-requests":
+   return language==="so"?"Isku dayo badan ayaa dhacay. Sug wax yar.":"Too many attempts. Please wait.";
+  default:return t("generic");
+ }
+}
+
+/* WEBSITE ON / OFF */
+let websiteEnabled=null;
+let settingsReady=false;
+let settingsError=false;
+let authUser=null;
+let authReady=false;
+let blocked=false;
+let submitting=false;
+
+function updateAvailability(){
+ if(!settingsReady||!authReady)return;
+
+ if(settingsError||websiteEnabled===false){
+  blocked=true;
+  $("accountCard").classList.add("hidden");
+  $("maintenance").classList.add("show");
+  return;
+ }
+
+ blocked=false;
+ $("maintenance").classList.remove("show");
+ $("accountCard").classList.remove("hidden");
+
+ // Haddii buyer hore u galay email verified yahay.
+ if(authUser && authUser.emailVerified && !submitting){
+  window.location.replace("home.html");
+ }
+}
+
+const settingsRef=doc(db,"systemSettings","global");
+
+onSnapshot(settingsRef,snap=>{
+ settingsReady=true;
+ settingsError=false;
+ websiteEnabled=!snap.exists()?true:snap.data().websiteEnabled!==false;
+ updateAvailability();
+},error=>{
+ console.error("Website settings:",error);
+ settingsReady=true;
+ settingsError=true;
+ updateAvailability();
+});
+
+onAuthStateChanged(auth,user=>{
+ authUser=user;
+ authReady=true;
+ updateAvailability();
+});
+
+$("retryButton").addEventListener("click",()=>{
+ window.location.reload();
+});
+
+/* LOGIN */
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ clearMessage();
+
+ if(blocked)return;
+
+ const email=$("loginEmail").value.trim();
+ const password=$("loginPassword").value;
+ const button=$("loginButton");
+
+ if(!email||!password){showMessage(t("fill"));return;}
+
+ submitting=true;
+ button.disabled=true;
+ button.textContent=t("loading");
+
+ try{
+  await setPersistence(
+   auth,
+   $("rememberMe").checked?browserLocalPersistence:browserSessionPersistence
+  );
+
+  const result=await signInWithEmailAndPassword(auth,email,password);
+  await result.user.reload();
+
+  if(!result.user.emailVerified){
+   showMessage(t("notVerified"));
+   button.disabled=false;
+   button.textContent=t("login");
+   submitting=false;
+   return;
+  }
+
+  showMessage(t("loginSuccess"),"success");
+  window.location.replace("home.html");
+
+ }catch(error){
+  showMessage(getError(error));
+  button.disabled=false;
+  button.textContent=t("login");
+  submitting=false;
+ }
+});
+
+/* FORGOT PASSWORD */
+$("forgotLink").addEventListener("click",async e=>{
+ e.preventDefault();
+ if(blocked)return;
+ clearMessage();
+
+ const email=$("loginEmail").value.trim();
+ if(!email){
+  showMessage(t("resetFirst"));
+  $("loginEmail").focus();
+  return;
+ }
+
+ try{
+  await sendPasswordResetEmail(auth,email);
+  showMessage(t("resetSent"),"success");
+ }catch(error){
+  showMessage(getError(error));
+ }
+});
+
+/* SIGN UP */
+$("signupForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ clearMessage();
+ if(blocked)return;
+
+ const firstName=$("firstName").value.trim();
+ const lastName=$("lastName").value.trim();
+ const phone=$("phone").value.trim();
+ const dob=$("dob").value;
+ const address=$("address").value.trim();
+ const gender=$("gender").value;
+ const email=$("signupEmail").value.trim();
+ const password=$("signupPassword").value;
+ const button=$("signupButton");
+
+ if(!firstName||!lastName||!phone||!dob||!address||!gender||!email||!password){
+  showMessage(t("fill"));return;
+ }
+ if(!$("acceptTerms").checked){
+  showMessage(t("acceptRequired"));return;
+ }
+ if(password.length<6){
+  showMessage(t("weak"));return;
+ }
+
+ submitting=true;
+ button.disabled=true;
+ button.textContent=t("loading");
+
+ try{
+  const result=await createUserWithEmailAndPassword(auth,email,password);
+  const user=result.user;
+
+  await updateProfile(user,{
+   displayName:firstName+" "+lastName
+  });
+
+  await setDoc(doc(db,"users",user.uid),{
+   uid:user.uid,
+   firstName,
+   lastName,
+   fullName:firstName+" "+lastName,
+   phone,
+   dateOfBirth:dob,
+   address,
+   gender,
+   email,
+   role:"buyer",
+   accountType:"buyer",
+   emailVerified:false,
+   createdAt:serverTimestamp(),
+   updatedAt:serverTimestamp()
+  });
+
+  await sendEmailVerification(user);
+
+  showMessage(t("signupSuccess"),"success");
+  setTimeout(()=>window.location.replace("verify.html"),1000);
+
+ }catch(error){
+  console.error("Buyer signup:",error);
+  showMessage(getError(error));
+  button.disabled=false;
+  button.textContent=t("signup");
+  submitting=false;
+ }
+});
+
+applyLanguage();
+</script>
+</body>
+</html>
