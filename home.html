@@ -7,6 +7,8 @@
 <meta name="theme-color" content="#168b45">
 <title>MY DELIVERY | Home</title>
 
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
 <link rel="stylesheet" href="theme.css">
 <script src="theme.js" defer></script>
 
@@ -39,7 +41,6 @@ svg{
  width:21px;height:21px;fill:none;stroke:currentColor;
  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round
 }
-
 .top{
  height:68px;background:var(--card);border-bottom:1px solid var(--border);
  display:flex;align-items:center;gap:10px;padding:0 12px;
@@ -60,13 +61,13 @@ svg{
 .brand strong{font-size:15px;letter-spacing:.3px}
 .brand small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
 .topSpacer{flex:1}
-.badgeCount{
+.badgeCount,.cartBadge{
  position:absolute;right:-5px;top:-5px;min-width:19px;height:19px;
  border-radius:20px;background:#e53935;color:white;font-size:11px;
  font-weight:bold;display:grid;place-items:center;padding:0 4px;
  border:2px solid var(--card)
 }
-
+.cartBadge{background:var(--green)}
 .searchArea{
  background:var(--card);padding:12px 16px;
  border-bottom:1px solid var(--border)
@@ -82,7 +83,6 @@ svg{
  border:0;background:var(--green);color:white;border-radius:12px;
  padding:0 18px;font-weight:bold
 }
-
 .adArea{max-width:1120px;margin:15px auto;padding:0 16px}
 .adCard{
  background:var(--card);border:1px solid var(--border);
@@ -100,7 +100,6 @@ svg{
 }
 .adContent strong{font-size:16px}
 .adContent p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
-
 .categories{
  display:flex;gap:9px;overflow-x:auto;padding:15px 16px;
  max-width:1120px;margin:auto;scrollbar-width:none
@@ -119,7 +118,6 @@ svg{
  box-shadow:0 4px 15px #168b4530
 }
 .catBtn:active{transform:scale(.96)}
-
 .main{max-width:1120px;margin:auto;padding:8px 16px 90px}
 .sectionHead{
  display:flex;align-items:center;justify-content:space-between;
@@ -169,8 +167,6 @@ html[data-theme="dark"] .businessType{background:#203d2b;color:#a9e5bb}
  border-radius:20px;padding:6px 10px;font-size:10px;font-weight:700;
  white-space:nowrap
 }
-.followBtn.following{background:#e6f5eb;color:#116b37}
-.followBtn:disabled{opacity:.5}
 .sellerLine{
  display:flex;align-items:center;justify-content:flex-end;
  gap:5px;margin-top:9px;min-height:28px
@@ -180,7 +176,7 @@ html[data-theme="dark"] .businessType{background:#203d2b;color:#a9e5bb}
  flex:1;border:0;border-radius:10px;padding:10px 5px;
  font-size:11px;font-weight:700
 }
-.orderBtn{
+.cartBtn{
  background:linear-gradient(135deg,var(--green),var(--green2));
  color:white
 }
@@ -193,7 +189,6 @@ html[data-theme="dark"] .businessType{background:#203d2b;color:#a9e5bb}
  color:var(--muted);background:var(--card);
  border:1px dashed var(--border);border-radius:15px
 }
-
 .side{
  position:fixed;top:0;left:0;width:285px;height:100dvh;
  background:var(--card);z-index:100;transform:translateX(-105%);
@@ -225,10 +220,13 @@ html[data-theme="dark"] .businessType{background:#203d2b;color:#a9e5bb}
  margin-left:auto;background:#e53935;color:white;
  border-radius:20px;padding:3px 7px;font-size:10px
 }
+.sideCartBadge{
+ margin-left:auto;background:var(--green);color:white;
+ border-radius:20px;padding:3px 7px;font-size:10px
+}
 .sideDivider{border:0;border-top:1px solid var(--border);margin:15px 0}
 .shade{position:fixed;inset:0;background:#0007;z-index:90;display:none}
 .shade.show{display:block}
-
 .bottomNav{
  position:fixed;bottom:0;left:0;right:0;background:var(--card);
  border-top:1px solid var(--border);display:flex;justify-content:space-around;
@@ -247,8 +245,11 @@ html[data-theme="dark"] .businessType{background:#203d2b;color:#a9e5bb}
  border-radius:20px;background:#e53935;color:white;font-size:9px;
  display:grid;place-items:center;padding:0 3px
 }
-
-/* Add Product Modal */
+.cartDot{
+ position:absolute;top:-3px;right:7px;min-width:17px;height:17px;
+ border-radius:20px;background:var(--green);color:white;font-size:9px;
+ display:grid;place-items:center;padding:0 3px
+}
 .modal{
  position:fixed;inset:0;background:#0009;z-index:150;
  display:none;align-items:flex-start;justify-content:center;
@@ -280,7 +281,6 @@ html[data-theme="dark"] .businessType{background:#203d2b;color:#a9e5bb}
  color:white;padding:13px;font-weight:bold;margin-top:8px
 }
 .primaryBtn:disabled{opacity:.6;cursor:wait}
-
 .uploadBox{
  border:2px dashed var(--border);border-radius:14px;
  padding:13px;background:var(--bg);text-align:center
@@ -298,8 +298,6 @@ html[data-theme="dark"] .businessType{background:#203d2b;color:#a9e5bb}
  padding:8px 12px;border-radius:9px;font-size:11px;
  font-weight:700;margin-top:8px
 }
-
-/* Status popup */
 .statusModal{
  position:fixed;inset:0;background:#06140dcc;z-index:300;
  display:none;align-items:center;justify-content:center;
@@ -319,7 +317,6 @@ html[data-theme="dark"] .businessType{background:#203d2b;color:#a9e5bb}
  background:linear-gradient(135deg,#168b4525,#168b4510);
  color:var(--green);font-size:28px
 }
-.statusIcon svg{width:30px;height:30px}
 .statusBox h3{font-size:18px;margin:0 0 10px}
 .statusBox p{
  color:var(--muted);font-size:13px;line-height:1.7;
@@ -330,7 +327,6 @@ html[data-theme="dark"] .businessType{background:#203d2b;color:#a9e5bb}
  background:linear-gradient(135deg,var(--green),var(--green2));
  color:white;font-weight:800;box-shadow:0 5px 15px #168b4530
 }
-
 .notice{
  position:fixed;left:50%;bottom:85px;transform:translateX(-50%);
  z-index:200;background:#17231b;color:white;padding:12px 18px;
@@ -346,7 +342,6 @@ html[data-theme="dark"] .businessType{background:#203d2b;color:#a9e5bb}
  border-top-color:var(--green);border-radius:50%;
  animation:spin .7s linear infinite;margin:0 auto 10px
 }
-
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes fadeUp{
  from{opacity:0;transform:translateY(9px)}
@@ -356,17 +351,17 @@ html[data-theme="dark"] .businessType{background:#203d2b;color:#a9e5bb}
  from{opacity:0;transform:scale(.96)}
  to{opacity:1;transform:scale(1)}
 }
-
 html[dir="rtl"] .side{
  left:auto;right:0;transform:translateX(105%);
  border-right:0;border-left:1px solid var(--border)
 }
 html[dir="rtl"] .side.open{transform:translateX(0)}
-html[dir="rtl"] .sideBadge{margin-left:0;margin-right:auto}
-html[dir="rtl"] .navDot{right:auto;left:8px}
+html[dir="rtl"] .sideBadge,
+html[dir="rtl"] .sideCartBadge{margin-left:0;margin-right:auto}
+html[dir="rtl"] .navDot,
+html[dir="rtl"] .cartDot{right:auto;left:8px}
 html[dir="rtl"] .sideLink{text-align:right}
 html[dir="rtl"] .sellerLine{justify-content:flex-start}
-
 @media(min-width:700px){
  .productGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
  .productImage{height:190px}
@@ -416,6 +411,11 @@ html[dir="rtl"] .sellerLine{justify-content:flex-start}
   <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
  </button>
 
+ <a class="iconBtn" href="cart.html" aria-label="Cart">
+  <svg viewBox="0 0 24 24"><path d="M3 3h2l2.5 12h11L21 7H6M9 20h.01M18 20h.01"/></svg>
+  <span class="cartBadge hidden" id="topCartBadge">0</span>
+ </a>
+
  <a class="iconBtn" href="notifications.html" aria-label="Notifications">
   <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
   <span class="badgeCount hidden" id="topNotifBadge">0</span>
@@ -463,21 +463,20 @@ html[dir="rtl"] .sellerLine{justify-content:flex-start}
  <a class="sideLink" href="profile.html">
   <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span data-t="profile">Profile</span>
  </a>
-
  <a class="sideLink" href="feed.html">
   <svg viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h10M4 20h10"/></svg><span data-t="feed">Feed</span>
  </a>
-
  <a class="sideLink" href="accounts.html">
   <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></svg><span data-t="accounts">Accounts</span>
  </a>
-
  <a class="sideLink" href="settings.html">
   <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 13.5a7 7 0 0 0 0-3l2-1.5-2-3.5-2.4 1a8 8 0 0 0-2.6-1.5L13.5 2h-4L9 5a8 8 0 0 0-2.6 1.5L4 5.5 2 9l2 1.5a7 7 0 0 0 0 3L2 15l2 3.5 2.4-1A8 8 0 0 0 9 19l.5 3h4l.5-3a8 8 0 0 0 2.6-1.5l2.4 1L21 15z"/></svg><span data-t="settings">Settings</span>
  </a>
 
  <a class="sideLink customerOnly hidden" href="cart.html">
-  <svg viewBox="0 0 24 24"><path d="M3 3h2l2.5 12h11L21 7H6M9 20h.01M18 20h.01"/></svg><span data-t="cart">Cart</span>
+  <svg viewBox="0 0 24 24"><path d="M3 3h2l2.5 12h11L21 7H6M9 20h.01M18 20h.01"/></svg>
+  <span data-t="cart">Cart</span>
+  <span class="sideCartBadge hidden" id="sideCartBadge">0</span>
  </a>
 
  <a class="sideLink customerOnly hidden" href="favorites.html">
@@ -515,6 +514,7 @@ html[dir="rtl"] .sellerLine{justify-content:flex-start}
  <a class="customerOnly hidden" href="cart.html">
   <svg viewBox="0 0 24 24"><path d="M3 3h2l2.5 12h11L21 7H6M9 20h.01M18 20h.01"/></svg>
   <span data-t="cart">Cart</span>
+  <span class="cartDot hidden" id="bottomCartBadge">0</span>
  </a>
 
  <a class="sellerOrdersOnly hidden" href="seller-orders.html">
@@ -539,7 +539,6 @@ html[dir="rtl"] .sellerLine{justify-content:flex-start}
  </a>
 </nav>
 
-<!-- Add Product -->
 <div class="modal" id="productModal">
  <div class="modalBox">
   <div class="modalHead">
@@ -582,7 +581,6 @@ html[dir="rtl"] .sellerLine{justify-content:flex-start}
  </div>
 </div>
 
-<!-- Seller status popup: laguma kaydiyo Firestore Notifications -->
 <div class="statusModal" id="statusModal" role="dialog" aria-modal="true" aria-labelledby="statusTitle">
  <div class="statusBox">
   <div class="statusIcon" id="statusIcon">✓</div>
@@ -607,7 +605,7 @@ const $=id=>document.getElementById(id);
 
 let currentUser=null,userData=null,currentRole="guest",sellerStatus="none";
 let allProducts=[],activeCategory="all",showExtraCategories=false;
-let followedSellerIds=new Set(),followBusy=new Set();
+let followedSellerIds=new Set(),selectedImageFile=null;
 
 let unsubscribeProducts=null;
 let unsubscribeNotifications=null;
@@ -619,12 +617,12 @@ let noticeTimer=null;
 const CATEGORIES=[
  {id:"all",so:"Dhammaan",en:"All",ar:"الكل",icon:"grid"},
  {id:"food",so:"Cunto",en:"Food",ar:"طعام",icon:"utensils"},
- {id:"grocery",so:"Raashin",en:"Grocery",ar:"بقالة",icon:"shopping-basket"},
+ {id:"grocery",so:"Raashin",en:"Grocery",ar:"بقالة",icon:"basket"},
  {id:"electronics",so:"Elektaroonig",en:"Electronics",ar:"إلكترونيات",icon:"monitor"},
  {id:"clothing",so:"Dharka",en:"Clothing",ar:"ملابس",icon:"shirt"},
  {id:"cosmetics",so:"Isqurxin",en:"Cosmetics",ar:"مستحضرات التجميل",icon:"sparkles"},
- {id:"furniture",so:"Alaabta guriga",en:"Furniture",ar:"أثاث",icon:"armchair"},
- {id:"otherToggle",so:"Qaybo kale",en:"More categories",ar:"المزيد",icon:"more-horizontal"},
+ {id:"furniture",so:"Alaabta guriga",en:"Furniture",ar:"أثاث",icon:"chair"},
+ {id:"otherToggle",so:"Qaybo kale",en:"More categories",ar:"المزيد",icon:"more"},
  {id:"construction",so:"Dhismaha",en:"Construction",ar:"البناء",icon:"building"},
  {id:"pharmacy",so:"Farmashiye",en:"Pharmacy",ar:"صيدلية",icon:"cross"},
  {id:"automotive",so:"Gaadiid",en:"Automotive",ar:"السيارات",icon:"car"},
@@ -639,12 +637,12 @@ const CATEGORIES=[
 const ICONS={
  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
  utensils:'<path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M17 3v18M17 3c-3 3-3 8 0 10"/>',
- 'shopping-basket':'<path d="m3 10 2 11h14l2-11zM8 10l4-7 4 7M9 14v4M15 14v4"/>',
+ basket:'<path d="m3 10 2 11h14l2-11zM8 10l4-7 4 7M9 14v4M15 14v4"/>',
  monitor:'<rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
  shirt:'<path d="m8 4-5 3 3 5 3-2v10h6V10l3 2 3-5-5-3a5 5 0 0 1-8 0z"/>',
- sparkles:'<path d="m12 3 1.5 6L20 11l-6.5 2L12 20l-1.5-7L4 11l6.5-2zM19 15l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>',
- armchair:'<path d="M5 11V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4M5 11a3 3 0 0 0-3 3v4h20v-4a3 3 0 0 0-3-3zM5 18v3M19 18v3"/>',
- 'more-horizontal':'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+ sparkles:'<path d="m12 3 1.5 6L20 11l-6.5 2L12 20l-1.5-7L4 11l6.5-2z"/>',
+ chair:'<path d="M5 11V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4M5 11a3 3 0 0 0-3 3v4h20v-4a3 3 0 0 0-3-3zM5 18v3M19 18v3"/>',
+ more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
  building:'<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 7h2M14 7h2M8 11h2M14 11h2M10 21v-5h4v5"/>',
  cross:'<path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z"/>',
  car:'<path d="m5 11 2-6h10l2 6M3 11h18l1 8H2zM6 15h.01M18 15h.01M6 19v2M18 19v2"/>',
@@ -658,62 +656,64 @@ const ICONS={
 
 const T={
  so:{
-  follow:"Raac",following:"Waad raacdaa",order:"Dalbo",view:"Faahfaahin",
+  follow:"Raac",order:"Cart +",view:"Faahfaahin",
   noProducts:"Alaab lama helin.",login:"Fadlan marka hore gal.",
   added:"Alaabta waxaa lagu daray gaadhiga.",failed:"Khalad ayaa dhacay.",
-  saved:"Alaabta waa la kaydiyey.",business:"Nooca ganacsiga",
-  all:"Dhammaan",products:"Alaabaha",search:"Raadi alaab...",
-  ownProduct:"Ma dalban kartid alaabta adiga kuu gaarka ah.",
+  business:"Nooca ganacsiga",products:"Alaabaha",
+  search:"Raadi alaab...",ownProduct:"Ma dalban kartid alaabtaada.",
   noBusiness:"Ganacsi",favorite:"Waxaa lagu daray Favorites.",
   loadingError:"Alaabta lama soo rari karin. Hubi Firestore Rules.",
   profile:"Profile",feed:"Feed",accounts:"Accounts",settings:"Settings",
-  cart:"Cart",addresses:"Cinwaannada",favorites:"Favorites",
-  notifications:"Notifications",orders:"Seller Orders",ordersShort:"Dalabyo",
-  admin:"Admin Dashboard",home:"Home",addProduct:"Ku dar alaab",
+  cart:"Cart",favorites:"Favorites",notifications:"Notifications",
+  orders:"Seller Orders",ordersShort:"Dalabyo",admin:"Admin Dashboard",
+  home:"Home",addProduct:"Ku dar alaab",
   addProductTitle:"Ku dar alaab cusub",productImage:"Sawirka alaabta",
   removeImage:"Ka saar sawirka",productName:"Magaca alaabta",
   description:"Faahfaahin",price:"Qiimaha",category:"Qaybta",
   saveProduct:"Kaydi alaabta",clear:"Nadiifi",ad:"XAYEYSIIS",
-  yourProduct:"Alaabtaada",noPermission:"Koontadaadu ma laha oggolaanshaha iibinta."
+  yourProduct:"Alaabtaada",noPermission:"Koontadaadu ma laha oggolaanshaha iibinta.",
+  comingSoon:"Follow wuxuu iman doonaa update mustaqbalka.",
+  cartCount:"Alaabaha gaadhiga"
  },
  en:{
-  follow:"Follow",following:"Following",order:"Order",view:"Details",
+  follow:"Follow",order:"Cart +",view:"Details",
   noProducts:"No products found.",login:"Please login first.",
   added:"Product added to cart.",failed:"Something went wrong.",
-  saved:"Product saved.",business:"Business type",
-  all:"All",products:"Products",search:"Search products...",
-  ownProduct:"You cannot order your own product.",
+  business:"Business type",products:"Products",
+  search:"Search products...",ownProduct:"You cannot order your own product.",
   noBusiness:"Business",favorite:"Added to Favorites.",
   loadingError:"Products could not load. Check Firestore Rules.",
   profile:"Profile",feed:"Feed",accounts:"Accounts",settings:"Settings",
-  cart:"Cart",addresses:"Addresses",favorites:"Favorites",
-  notifications:"Notifications",orders:"Seller Orders",ordersShort:"Orders",
-  admin:"Admin Dashboard",home:"Home",addProduct:"Add Product",
+  cart:"Cart",favorites:"Favorites",notifications:"Notifications",
+  orders:"Seller Orders",ordersShort:"Orders",admin:"Admin Dashboard",
+  home:"Home",addProduct:"Add Product",
   addProductTitle:"Add New Product",productImage:"Product Image",
   removeImage:"Remove image",productName:"Product Name",
   description:"Description",price:"Price",category:"Category",
   saveProduct:"Save Product",clear:"Clear",ad:"ADVERTISEMENT",
-  yourProduct:"Your product",noPermission:"This account is not allowed to publish products."
+  yourProduct:"Your product",noPermission:"This account is not allowed to publish products.",
+  comingSoon:"Follow will be available in a future update.",
+  cartCount:"Items in cart"
  },
  ar:{
-  follow:"متابعة",following:"تتابعه",order:"اطلب",view:"التفاصيل",
+  follow:"متابعة",order:"السلة +",view:"التفاصيل",
   noProducts:"لا توجد منتجات.",login:"يرجى تسجيل الدخول أولاً.",
   added:"تمت إضافة المنتج إلى السلة.",failed:"حدث خطأ.",
-  saved:"تم حفظ المنتج.",business:"نوع النشاط",
-  all:"الكل",products:"المنتجات",search:"ابحث عن المنتجات...",
-  ownProduct:"لا يمكنك طلب منتجك الخاص.",
+  business:"نوع النشاط",products:"المنتجات",
+  search:"ابحث عن المنتجات...",ownProduct:"لا يمكنك طلب منتجك الخاص.",
   noBusiness:"نشاط تجاري",favorite:"تمت الإضافة إلى المفضلة.",
   loadingError:"تعذر تحميل المنتجات. تحقق من قواعد Firestore.",
   profile:"الملف الشخصي",feed:"المنشورات",accounts:"الحسابات",
-  settings:"الإعدادات",cart:"السلة",addresses:"العناوين",
-  favorites:"المفضلة",notifications:"الإشعارات",
-  orders:"طلبات البائع",ordersShort:"الطلبات",
-  admin:"لوحة الإدارة",home:"الرئيسية",addProduct:"إضافة منتج",
-  addProductTitle:"إضافة منتج جديد",productImage:"صورة المنتج",
-  removeImage:"إزالة الصورة",productName:"اسم المنتج",
-  description:"الوصف",price:"السعر",category:"القسم",
-  saveProduct:"حفظ المنتج",clear:"مسح",ad:"إعلان",
-  yourProduct:"منتجك",noPermission:"هذا الحساب غير مسموح له بإضافة المنتجات."
+  settings:"الإعدادات",cart:"السلة",favorites:"المفضلة",
+  notifications:"الإشعارات",orders:"طلبات البائع",
+  ordersShort:"الطلبات",admin:"لوحة الإدارة",home:"الرئيسية",
+  addProduct:"إضافة منتج",addProductTitle:"إضافة منتج جديد",
+  productImage:"صورة المنتج",removeImage:"إزالة الصورة",
+  productName:"اسم المنتج",description:"الوصف",price:"السعر",
+  category:"القسم",saveProduct:"حفظ المنتج",clear:"مسح",ad:"إعلان",
+  yourProduct:"منتجك",noPermission:"هذا الحساب غير مسموح له بإضافة المنتجات.",
+  comingSoon:"ميزة المتابعة ستتوفر في تحديث قادم.",
+  cartCount:"عدد المنتجات في السلة"
  }
 };
 
@@ -811,8 +811,6 @@ function renderCategories(){
   };
   holder.appendChild(b);
  });
- $("productsHeading").textContent=tr("products");
- $("searchInput").placeholder=tr("search");
 }
 
 function normalizeCategory(v=""){
@@ -846,7 +844,82 @@ function formatPrice(value){
  if(value===null||value===undefined||value==="")return "";
  const number=Number(value);
  if(!Number.isFinite(number))return String(value);
- return number.toLocaleString(language()==="so"?"en-US":language()==="ar"?"ar":"en-US");
+ return number.toLocaleString("en-US",{maximumFractionDigits:2});
+}
+
+/* CART BADGE */
+function getCartKey(){
+ return currentUser?`myDeliveryCart_${currentUser.uid}`:"";
+}
+
+function readCart(){
+ if(!currentUser)return [];
+ try{
+  const value=JSON.parse(localStorage.getItem(getCartKey())||"[]");
+  return Array.isArray(value)?value:[];
+ }catch(e){
+  return [];
+ }
+}
+
+function updateCartBadges(){
+ const cart=readCart();
+ const count=cart.reduce((sum,item)=>sum+(Number(item.quantity)||1),0);
+ const display=count>99?"99+":String(count);
+
+ ["topCartBadge","sideCartBadge","bottomCartBadge"].forEach(id=>{
+  const el=$(id);
+  if(!el)return;
+  el.textContent=display;
+  el.classList.toggle("hidden",count===0);
+ });
+}
+
+function addToCart(p){
+ if(!currentUser){showNotice(tr("login"));return}
+
+ const sellerId=p.sellerId||p.userId||"";
+ if(sellerId===currentUser.uid){
+  showNotice(tr("ownProduct"));
+  return;
+ }
+
+ if(!["buyer","seller","admin"].includes(currentRole)){
+  showNotice("Koontadan wax dalab ah lagama samayn karo.");
+  return;
+ }
+
+ try{
+  const cart=readCart();
+  const id=p.id;
+  if(!id)throw new Error("Product ID missing");
+
+  const found=cart.find(x=>x.id===id);
+  if(found){
+   found.quantity=(Number(found.quantity)||1)+1;
+  }else{
+   cart.push({
+    id,
+    name:p.name||p.title||"Product",
+    price:Number(p.price)||0,
+    image:p.image||p.imageUrl||"",
+    sellerId,
+    quantity:1
+   });
+  }
+
+  localStorage.setItem(getCartKey(),JSON.stringify(cart));
+  updateCartBadges();
+  showNotice(tr("added"));
+ }catch(e){
+  console.error("Cart error:",e);
+  showNotice(tr("failed"));
+ }
+}
+
+/* FOLLOW COMING SOON */
+function followComingSoon(){
+ showNotice(tr("comingSoon"));
 }
 
 function renderProducts(){
@@ -899,20 +972,18 @@ function renderProducts(){
     <div class="businessType">${svgIcon("briefcase")}<span>${escapeHTML(business)}</span></div>
     <div class="sellerLine">
      ${canFollow?`
-      <button class="followBtn ${followedSellerIds.has(sellerId)?"following":""}" type="button">
-       ${followedSellerIds.has(sellerId)?tr("following"):tr("follow")}
-      </button>`:""}
+      <button class="followBtn" type="button">${tr("follow")}</button>`:""}
     </div>
     <div class="cardActions">
-     <button class="orderBtn" type="button">${tr("order")}</button>
+     <button class="cartBtn" type="button">${tr("order")}</button>
      <button class="viewBtn" type="button">${tr("view")}</button>
     </div>
    </div>`;
 
   const followButton=card.querySelector(".followBtn");
-  if(followButton)followButton.onclick=()=>toggleFollow(sellerId);
+  if(followButton)followButton.onclick=followComingSoon;
 
-  card.querySelector(".orderBtn").onclick=()=>addToCart(p);
+  card.querySelector(".cartBtn").onclick=()=>addToCart(p);
   card.querySelector(".viewBtn").onclick=()=>{
    const description=p.description||"";
    showNotice(description?`${name}: ${description}`:name);
@@ -920,114 +991,14 @@ function renderProducts(){
   card.querySelector(".favBtn").onclick=()=>addFavorite(p);
 
   if(isOwnProduct){
-   card.querySelector(".orderBtn").disabled=true;
-   card.querySelector(".orderBtn").textContent=tr("yourProduct");
-   card.querySelector(".orderBtn").style.opacity=".55";
+   const btn=card.querySelector(".cartBtn");
+   btn.disabled=true;
+   btn.textContent=tr("yourProduct");
+   btn.style.opacity=".55";
   }
 
   grid.appendChild(card);
  });
-}
-
-async function loadFollowedSellers(){
- followedSellerIds.clear();
- if(!currentUser)return;
-
- try{
-  const q=query(collection(db,"follows"),where("followerId","==",currentUser.uid));
-  const snap=await getDocs(q);
-  snap.forEach(d=>{
-   const data=d.data();
-   if(data.sellerId)followedSellerIds.add(data.sellerId);
-  });
- }catch(e){
-  console.warn("Follow list could not load:",e);
- }
-}
-
-async function toggleFollow(sellerId){
- if(!currentUser){showNotice(tr("login"));return}
- if(!sellerId||sellerId===currentUser.uid)return;
- if(!["buyer","seller"].includes(currentRole))return;
- if(followBusy.has(sellerId))return;
-
- followBusy.add(sellerId);
- const id=currentUser.uid+"_"+sellerId;
-
- try{
-  const sellerSnap=await getDoc(doc(db,"users",sellerId));
-  if(!sellerSnap.exists()){
-   showNotice("Ganacsadaha lama helin.");
-   return;
-  }
-
-  const seller=sellerSnap.data();
-  const targetRole=seller.role||seller.accountType;
-  if(targetRole!=="seller"){
-   showNotice("Waxaad raaci kartaa oo keliya Seller.");
-   return;
-  }
-
-  if(followedSellerIds.has(sellerId)){
-   await deleteDoc(doc(db,"follows",id));
-   followedSellerIds.delete(sellerId);
-  }else{
-   await setDoc(doc(db,"follows",id),{
-    followerId:currentUser.uid,
-    sellerId,
-    createdAt:serverTimestamp()
-   });
-   followedSellerIds.add(sellerId);
-  }
-
-  renderProducts();
- }catch(e){
-  console.error("Follow error:",e);
-  showNotice("Follow ma shaqayn. Hubi Firestore Rules.");
- }finally{
-  followBusy.delete(sellerId);
- }
-}
-
-function addToCart(p){
- if(!currentUser){showNotice(tr("login"));return}
-
- const sellerId=p.sellerId||p.userId||"";
- if(sellerId===currentUser.uid){
-  showNotice(tr("ownProduct"));
-  return;
- }
-
- if(!["buyer","seller"].includes(currentRole)){
-  showNotice("Koontadan wax dalab ah lagama samayn karo.");
-  return;
- }
-
- try{
-  const cart=JSON.parse(localStorage.getItem("myDeliveryCart")||"[]");
-  const id=p.id;
-  if(!id)throw new Error("Product ID missing");
-
-  const found=cart.find(x=>x.id===id);
-  if(found){
-   found.quantity=(Number(found.quantity)||1)+1;
-  }else{
-   cart.push({
-    id,
-    name:p.name||p.title||"Product",
-    price:Number(p.price)||0,
-    image:p.image||p.imageUrl||"",
-    sellerId,
-    quantity:1
-   });
-  }
-
-  localStorage.setItem("myDeliveryCart",JSON.stringify(cart));
-  showNotice(tr("added"));
- }catch(e){
-  console.error("Cart error:",e);
-  showNotice(tr("failed"));
- }
 }
 
 async function addFavorite(p){
@@ -1064,12 +1035,10 @@ function getSellerStatus(d){
  return Number.isNaN(date.getTime())||date<=new Date()?"expired":"active";
 }
 
-/* Status popups: xogtan laguma qoro notifications collection */
 function showStatusPopup(type,title,message,icon="✓"){
  if(!currentUser)return;
 
  const key=`myDeliveryStatusSeen_${currentUser.uid}_${type}`;
-
  if(localStorage.getItem(key)==="1")return;
  if($("statusModal").classList.contains("show"))return;
 
@@ -1099,7 +1068,6 @@ function checkSellerStatusPopup(data){
 
  const end=data.subscriptionEnd;
  let expired=false;
-
  if(end){
   let date;
   if(typeof end.toDate==="function")date=end.toDate();
@@ -1130,17 +1098,9 @@ function checkSellerStatusPopup(data){
 function closeStatusPopup(){
  const key=$("statusModal").dataset.statusKey;
  if(key)localStorage.setItem(key,"1");
-
  $("statusModal").classList.remove("show");
  $("statusModal").dataset.statusKey="";
-
- /* Haddii Admin-ku status-ka beddelay intii popup-ku furnaa,
-    status-ka cusub ayaa la hubinayaa marka OK la taabto. */
- if(currentRole==="seller"&&userData){
-  checkSellerStatusPopup(userData);
- }
 }
-
 $("statusOk").onclick=closeStatusPopup;
 
 function setRoleNavigation(){
@@ -1151,25 +1111,24 @@ function setRoleNavigation(){
  document.querySelectorAll(".customerOnly").forEach(e=>{
   e.classList.toggle("hidden",!isCustomer);
  });
-
  document.querySelectorAll(".sellerOrdersOnly").forEach(e=>{
   e.classList.toggle("hidden",!(isSeller||isAdmin));
  });
-
  document.querySelectorAll(".activeSellerOnly").forEach(e=>{
   e.classList.toggle("hidden",!(isAdmin||(isSeller&&sellerStatus==="active")));
  });
-
  document.querySelectorAll(".adminOnly").forEach(e=>{
   e.classList.toggle("hidden",!isAdmin);
  });
 
  $("loginLink").classList.toggle("hidden",!!currentUser);
  $("logoutBtn").classList.toggle("hidden",!currentUser);
+
+ updateCartBadges();
 }
 
 function listenProducts(){
- if(unsubscribeProducts)unsubscribeProducts();
+ if(unsubscribeProducts){unsubscribeProducts();unsubscribeProducts=null;}
 
  const q=query(collection(db,"products"),orderBy("createdAt","desc"),limit(100));
 
@@ -1183,7 +1142,7 @@ function listenProducts(){
 }
 
 function listenAds(){
- if(unsubscribeAds)unsubscribeAds();
+ if(unsubscribeAds){unsubscribeAds();unsubscribeAds=null;}
 
  const q=query(collection(db,"ads"),orderBy("createdAt","desc"),limit(50));
 
@@ -1280,7 +1239,6 @@ function listenSellerOrders(){
  },e=>console.warn("Orders:",e));
 }
 
-/* Live listener: Admin marka uu Seller approve-gareeyo Home wuu ogaanayaa */
 function listenCurrentUserProfile(user){
  if(unsubscribeUserProfile){
   unsubscribeUserProfile();
@@ -1297,21 +1255,19 @@ function listenCurrentUserProfile(user){
    user.email?.toLowerCase()===ADMIN_EMAIL;
 
   currentRole=isAdmin?"admin":(userData.role||userData.accountType||"buyer");
-
   if(!["admin","seller","buyer"].includes(currentRole))currentRole="buyer";
 
   sellerStatus=currentRole==="seller"?getSellerStatus(userData):"none";
 
   setRoleNavigation();
   renderProducts();
-  listenSellerOrders();
 
-  if(currentRole==="seller"){
-   checkSellerStatusPopup(userData);
+  if(currentRole==="seller"||currentRole==="admin"){
+   listenSellerOrders();
   }
- },e=>{
-  console.warn("Live user profile:",e);
- });
+
+  if(currentRole==="seller")checkSellerStatusPopup(userData);
+ },e=>console.warn("Live user profile:",e));
 }
 
 async function loadUserProfile(user){
@@ -1324,23 +1280,16 @@ async function loadUserProfile(user){
    user.email?.toLowerCase()===ADMIN_EMAIL;
 
   currentRole=isAdmin?"admin":(userData.role||userData.accountType||"buyer");
-
   if(!["admin","seller","buyer"].includes(currentRole))currentRole="buyer";
 
   sellerStatus=currentRole==="seller"?getSellerStatus(userData):"none";
 
   setRoleNavigation();
-
-  await loadFollowedSellers();
-
   renderProducts();
   listenNotifications();
   listenSellerOrders();
 
-  if(currentRole==="seller"){
-   checkSellerStatusPopup(userData);
-  }
-
+  if(currentRole==="seller")checkSellerStatusPopup(userData);
   listenCurrentUserProfile(user);
 
  }catch(e){
@@ -1360,18 +1309,19 @@ async function loadUserProfile(user){
  }
 }
 
+function cleanupListeners(){
+ if(unsubscribeNotifications){unsubscribeNotifications();unsubscribeNotifications=null;}
+ if(unsubscribeOrders){unsubscribeOrders();unsubscribeOrders=null;}
+ if(unsubscribeUserProfile){unsubscribeUserProfile();unsubscribeUserProfile=null;}
+ if(unsubscribeProducts){unsubscribeProducts();unsubscribeProducts=null;}
+ if(unsubscribeAds){unsubscribeAds();unsubscribeAds=null;}
+}
+
 onAuthStateChanged(auth,async user=>{
  currentUser=user;
 
  if(!user){
-  if(unsubscribeNotifications)unsubscribeNotifications();
-  if(unsubscribeOrders)unsubscribeOrders();
-  if(unsubscribeUserProfile)unsubscribeUserProfile();
-
-  unsubscribeNotifications=null;
-  unsubscribeOrders=null;
-  unsubscribeUserProfile=null;
-
+  cleanupListeners();
   $("statusModal").classList.remove("show");
 
   currentRole="guest";
@@ -1386,10 +1336,13 @@ onAuthStateChanged(auth,async user=>{
 
   setRoleNavigation();
   renderProducts();
+  listenProducts();
+  listenAds();
   return;
  }
 
  await loadUserProfile(user);
+ updateCartBadges();
 });
 
 $("logoutBtn").onclick=async()=>{
@@ -1436,22 +1389,15 @@ function fillProductCategories(){
  const oldValue=select.value;
  select.innerHTML="";
 
- CATEGORIES
-  .filter(c=>c.id!=="all"&&c.id!=="otherToggle")
-  .forEach(c=>{
-   const op=document.createElement("option");
-   op.value=c.id;
-   op.textContent=c[language()]||c.so;
-   select.appendChild(op);
-  });
+ CATEGORIES.filter(c=>c.id!=="all"&&c.id!=="otherToggle").forEach(c=>{
+  const op=document.createElement("option");
+  op.value=c.id;
+  op.textContent=c[language()]||c.so;
+  select.appendChild(op);
+ });
 
- if([...select.options].some(o=>o.value===oldValue)){
-  select.value=oldValue;
- }
+ if([...select.options].some(o=>o.value===oldValue))select.value=oldValue;
 }
-
-/* Sawirka la doortay isla markiiba ayuu muuqanayaa */
-let selectedImageFile=null;
 
 $("newProductImage").addEventListener("change",()=>{
  const file=$("newProductImage").files[0];
@@ -1464,6 +1410,13 @@ $("newProductImage").addEventListener("change",()=>{
 
  if(!file.type.startsWith("image/")){
   showNotice("Fadlan dooro sawir sax ah.");
+  $("newProductImage").value="";
+  clearImagePreview();
+  return;
+ }
+
+ if(file.size>8*1024*1024){
+  showNotice("Sawirku aad buu u weyn yahay. Dooro mid ka yar 8MB.");
   $("newProductImage").value="";
   clearImagePreview();
   return;
@@ -1489,13 +1442,12 @@ function clearImagePreview(){
  $("imagePreview").classList.add("hidden");
  $("removeImageBtn").classList.add("hidden");
 }
-
 $("removeImageBtn").onclick=clearImagePreview;
 
 async function imageToBase64(file){
  if(!file)return "";
  if(!file.type.startsWith("image/"))throw new Error("Sawir sax ah dooro.");
- if(file.size>10*1024*1024)throw new Error("Sawirku aad buu u weyn yahay. Dooro mid ka yar 10MB.");
+ if(file.size>8*1024*1024)throw new Error("Sawirku aad buu u weyn yahay. Dooro mid ka yar 8MB.");
 
  return new Promise((resolve,reject)=>{
   const reader=new FileReader();
@@ -1584,20 +1536,16 @@ $("productForm").onsubmit=async e=>{
    price,
    category,
    image,
-
    sellerId:currentUser.uid,
    userId:currentUser.uid,
-
    sellerName:isAdmin
     ?"MY DELIVERY Admin"
     :(userData?.company||
       userData?.name||
       currentUser.displayName||
       "Seller"),
-
    business:businessType,
    businessType,
-
    createdAt:serverTimestamp(),
    status:"active"
   });
@@ -1623,9 +1571,12 @@ $("productForm").onsubmit=async e=>{
 };
 
 window.addEventListener("storage",e=>{
- if(e.key==="myDeliveryLanguage"){
-  applyLanguage();
- }
+ if(e.key==="myDeliveryLanguage")applyLanguage();
+ if(currentUser&&e.key===getCartKey())updateCartBadges();
+});
+
+window.addEventListener("pageshow",()=>{
+ updateCartBadges();
 });
 
 function showComingSoon(){
@@ -1639,10 +1590,15 @@ function showComingSoon(){
 
 $("locationNav").onclick=showComingSoon;
 
+window.addEventListener("beforeunload",()=>{
+ cleanupListeners();
+});
+
 applyLanguage();
 setRoleNavigation();
 listenProducts();
 listenAds();
+updateCartBadges();
 </script>
 </body>
 </html>
