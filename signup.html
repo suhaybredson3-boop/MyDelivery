@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="so" dir="ltr" data-theme="system">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#168b45" id="themeColor">
+<meta name="description" content="Create your MY DELIVERY seller account">
+<title>Create Account — MY DELIVERY</title>
+
+<style>
+:root {
+  --green: #168b45;
+  --green-dark: #116b36;
+  --bg: #f4f7f5;
+  --card: #ffffff;
+  --text: #17251c;
+  --muted: #718078;
+  --border: #dfe8e2;
+  --input: #f8faf9;
+  --danger: #d93025;
+  --shadow: 0 12px 40px rgba(20,70,40,.09);
+}
+
+html[data-theme="dark"] {
+  --bg: #101713;
+  --card: #19231d;
+  --text: #f0f5f1;
+  --muted: #a1b0a6;
+  --border: #34443a;
+  --input: #202c24;
+  --shadow: 0 12px 40px rgba(0,0,0,.25);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 24px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  transition: background .25s, color .25s;
+}
+
+.page {
+  width: 100%;
+  max-width: 440px;
+  animation: pageIn .5s ease both;
+}
+
+@keyframes pageIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card {
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 28px 23px;
+  box-shadow: var(--shadow);
+}
+
+.brand {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.logo-frame {
+  width: 88px;
+  height: 88px;
+  margin: 0 auto 13px;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--green);
+  box-shadow: 0 7px 20px rgba(22,139,69,.2);
+}
+
+.logo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  display: block;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.brand p {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.heading {
+  margin-bottom: 20px;
+}
+
+.heading h2 {
+  margin: 0 0 7px;
+  font-size: 21px;
+}
+
+.heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.field {
+  margin-bottom: 15px;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.field input,
+.field select {
+  display: block;
+  width: 100%;
+  height: 49px;
+  padding: 0 13px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--input);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border .2s, box-shadow .2s;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(22,139,69,.11);
+}
+
+.field select {
+  cursor: pointer;
+}
+
+.field option {
+  background: var(--card);
+  color: var(--text);
+}
+
+.show-password {
+  margin-top: 10px;
+  margin-bottom: 17px;
+}
+
+.show-password label {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.show-password input,
+.terms input {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  margin: 0;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+
+.terms {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 17px 0 19px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.terms input {
+  margin-top: 3px;
+}
+
+.terms a {
+  color: var(--green);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.terms a:hover {
+  text-decoration: underline;
+}
+
+.btn {
+  width: 100%;
+  height: 50px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--green);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .2s, background .2s, opacity .2s;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--green-dark);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(.98);
+}
+
+.btn:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.message {
+  display: none;
+  padding: 12px;
+  border-radius: 10px;
+  margin: 14px 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.message.error {
+  display: block;
+  color: var(--danger);
+  background: rgba(217,48,37,.08);
+}
+
+.message.success {
+  display: block;
+  color: var(--green);
+  background: rgba(22,139,69,.09);
+}
+
+.bottom {
+  text-align: center;
+  margin-top: 21px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.bottom a {
+  color: var(--green);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.loading {
+  opacity: .65;
+  pointer-events: none;
+}
+
+@media(max-width:380px) {
+  .card {
+    padding: 23px 17px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main class="page">
+<section class="card">
+
+  <div class="brand">
+    <div class="logo-frame">
+      <img src="logo.png" class="logo" alt="MY DELIVERY Logo">
+    </div>
+    <h1>MY DELIVERY</h1>
+    <p data-i18n="tagline">Delivery Made Easy</p>
+  </div>
+
+  <div class="heading">
+    <h2 data-i18n="title">Abuur Account</h2>
+    <p data-i18n="subtitle">Samee akoonkaaga ganacsadaha.</p>
+  </div>
+
+  <div id="message" class="message" role="alert" aria-live="polite"></div>
+
+  <form id="signupForm">
+
+    <div class="field">
+      <label for="name" data-i18n="name">Magaca buuxa</label>
+      <input
+        id="name"
+        type="text"
+        autocomplete="name"
+        required
+        maxlength="100">
+    </div>
+
+    <div class="field">
+      <label for="phone" data-i18n="phone">Lambarka telefoonka</label>
+      <input
+        id="phone"
+        type="tel"
+        autocomplete="tel"
+        required
+        maxlength="25">
+    </div>
+
+    <div class="field">
+      <label for="gender" data-i18n="gender">Dooro jinsiga</label>
+      <select id="gender" required>
+        <option value="" data-i18n="selectOption">-- Dooro --</option>
+        <option value="male" data-i18n="male">Lab</option>
+        <option value="female" data-i18n="female">Dheddig</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="dob" data-i18n="dob">Taariikhda dhalashada</label>
+      <input
+        id="dob"
+        type="date"
+        autocomplete="bday"
+        required>
+    </div>
+
+    <div class="field">
+      <label for="company" data-i18n="company">Magaca shirkadda / ganacsiga</label>
+      <input
+        id="company"
+        type="text"
+        required
+        maxlength="100">
+    </div>
+
+    <div class="field">
+      <label for="business" data-i18n="business">Nooca ganacsiga</label>
+      <select id="business" required>
+        <option value="" data-i18n="chooseBusiness">Dooro nooca ganacsiga</option>
+
+        <option value="food" data-i18n="food">Cunto iyo Makhaayado</option>
+        <option value="grocery" data-i18n="grocery">Raashin iyo Dukaan</option>
+        <option value="electronics" data-i18n="electronics">Elektaroonig iyo Teknoolojiyad</option>
+        <option value="clothing" data-i18n="clothing">Dharka iyo Kabaha</option>
+        <option value="cosmetics" data-i18n="cosmetics">Isqurxin iyo Qurux</option>
+        <option value="construction" data-i18n="construction">Qalabka Dhismaha</option>
+        <option value="furniture" data-i18n="furniture">Alaabta Guriga iyo Furniture</option>
+        <option value="pharmacy" data-i18n="pharmacy">Farmashiye iyo Alaabta Caafimaadka</option>
+        <option value="automotive" data-i18n="automotive">Gaadiid iyo Agabka Baabuurta</option>
+        <option value="books" data-i18n="books">Buugaag iyo Qalabka Waxbarashada</option>
+        <option value="agriculture" data-i18n="agriculture">Beeraha iyo Xoolaha</option>
+        <option value="household" data-i18n="household">Alaabta Guriga</option>
+        <option value="furniture_service" data-i18n="services">Adeegyo iyo Xirfado</option>
+        <option value="stationery" data-i18n="stationery">Qalabka Xafiisyada</option>
+        <option value="other" data-i18n="other">Ganacsi Kale</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="email" data-i18n="email">Email</label>
+      <input
+        id="email"
+        type="email"
+        autocomplete="email"
+        required
+        maxlength="150">
+    </div>
+
+    <div class="field">
+      <label for="password" data-i18n="password">Password</label>
+      <input
+        id="password"
+        type="password"
+        autocomplete="new-password"
+        required
+        minlength="6">
+    </div>
+
+    <div class="show-password">
+      <label>
+        <input type="checkbox" id="showPassword">
+        <span data-i18n="showPassword">Muuji Password-ka</span>
+      </label>
+    </div>
+
+    <label class="terms">
+      <input type="checkbox" id="acceptTerms" required>
+      <span>
+        <span data-i18n="agree">Waxaan aqbalayaa</span>
+        <a href="terms.html" target="_blank" rel="noopener" data-i18n="terms">
+          Shuruudaha iyo Xeerarka
+        </a>
+        <span data-i18n="and">iyo</span>
+        <a href="privacy.html" target="_blank" rel="noopener" data-i18n="privacy">
+          Siyaasadda Asturnaanta
+        </a>.
+      </span>
+    </label>
+
+    <button type="submit" class="btn" id="submitBtn">
+      <span data-i18n="create">Abuur Account</span>
+    </button>
+
+  </form>
+
+  <div class="bottom">
+    <span data-i18n="already">Horey akoon ma u leedahay?</span>
+    <a href="login.html" data-i18n="login">Gal</a>
+  </div>
+
+</section>
+</main>
+
+<script type="module">
+
+/* ============================
+   FIREBASE IMPORTS
+============================ */
+
+import { auth, db } from "./firebase.js";
+
+import {
+  createUserWithEmailAndPassword,
+  sendEmailVerification
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+
+import {
+  doc,
+  setDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+
+/* ============================
+   ELEMENTS
+============================ */
+
+const $ = id => document.getElementById(id);
+
+const LANGUAGE_KEY = "myDeliveryLanguage";
+const THEME_KEY = "myDeliveryTheme";
+
+/* ============================
+   TRANSLATIONS
+============================ */
+
+const translations = {
+
+so: {
+  tagline: "Delivery Made Easy",
+  title: "Abuur Account",
+  subtitle: "Samee akoonkaaga ganacsadaha.",
+  name: "Magaca buuxa",
+  phone: "Lambarka telefoonka",
+  gender: "Dooro jinsiga",
+  selectOption: "-- Dooro --",
+  male: "Lab",
+  female: "Dheddig",
+  dob: "Taariikhda dhalashada",
+  company: "Magaca shirkadda / ganacsiga",
+  business: "Nooca ganacsiga",
+  chooseBusiness: "Dooro nooca ganacsiga",
+  food: "Cunto iyo Makhaayado",
+  grocery: "Raashin iyo Dukaan",
+  electronics: "Elektaroonig iyo Teknoolojiyad",
+  clothing: "Dharka iyo Kabaha",
+  cosmetics: "Isqurxin iyo Qurux",
+  construction: "Qalabka Dhismaha",
+  furniture: "Alaabta Guriga iyo Furniture",
+  pharmacy: "Farmashiye iyo Alaabta Caafimaadka",
+  automotive: "Gaadiid iyo Agabka Baabuurta",
+  books: "Buugaag iyo Qalabka Waxbarashada",
+  agriculture: "Beeraha iyo Xoolaha",
+  household: "Alaabta Guriga",
+  services: "Adeegyo iyo Xirfado",
+  stationery: "Qalabka Xafiisyada",
+  other: "Ganacsi Kale",
+  email: "Email",
+  password: "Password",
+  showPassword: "Muuji Password-ka",
+  agree: "Waxaan aqbalayaa",
+  terms: "Shuruudaha iyo Xeerarka",
+  and: "iyo",
+  privacy: "Siyaasadda Asturnaanta",
+  create: "Abuur Account",
+  already: "Horey akoon ma u leedahay?",
+  login: "Gal",
+  loading: "Account-ka waa la abuurayaa...",
+  success: "Account-ka waa la abuuray. Fadlan xaqiiji email-kaaga.",
+  duplicate: "Email-kan hore ayaa loo isticmaalay.",
+  weak: "Password-ku waa gaaban yahay. Ugu yaraan 6 xaraf geli.",
+  invalidEmail: "Email-ka aad gelisay sax ma aha.",
+  network: "Internet-kaaga hubi, kadibna mar kale isku day.",
+  failed: "Wax qalad ah ayaa dhacay. Fadlan mar kale isku day."
+},
+
+en: {
+  tagline: "Delivery Made Easy",
+  title: "Create Account",
+  subtitle: "Create your seller account.",
+  name: "Full Name",
+  phone: "Phone Number",
+  gender: "Select Gender",
+  selectOption: "-- Select --",
+  male: "Male",
+  female: "Female",
+  dob: "Date of Birth",
+  company: "Company / Business Name",
+  business: "Business Type",
+  chooseBusiness: "Choose business type",
+  food: "Food and Restaurants",
+  grocery: "Groceries and Shops",
+  electronics: "Electronics and Technology",
+  clothing: "Clothing and Shoes",
+  cosmetics: "Cosmetics and Beauty",
+  construction: "Construction Materials",
+  furniture: "Furniture and Home Goods",
+  pharmacy: "Pharmacy and Health Products",
+  automotive: "Vehicles and Auto Parts",
+  books: "Books and Educational Supplies",
+  agriculture: "Agriculture and Livestock",
+  household: "Household Products",
+  services: "Services and Skilled Work",
+  stationery: "Office Supplies",
+  other: "Other Business",
+  email: "Email Address",
+  password: "Password",
+  showPassword: "Show Password",
+  agree: "I agree to the",
+  terms: "Terms & Conditions",
+  and: "and",
+  privacy: "Privacy Policy",
+  create: "Create Account",
+  already: "Already have an account?",
+  login: "Login",
+  loading: "Creating your account...",
+  success: "Account created. Please verify your email.",
+  duplicate: "This email is already in use.",
+  weak: "Password is too short. Use at least 6 characters.",
+  invalidEmail: "Please enter a valid email address.",
+  network: "Check your internet connection and try again.",
+  failed: "Something went wrong. Please try again."
+},
+
+ar: {
+  tagline: "التوصيل أصبح سهلاً",
+  title: "إنشاء حساب",
+  subtitle: "أنشئ حساب البائع الخاص بك.",
+  name: "الاسم الكامل",
+  phone: "رقم الهاتف",
+  gender: "اختر الجنس",
+  selectOption: "-- اختر --",
+  male: "ذكر",
+  female: "أنثى",
+  dob: "تاريخ الميلاد",
+  company: "اسم الشركة أو النشاط التجاري",
+  business: "نوع النشاط التجاري",
+  chooseBusiness: "اختر نوع النشاط",
+  food: "الأطعمة والمطاعم",
+  grocery: "البقالة والمتاجر",
+  electronics: "الإلكترونيات والتكنولوجيا",
+  clothing: "الملابس والأحذية",
+  cosmetics: "مستحضرات التجميل والجمال",
+  construction: "مواد البناء",
+  furniture: "الأثاث ومستلزمات المنزل",
+  pharmacy: "الصيدليات والمنتجات الصحية",
+  automotive: "السيارات وقطع الغيار",
+  books: "الكتب والمستلزمات التعليمية",
+  agriculture: "الزراعة والثروة الحيوانية",
+  household: "المنتجات المنزلية",
+  services: "الخدمات والحرف",
+  stationery: "مستلزمات المكاتب",
+  other: "نشاط تجاري آخر",
+  email: "البريد الإلكتروني",
+  password: "كلمة المرور",
+  showPassword: "إظهار كلمة المرور",
+  agree: "أوافق على",
+  terms: "الشروط والأحكام",
+  and: "و",
+  privacy: "سياسة الخصوصية",
+  create: "إنشاء حساب",
+  already: "لديك حساب بالفعل؟",
+  login: "تسجيل الدخول",
+  loading: "جارٍ إنشاء الحساب...",
+  success: "تم إنشاء الحساب. يرجى تأكيد بريدك الإلكتروني.",
+  duplicate: "هذا البريد الإلكتروني مستخدم بالفعل.",
+  weak: "كلمة المرور قصيرة. استخدم 6 أحرف على الأقل.",
+  invalidEmail: "يرجى إدخال بريد إلكتروني صحيح.",
+  network: "تحقق من اتصال الإنترنت وحاول مرة أخرى.",
+  failed: "حدث خطأ. يرجى المحاولة مرة أخرى."
+}
+
+};
+
+/* ============================
+   LANGUAGE SYSTEM
+============================ */
+
+function getLanguage() {
+  const saved = localStorage.getItem(LANGUAGE_KEY) || "so";
+  return translations[saved] ? saved : "so";
+}
+
+function applyLanguage() {
+  const lang = getLanguage();
+  const t = translations[lang];
+
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+
+  document.querySelectorAll("[data-i18n]").forEach(element => {
+    const key = element.dataset.i18n;
+
+    if (t[key]) {
+      element.textContent = t[key];
+    }
+  });
+}
+
+/* ============================
+   THEME SYSTEM
+============================ */
+
+const themeColor = $("themeColor");
+
+function applyTheme() {
+  const saved = localStorage.getItem(THEME_KEY) || "system";
+
+  let theme = saved;
+
+  if (saved === "system") {
+    theme = window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+  }
+
+  if (theme !== "dark" && theme !== "light") {
+    theme = "light";
+  }
+
+  document.documentElement.dataset.theme = theme;
+
+  themeColor.content = theme === "dark"
+    ? "#101713"
+    : "#168b45";
+}
+
+applyLanguage();
+applyTheme();
+
+/* Changes from another tab */
+window.addEventListener("storage", event => {
+  if (event.key === LANGUAGE_KEY) applyLanguage();
+  if (event.key === THEME_KEY) applyTheme();
+});
+
+/* System theme changes */
+window.matchMedia("(prefers-color-scheme: dark)")
+  .addEventListener("change", () => {
+    if ((localStorage.getItem(THEME_KEY) || "system") === "system") {
+      applyTheme();
+    }
+  });
+
+/* ============================
+   SHOW PASSWORD
+============================ */
+
+$("showPassword").addEventListener("change", () => {
+  $("password").type = $("showPassword").checked
+    ? "text"
+    : "password";
+});
+
+/* ============================
+   MESSAGE SYSTEM
+============================ */
+
+function showMessage(text, type = "error") {
+  const message = $("message");
+  message.textContent = text;
+  message.className = "message " + type;
+}
+
+/* ============================
+   DATE VALIDATION
+============================ */
+
+const today = new Date();
+const todayString = [
+  today.getFullYear(),
+  String(today.getMonth() + 1).padStart(2, "0"),
+  String(today.getDate()).padStart(2, "0")
+].join("-");
+
+$("dob").max = todayString;
+
+/* ============================
+   SIGNUP
+============================ */
+
+$("signupForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const lang = getLanguage();
+  const t = translations[lang];
+  const button = $("submitBtn");
+
+  if (!$("acceptTerms").checked) {
+    showMessage(t.failed);
+    return;
+  }
+
+  const name = $("name").value.trim();
+  const phone = $("phone").value.trim();
+  const gender = $("gender").value;
+  const dob = $("dob").value;
+  const company = $("company").value.trim();
+  const business = $("business").value;
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if (password.length < 6) {
+    showMessage(t.weak);
+    return;
+  }
+
+  if (dob > todayString) {
+    showMessage(t.failed);
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = t.loading;
+  $("signupForm").classList.add("loading");
+
+  let createdUser = null;
+
+  try {
+
+    const credential = await createUserWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+
+    createdUser = credential.user;
+
+    await setDoc(doc(db, "users", createdUser.uid), {
+      name,
+      phone,
+      gender,
+      dob,
+      company,
+      business,
+      email,
+      role: "seller",
+      accountType: "seller",
+      approvalStatus: "pending",
+      createdAt: serverTimestamp()
+    });
+
+    await sendEmailVerification(createdUser);
+
+    showMessage(t.success, "success");
+
+    button.textContent = t.success;
+
+    setTimeout(() => {
+      window.location.href = "verify.html";
+    }, 1500);
+
+  } catch (error) {
+
+    if (error.code === "auth/email-already-in-use") {
+      showMessage(t.duplicate);
+    }
+    else if (error.code === "auth/weak-password") {
+      showMessage(t.weak);
+    }
+    else if (error.code === "auth/invalid-email") {
+      showMessage(t.invalidEmail);
+    }
+    else if (error.code === "auth/network-request-failed") {
+      showMessage(t.network);
+    }
+    else {
+      console.error("Signup error:", error);
+      showMessage(t.failed);
+    }
+
+    button.disabled = false;
+    button.textContent = t.create;
+
+  } finally {
+    $("signupForm").classList.remove("loading");
+  }
+});
+
+</script>
+
+</body>
+</html>

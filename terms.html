@@ -1,0 +1,273 @@
+
+
+<!DOCTYPE html>
+<html lang="so" dir="ltr" data-theme="system">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#168b45">
+<title>Shuruudaha iyo Xeerarka | MY DELIVERY</title>
+
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js" defer></script>
+<script src="maintenance.js" defer></script>
+
+<style>
+*{box-sizing:border-box}
+:root{--green:#168b45}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:var(--bg,#f5f7f5);
+ color:var(--text,#202820);
+}
+header{
+ background:var(--card,#fff);
+ border-bottom:1px solid var(--border,#ddd);
+ padding:15px 5%;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ position:sticky;
+ top:0;
+ z-index:10;
+}
+.brand{
+ color:var(--green);
+ font-size:20px;
+ font-weight:900;
+ text-decoration:none;
+}
+.back{
+ color:var(--green);
+ text-decoration:none;
+ font-weight:bold;
+}
+.container{
+ width:min(900px,92%);
+ margin:30px auto;
+}
+.hero{
+ background:linear-gradient(135deg,#168b45,#0e6231);
+ color:white;
+ padding:35px 25px;
+ border-radius:18px;
+ margin-bottom:22px;
+}
+.hero h1{margin:0 0 12px;font-size:27px}
+.hero p{margin:0;line-height:1.7;opacity:.95}
+.updated{
+ font-size:12px;
+ opacity:.8;
+ margin-top:15px;
+}
+.content{
+ background:var(--card,#fff);
+ border:1px solid var(--border,#e2e5e2);
+ border-radius:15px;
+ padding:22px;
+}
+.section{
+ padding:18px 0;
+ border-bottom:1px solid var(--border,#e5e5e5);
+}
+.section:last-child{border:0}
+.section h2{
+ font-size:18px;
+ color:var(--green);
+ margin:0 0 10px;
+}
+.section p{
+ font-size:14px;
+ line-height:1.9;
+ white-space:pre-wrap;
+ margin:0;
+}
+.status{
+ text-align:center;
+ padding:20px;
+ color:var(--green);
+ font-size:14px;
+}
+footer{
+ text-align:center;
+ padding:25px 10px;
+ color:var(--muted,#777);
+ font-size:12px;
+}
+.contact{
+ display:inline-block;
+ margin-top:15px;
+ background:var(--green);
+ color:white;
+ text-decoration:none;
+ padding:11px 18px;
+ border-radius:9px;
+ font-weight:bold;
+}
+@media(max-width:500px){
+ .hero{padding:25px 18px}
+ .hero h1{font-size:23px}
+ .content{padding:16px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <a class="brand" href="index.html">MY DELIVERY</a>
+ <a class="back" href="javascript:history.back()">← Dib u noqo</a>
+</header>
+
+<main class="container">
+
+ <section class="hero">
+  <h1 id="pageTitle">Shuruudaha iyo Xeerarka</h1>
+  <p id="pageIntro">
+   Fadlan akhri shuruudaha iyo xeerarka MY DELIVERY ka hor intaadan adeegsan madasha.
+  </p>
+  <div class="updated" id="updatedAt">
+   Nooca hadda jira
+  </div>
+ </section>
+
+ <section class="content">
+  <div id="loading" class="status">Shuruudaha ayaa la soo rarayaa...</div>
+  <div id="sections"></div>
+ </section>
+
+ <div style="text-align:center;margin-top:20px">
+  <p>Su'aalo ma qabtaa? La xiriir maamulka MY DELIVERY.</p>
+  <a class="contact" href="mailto:suhaybredson3@gmail.com">
+   La xiriir maamulka
+  </a>
+ </div>
+
+</main>
+
+<footer>
+ © <span id="year"></span> MY DELIVERY. All rights reserved.
+</footer>
+
+<script type="module">
+import { db } from "./firebase.js";
+import {
+ doc,
+ onSnapshot
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+
+const title = document.getElementById("pageTitle");
+const intro = document.getElementById("pageIntro");
+const sectionsBox = document.getElementById("sections");
+const loading = document.getElementById("loading");
+const updatedAt = document.getElementById("updatedAt");
+
+document.getElementById("year").textContent =
+ new Date().getFullYear();
+
+const defaultSections = [
+ {
+  heading:"1. Shuruudaha Guud",
+  body:"MY DELIVERY waa madal isku xirta macaamiisha iyo ganacsatada. Isticmaalka madashu wuxuu ka dhigan yahay inaad oggolaatay inaad raacdo shuruudaha adeegga."
+ },
+ {
+  heading:"2. Xeerarka Macaamiisha",
+  body:"Macmiilku waa inuu bixiyo xog sax ah marka uu samaynayo akoon ama dalab. Waa inuu hubiyaa alaabta, qiimaha iyo faahfaahinta dalabka ka hor inta aanu xaqiijin."
+ },
+ {
+  heading:"3. Xeerarka Ganacsatada",
+  body:"Ganacsatadu waa inay bixiyaan macluumaad sax ah oo ku saabsan alaabtooda, qiimahooda iyo adeeggooda. Ganacsade kasta wuxuu mas'uul ka yahay alaabta uu soo bandhigo iyo fulinta waajibaadkiisa."
+ },
+ {
+  heading:"4. Dalabaadka iyo Joojinta",
+  body:"Dalab kasta waa in si taxaddar leh loo hubiyaa ka hor xaqiijinta. Joojinta, beddelka ama xalinta khilaafaadka dalabka waxaa lagu maamuli doonaa habraacyada MY DELIVERY iyo heshiiska u dhexeeya dhinacyada."
+ },
+ {
+  heading:"5. Lacag-bixinta iyo Is-diiwaangelinta",
+  body:"Qiimaha adeegyada iyo qorshayaasha is-diiwaangelinta waxaa lagu soo bandhigi doonaa madasha. Isticmaaluhu waa inuu hubiyaa qiimaha iyo muddada qorshaha ka hor inta aanu iibsan."
+ },
+ {
+  heading:"6. Asturnaanta iyo Xogta",
+  body:"MY DELIVERY waxay isticmaali kartaa xogta lagama maarmaanka u ah bixinta adeegyada madasha. Isticmaalayaashu waa inay ilaaliyaan xogtooda gelitaanka, ayna ka fogaadaan la wadaagista dadka kale."
+ },
+ {
+  heading:"7. Amniga iyo Isticmaalka Saxda ah",
+  body:"Waa mamnuuc in madasha loo isticmaalo khiyaano, xog been ah, faragelin aan la oggolayn ama waxyeellaynta isticmaalayaasha kale."
+ },
+ {
+  heading:"8. Xiriirka Maamulka",
+  body:"Haddii aad qabto su'aal, cabasho ama khilaaf la xiriira adeegga, waxaad la xiriiri kartaa maamulka MY DELIVERY."
+ }
+];
+
+function showSections(items){
+ sectionsBox.replaceChildren();
+
+ if(!Array.isArray(items) || items.length === 0){
+  items = defaultSections;
+ }
+
+ items.forEach((item,index)=>{
+  const section = document.createElement("section");
+  section.className = "section";
+
+  const heading = document.createElement("h2");
+  heading.textContent = item.heading || `Qodobka ${index+1}`;
+
+  const paragraph = document.createElement("p");
+  paragraph.textContent = item.body || "";
+
+  section.append(heading,paragraph);
+  sectionsBox.appendChild(section);
+ });
+}
+
+showSections(defaultSections);
+
+onSnapshot(
+ doc(db,"systemSettings","terms"),
+ (snapshot)=>{
+  loading.style.display="none";
+
+  if(!snapshot.exists()){
+   title.textContent="Shuruudaha iyo Xeerarka";
+   intro.textContent="Fadlan akhri shuruudaha MY DELIVERY.";
+   showSections(defaultSections);
+   updatedAt.textContent="Shuruudaha guud";
+   return;
+  }
+
+  const data = snapshot.data();
+
+  title.textContent =
+   data.title || "Shuruudaha iyo Xeerarka";
+
+  intro.textContent =
+   data.intro || "Fadlan akhri shuruudaha MY DELIVERY.";
+
+  showSections(
+   Array.isArray(data.sections)
+    ? data.sections
+    : defaultSections
+  );
+
+  if(data.updatedAt && typeof data.updatedAt.toDate === "function"){
+   updatedAt.textContent =
+    "La cusboonaysiiyay: " +
+    data.updatedAt.toDate().toLocaleDateString("so-SO");
+  }else{
+   updatedAt.textContent="Shuruudaha MY DELIVERY";
+  }
+ },
+ (error)=>{
+  console.error("Terms loading error:",error);
+  loading.textContent =
+   "Shuruudaha lama soo rari karin. Fadlan mar kale isku day.";
+ }
+);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1481 @@
+
+<!DOCTYPE html>
+<html lang="so" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#168b45">
+<title>Settings — MY DELIVERY</title>
+
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+:root{
+ --green:#168b45;
+ --green2:#116b37;
+ --soft:#eaf5ed;
+}
+
+html[data-theme="dark"]{
+ --soft:#24372a;
+}
+
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:
+ radial-gradient(circle at 10% 5%,#168b4510,transparent 30%),
+ var(--bg);
+ color:var(--text);
+ padding-bottom:30px;
+ transition:background .3s,color .3s;
+}
+
+button,input,select{font:inherit}
+button{cursor:pointer}
+svg{
+ width:21px;height:21px;
+ fill:none;stroke:currentColor;
+ stroke-width:1.8;
+ stroke-linecap:round;
+ stroke-linejoin:round;
+ flex-shrink:0;
+}
+
+.topbar{
+ height:65px;
+ background:var(--card);
+ border-bottom:1px solid var(--border);
+ display:flex;
+ align-items:center;
+ padding:0 16px;
+ gap:13px;
+ position:sticky;
+ top:0;
+ z-index:20;
+ box-shadow:0 4px 18px #00000008;
+}
+
+.back{
+ width:39px;height:39px;
+ border:0;border-radius:12px;
+ background:var(--soft);
+ color:var(--green);
+ display:grid;place-items:center;
+ transition:.25s;
+}
+
+.back:active{transform:scale(.88)}
+
+.logo{
+ font-size:19px;
+ font-weight:900;
+ color:var(--green);
+}
+
+.logo span{color:var(--text)}
+
+.container{
+ max-width:720px;
+ width:100%;
+ margin:auto;
+ padding:20px 15px;
+}
+
+.heading{margin-bottom:20px}
+.heading h1{font-size:25px;margin:0 0 7px}
+.heading p{font-size:13px;color:var(--muted);margin:0}
+
+.user-card{
+ display:flex;
+ align-items:center;
+ gap:13px;
+ padding:16px;
+ background:var(--card);
+ border:1px solid var(--border);
+ border-radius:17px;
+ box-shadow:var(--shadow);
+ margin-bottom:23px;
+}
+
+.avatar{
+ width:53px;height:53px;
+ display:grid;place-items:center;
+ border-radius:50%;
+ background:var(--soft);
+ color:var(--green);
+ font-size:21px;
+ font-weight:bold;
+ overflow:hidden;
+}
+
+.avatar img{width:100%;height:100%;object-fit:cover}
+.user-info{flex:1;min-width:0}
+.user-info h3{font-size:15px;margin:0 0 5px}
+.user-info p{
+ font-size:12px;color:var(--muted);
+ margin:0;overflow-wrap:anywhere;
+}
+
+.role{
+ padding:6px 10px;
+ border-radius:20px;
+ background:var(--soft);
+ color:var(--green);
+ font-size:11px;
+ font-weight:bold;
+ text-transform:capitalize;
+}
+
+.section{margin:23px 0}
+
+.section-title{
+ font-size:12px;
+ font-weight:800;
+ color:var(--green);
+ letter-spacing:.8px;
+ text-transform:uppercase;
+ margin:0 0 10px 4px;
+}
+
+.panel{
+ background:var(--card);
+ border:1px solid var(--border);
+ border-radius:16px;
+ overflow:hidden;
+ box-shadow:var(--shadow);
+}
+
+.setting{
+ min-height:67px;
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:11px 14px;
+ border-bottom:1px solid var(--border);
+}
+
+.setting:last-child{border-bottom:0}
+
+.setting-icon{
+ width:39px;height:39px;
+ border-radius:12px;
+ background:var(--soft);
+ color:var(--green);
+ display:grid;place-items:center;
+ flex-shrink:0;
+}
+
+.setting-icon svg{width:20px;height:20px}
+
+.setting-info{flex:1;min-width:0}
+.setting-info strong{
+ display:block;font-size:13px;margin-bottom:4px;
+}
+
+.setting-info small{
+ display:block;font-size:11px;
+ color:var(--muted);line-height:1.4;
+}
+
+.arrow{color:var(--muted)}
+.arrow svg{width:18px;height:18px}
+
+.action{
+ border:0;background:none;
+ color:var(--green);
+ font-size:12px;font-weight:bold;
+ padding:9px 4px;
+}
+
+.page-link{
+ color:inherit;
+ text-decoration:none;
+ display:block;
+}
+
+.page-link:active{background:var(--soft)}
+.page-link .setting{cursor:pointer}
+
+.select{
+ max-width:145px;
+ padding:9px 10px;
+ border:1px solid var(--border);
+ background:var(--bg);
+ color:var(--text);
+ border-radius:9px;
+ font-size:12px;
+ outline:none;
+}
+
+/* LANGUAGE BUTTONS */
+
+.language-panel{
+ padding:15px;
+}
+
+.language-options{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:10px;
+}
+
+.language-btn{
+ position:relative;
+ overflow:hidden;
+ min-height:91px;
+ border:1px solid var(--border);
+ border-radius:15px;
+ background:var(--bg);
+ color:var(--text);
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:8px;
+ font-size:13px;
+ font-weight:800;
+ transition:
+ transform .25s ease,
+ border-color .25s ease,
+ background .25s ease,
+ box-shadow .25s ease;
+}
+
+.language-btn svg{
+ width:25px;
+ height:25px;
+ color:var(--muted);
+ transition:transform .35s,color .3s;
+}
+
+.language-btn:active{transform:scale(.94)}
+
+.language-btn.active{
+ color:var(--green);
+ border:1.5px solid var(--green);
+ background:var(--soft);
+ box-shadow:0 5px 18px #168b4520;
+ animation:languagePop .35s ease;
+}
+
+.language-btn.active svg{
+ color:var(--green);
+ transform:scale(1.16) rotate(-5deg);
+}
+
+.language-btn.active::after{
+ content:"";
+ position:absolute;
+ width:45px;
+ height:45px;
+ border-radius:50%;
+ background:#168b4512;
+ animation:languageGlow .7s ease-out;
+}
+
+.language-btn span,
+.language-btn svg{
+ position:relative;
+ z-index:1;
+}
+
+.language-check{
+ position:absolute!important;
+ top:7px;
+ right:7px;
+ width:17px!important;
+ height:17px!important;
+ opacity:0;
+ transform:scale(.5);
+ color:var(--green)!important;
+}
+
+.language-btn.active .language-check{
+ opacity:1;
+ transform:scale(1);
+}
+
+@keyframes languagePop{
+ 0%{transform:scale(.93)}
+ 65%{transform:scale(1.045)}
+ 100%{transform:scale(1)}
+}
+
+@keyframes languageGlow{
+ 0%{transform:scale(.2);opacity:1}
+ 100%{transform:scale(2.5);opacity:0}
+}
+
+.mode-options{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:9px;
+ padding:13px;
+}
+
+.mode-option{
+ border:1px solid var(--border);
+ background:var(--bg);
+ color:var(--text);
+ padding:13px 5px;
+ border-radius:12px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:8px;
+ font-size:12px;
+ font-weight:bold;
+ transition:.25s;
+}
+
+.mode-option svg{width:22px;height:22px}
+
+.mode-option.active{
+ border:1.5px solid var(--green);
+ background:var(--soft);
+ color:var(--green);
+ transform:translateY(-2px);
+}
+
+.logout{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:10px;
+ width:100%;
+ border:1px solid #ffd5d5;
+ background:var(--card);
+ color:var(--danger);
+ padding:15px;
+ border-radius:13px;
+ font-weight:bold;
+ margin-top:15px;
+ transition:.2s;
+}
+
+.logout:active{transform:scale(.98)}
+
+.footer{
+ text-align:center;
+ padding:25px 0 10px;
+ font-size:11px;
+ color:var(--muted);
+}
+
+.hidden{display:none!important}
+
+.loading{
+ text-align:center;
+ padding:45px;
+ color:var(--muted);
+}
+
+.message{
+ display:none;
+ padding:12px;
+ border-radius:10px;
+ font-size:12px;
+ margin-bottom:14px;
+ overflow-wrap:anywhere;
+}
+
+.message.show{display:block}
+.message.error{background:#ffe9e9;color:#b42323}
+.message.success{background:#e4f8e9;color:#126b32}
+
+.overlay{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:40;
+ background:#0008;
+ align-items:center;
+ justify-content:center;
+ padding:15px;
+}
+
+.overlay.show{display:flex}
+
+.modal{
+ width:100%;
+ max-width:420px;
+ max-height:90vh;
+ overflow:auto;
+ background:var(--card);
+ color:var(--text);
+ padding:20px;
+ border-radius:18px;
+ animation:modalIn .25s ease;
+}
+
+@keyframes modalIn{
+ from{opacity:0;transform:translateY(15px) scale(.97)}
+ to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+.modal h2{font-size:19px;margin:0 0 17px}
+.modal p{font-size:12px;color:var(--muted);line-height:1.6}
+
+.field{margin:13px 0}
+
+.field label{
+ display:block;
+ font-size:12px;
+ font-weight:bold;
+ margin-bottom:7px;
+}
+
+.field input{
+ width:100%;
+ padding:13px;
+ border:1px solid var(--border);
+ border-radius:10px;
+ background:var(--bg);
+ color:var(--text);
+ outline:none;
+}
+
+.field input:focus{border-color:var(--green)}
+
+.modal-buttons{
+ display:flex;
+ gap:10px;
+ margin-top:18px;
+}
+
+.modal-buttons button{
+ flex:1;
+ border:0;
+ border-radius:10px;
+ padding:13px;
+ font-weight:bold;
+}
+
+.cancel{background:var(--soft);color:var(--text)}
+.save{background:var(--green);color:white}
+
+input[type=checkbox]{
+ accent-color:var(--green);
+ width:18px;height:18px;
+}
+
+#maintenanceOverlay{z-index:999999}
+#maintenanceOverlay .modal{text-align:center}
+#maintenanceMessage{font-size:14px;line-height:1.7}
+
+html[dir="rtl"] .section-title{
+ letter-spacing:0;
+}
+
+html[dir="rtl"] .language-check{
+ right:auto;
+ left:7px;
+}
+
+@media(min-width:600px){
+ .container{padding-top:28px}
+}
+
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{
+  animation-duration:.01ms!important;
+  transition-duration:.01ms!important;
+ }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+ <button class="back" onclick="history.back()" aria-label="Go back">
+  <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+ </button>
+ <div class="logo">MY <span>DELIVERY</span></div>
+</header>
+
+<main class="container">
+
+ <div class="heading">
+  <h1 data-i18n="settings">Settings</h1>
+  <p data-i18n="manage">Manage your account and preferences.</p>
+ </div>
+
+ <div id="message" class="message"></div>
+ <div id="loading" class="loading" data-i18n="loading">Loading settings...</div>
+
+ <div id="content" class="hidden">
+
+  <div class="user-card">
+   <div class="avatar" id="avatar">M</div>
+   <div class="user-info">
+    <h3 id="displayName">User</h3>
+    <p id="displayEmail">Loading...</p>
+   </div>
+   <span class="role" id="roleBadge">Buyer</span>
+  </div>
+
+  <!-- ACCOUNT SETTINGS -->
+  <section class="section">
+   <h3 class="section-title" data-i18n="accountSettings">Account Settings</h3>
+   <div class="panel">
+
+    <div class="setting">
+     <div class="setting-icon">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>
+     </div>
+     <div class="setting-info">
+      <strong data-i18n="personalInfo">Personal Information</strong>
+      <small data-i18n="changeName">Change your name and phone number</small>
+     </div>
+     <button class="action" onclick="openModal('profileModal')" data-i18n="edit">Edit</button>
+    </div>
+
+    <div class="setting">
+     <div class="setting-icon">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+     </div>
+     <div class="setting-info">
+      <strong data-i18n="emailAddress">Email Address</strong>
+      <small data-i18n="changeEmail">Change your login email</small>
+     </div>
+     <button class="action" onclick="openModal('emailModal')" data-i18n="change">Change</button>
+    </div>
+
+    <div class="setting">
+     <div class="setting-icon">
+      <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+     </div>
+     <div class="setting-info">
+      <strong data-i18n="password">Password</strong>
+      <small data-i18n="updatePassword">Update your account password</small>
+     </div>
+     <button class="action" onclick="openModal('passwordModal')" data-i18n="change">Change</button>
+    </div>
+
+    <div class="setting">
+     <div class="setting-icon">
+      <svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4"/></svg>
+     </div>
+     <div class="setting-info">
+      <strong data-i18n="accountType">Account Type</strong>
+      <small data-i18n="yourRole">Your account role</small>
+     </div>
+     <span class="role" id="accountType">Buyer</span>
+    </div>
+
+   </div>
+  </section>
+
+  <!-- MY PAGES -->
+  <section class="section">
+   <h3 class="section-title" data-i18n="myDelivery">My MY DELIVERY</h3>
+   <div class="panel">
+
+    <a class="page-link" href="profile.html">
+     <div class="setting">
+      <div class="setting-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></div>
+      <div class="setting-info"><strong data-i18n="myProfile">My Profile</strong><small data-i18n="viewProfile">View your profile</small></div>
+      <span class="arrow"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
+     </div>
+    </a>
+
+    <a class="page-link" href="orders.html">
+     <div class="setting">
+      <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M3 3h2l2.5 12h11L21 7H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></div>
+      <div class="setting-info"><strong data-i18n="myOrders">My Orders</strong><small data-i18n="trackOrders">Track your orders</small></div>
+      <span class="arrow"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
+     </div>
+    </a>
+
+    <a class="page-link" href="favorites.html">
+     <div class="setting">
+      <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/></svg></div>
+      <div class="setting-info"><strong data-i18n="favorites">Favorites</strong><small data-i18n="savedProducts">Your saved products and stores</small></div>
+      <span class="arrow"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
+     </div>
+    </a>
+
+
+    <a class="page-link" href="notifications.html">
+     <div class="setting">
+      <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></div>
+      <div class="setting-info"><strong data-i18n="notifications">Notifications</strong><small data-i18n="latestUpdates">Your latest updates</small></div>
+      <span class="arrow"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
+     </div>
+    </a>
+
+    
+
+   </div>
+  </section>
+
+  <!-- SELLER PAGES -->
+  <section class="section hidden" id="sellerPages">
+   <h3 class="section-title" data-i18n="sellerCenter">Seller Center</h3>
+   <div class="panel">
+
+ 
+
+    <a class="page-link" href="seller-orders.html">
+     <div class="setting">
+      <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></div>
+      <div class="setting-info"><strong data-i18n="sellerOrders">Seller Orders</strong><small data-i18n="manageCustomerOrders">Manage customer orders</small></div>
+      <span class="arrow"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
+     </div>
+    </a>
+
+    <div class="setting">
+     <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h.01M15 10h.01M9 14h.01M15 14h.01"/></svg></div>
+     <div class="setting-info"><strong data-i18n="storeInfo">Store Information</strong><small data-i18n="businessDetails">Business name and payment number</small></div>
+     <button class="action" onclick="openModal('storeModal')" data-i18n="edit">Edit</button>
+    </div>
+
+   </div>
+  </section>
+
+  <!-- PRIVACY -->
+  <section class="section">
+   <h3 class="section-title" data-i18n="privacySecurity">Privacy & Security</h3>
+   <div class="panel">
+    <div class="setting">
+     <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+     <div class="setting-info"><strong data-i18n="emailVerification">Email Verification</strong><small id="verificationStatus">Checking...</small></div>
+     <span class="role" id="verificationBadge">...</span>
+    </div>
+   </div>
+  </section>
+
+  <!-- NOTIFICATION PREFERENCES -->
+  <section class="section">
+   <h3 class="section-title" data-i18n="notificationPreferences">Notification Preferences</h3>
+   <div class="panel">
+
+    <div class="setting">
+     <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M3 4h18v13H8l-5 4V4Z"/><path d="M7 9h10M7 13h7"/></svg></div>
+     <div class="setting-info"><strong data-i18n="orderNotifications">Order Notifications</strong><small data-i18n="orderUpdates">Updates about your orders</small></div>
+     <input type="checkbox" id="orderNotifications">
+    </div>
+
+    <div class="setting">
+     <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="m12 3 2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5L12 3Z"/></svg></div>
+     <div class="setting-info"><strong data-i18n="promoNotifications">Promotional Notifications</strong><small data-i18n="offers">Offers and special promotions</small></div>
+     <input type="checkbox" id="promoNotifications">
+    </div>
+
+    <div class="setting">
+     <div class="setting-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+     <div class="setting-info"><strong data-i18n="emailNotifications">Email Notifications</strong><small data-i18n="emailUpdates">Receive updates by email</small></div>
+     <input type="checkbox" id="emailNotifications">
+    </div>
+
+   </div>
+  </section>
+
+  <!-- LANGUAGE -->
+  <section class="section">
+   <h3 class="section-title" data-i18n="languageTitle">Language / Luqadda</h3>
+   <div class="panel language-panel">
+
+    <div class="setting" style="padding:5px 0 14px;border:0">
+     <div class="setting-icon">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>
+     </div>
+     <div class="setting-info">
+      <strong data-i18n="appLanguage">App Language</strong>
+      <small data-i18n="chooseLanguage">Choose your preferred language</small>
+     </div>
+    </div>
+
+    <div class="language-options">
+
+     <button class="language-btn" type="button" data-language="so">
+      <svg viewBox="0 0 24 24">
+       <circle cx="12" cy="12" r="10"/>
+       <path d="M2 12h20M12 2a15 15 0 0 1 0 20"/>
+      </svg>
+      <span>SO</span>
+      <svg class="language-check" viewBox="0 0 24 24">
+       <path d="m5 12 4 4L19 6"/>
+      </svg>
+     </button>
+
+     <button class="language-btn" type="button" data-language="en">
+      <svg viewBox="0 0 24 24">
+       <path d="M4 5h16M12 3v2m-6 0c0 7 5 11 12 13"/>
+       <path d="M5 19 12 7l7 12M8 14h8"/>
+      </svg>
+      <span>EN</span>
+      <svg class="language-check" viewBox="0 0 24 24">
+       <path d="m5 12 4 4L19 6"/>
+      </svg>
+     </button>
+
+     <button class="language-btn" type="button" data-language="ar">
+      <svg viewBox="0 0 24 24">
+       <path d="M4 7h16M12 4v3m-6 0c0 6 4 10 12 12"/>
+       <path d="M5 19c3-4 6-7 9-9"/>
+      </svg>
+      <span>AR</span>
+      <svg class="language-check" viewBox="0 0 24 24">
+       <path d="m5 12 4 4L19 6"/>
+      </svg>
+     </button>
+
+    </div>
+   </div>
+  </section>
+
+  <!-- APPEARANCE -->
+  <section class="section">
+   <h3 class="section-title" data-i18n="appearance">Appearance</h3>
+   <div class="panel">
+
+    <div class="setting">
+     <div class="setting-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18V3Z"/></svg></div>
+     <div class="setting-info">
+      <strong data-i18n="displayMode">Display Mode</strong>
+      <small data-i18n="chooseAppearance">Choose how MY DELIVERY looks</small>
+     </div>
+    </div>
+
+    <div class="mode-options">
+
+     <button class="mode-option" data-mode="light">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+      <span data-i18n="light">Light</span>
+     </button>
+
+     <button class="mode-option" data-mode="dark">
+      <svg viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z"/></svg>
+      <span data-i18n="dark">Dark</span>
+     </button>
+
+     <button class="mode-option" data-mode="system">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+      <span data-i18n="system">System</span>
+     </button>
+
+    </div>
+   </div>
+  </section>
+
+  <!-- HELP -->
+  <section class="section">
+   <h3 class="section-title" data-i18n="helpSupport">Help & Support</h3>
+   <div class="panel">
+
+    <a class="page-link" href="help.html">
+     <div class="setting">
+      <div class="setting-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.3 1.7c-1.2 1.1-1.8 1.3-1.8 3.3M12 17h.01"/></svg></div>
+      <div class="setting-info"><strong data-i18n="helpCenter">Help Center</strong><small data-i18n="getHelp">Get help using MY DELIVERY</small></div>
+      <span class="arrow"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
+     </div>
+    </a>
+
+    <a class="page-link" href="contact.html">
+     <div class="setting">
+      <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z"/></svg></div>
+      <div class="setting-info"><strong data-i18n="contactSupport">Contact Support</strong><small data-i18n="contactTeam">Contact our support team</small></div>
+      <span class="arrow"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
+     </div>
+    </a>
+
+    <a class="page-link" href="terms.html">
+     <div class="setting">
+      <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg></div>
+      <div class="setting-info"><strong data-i18n="terms">Terms & Conditions</strong><small data-i18n="readTerms">Read our terms of service</small></div>
+      <span class="arrow"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
+     </div>
+    </a>
+
+    <a class="page-link" href="privacy.html">
+     <div class="setting">
+      <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/></svg></div>
+      <div class="setting-info"><strong data-i18n="privacyPolicy">Privacy Policy</strong><small data-i18n="protectInfo">How we protect your information</small></div>
+      <span class="arrow"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
+     </div>
+    </a>
+
+   </div>
+  </section>
+
+  <button class="logout" id="logoutBtn">
+   <svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg>
+   <span data-i18n="logout">Log Out</span>
+  </button>
+
+  <div class="footer">
+   MY DELIVERY · Delivery Made Easy<br>
+   Version 1.0.0
+  </div>
+
+ </div>
+</main>
+
+<!-- MAINTENANCE -->
+<div class="overlay" id="maintenanceOverlay">
+ <div class="modal">
+  <h2>MY DELIVERY</h2>
+  <p id="maintenanceMessage"></p>
+  <button class="save" id="maintenanceOK" style="width:100%">OK</button>
+ </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="overlay" id="profileModal">
+ <div class="modal">
+  <h2 data-i18n="personalInfo">Personal Information</h2>
+  <div class="field"><label data-i18n="fullName">Full Name</label><input id="editName" placeholder="Full name"></div>
+  <div class="field"><label data-i18n="phone">Phone Number</label><input id="editPhone" type="tel" placeholder="Phone number"></div>
+  <div class="modal-buttons">
+   <button class="cancel" onclick="closeModal('profileModal')" data-i18n="cancel">Cancel</button>
+   <button class="save" id="saveProfile" data-i18n="saveChanges">Save Changes</button>
+  </div>
+ </div>
+</div>
+
+<!-- EMAIL MODAL -->
+<div class="overlay" id="emailModal">
+ <div class="modal">
+  <h2 data-i18n="changeEmailTitle">Change Email</h2>
+  <p data-i18n="emailWarning">You may need to sign in again to change your email.</p>
+  <div class="field"><label data-i18n="newEmail">New Email</label><input id="newEmail" type="email" placeholder="New email address"></div>
+  <div class="modal-buttons">
+   <button class="cancel" onclick="closeModal('emailModal')" data-i18n="cancel">Cancel</button>
+   <button class="save" id="saveEmail" data-i18n="updateEmail">Update Email</button>
+  </div>
+ </div>
+</div>
+
+<!-- PASSWORD MODAL -->
+<div class="overlay" id="passwordModal">
+ <div class="modal">
+  <h2 data-i18n="changePassword">Change Password</h2>
+  <div class="field"><label data-i18n="newPassword">New Password</label><input id="newPassword" type="password" placeholder="At least 6 characters"></div>
+  <div class="modal-buttons">
+   <button class="cancel" onclick="closeModal('passwordModal')" data-i18n="cancel">Cancel</button>
+   <button class="save" id="savePassword" data-i18n="updatePasswordBtn">Update Password</button>
+  </div>
+ </div>
+</div>
+
+<!-- STORE MODAL -->
+<div class="overlay" id="storeModal">
+ <div class="modal">
+  <h2 data-i18n="storeInfo">Store Information</h2>
+  <div class="field"><label data-i18n="businessName">Business Name</label><input id="storeName" placeholder="Business name"></div>
+  <div class="field"><label data-i18n="businessCategory">Business Category</label><input id="storeCategory" placeholder="Food, Electronics..."></div>
+  <div class="field"><label data-i18n="paymentNumber">Payment Number</label><input id="paymentNumber" type="tel" placeholder="Payment number"></div>
+  <div class="modal-buttons">
+   <button class="cancel" onclick="closeModal('storeModal')" data-i18n="cancel">Cancel</button>
+   <button class="save" id="saveStore" data-i18n="saveStore">Save Store</button>
+  </div>
+ </div>
+</div>
+
+<script type="module">
+import {auth,db} from "./firebase.js";
+
+import {
+ onAuthStateChanged,signOut,updateEmail,updatePassword
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+
+import {
+ doc,getDoc,updateDoc,setDoc,onSnapshot
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let userData = {};
+let isSeller = false;
+let isAdmin = false;
+let language = localStorage.getItem("myDeliveryLanguage") || "so";
+
+const translations = {
+ so:{
+  settings:"Dejinta",manage:"Maamul akoonkaaga iyo doorashooyinkaaga.",
+  loading:"Dejinta waa la soo rarayaa...",accountSettings:"Dejinta Akoonka",
+  personalInfo:"Macluumaadka Qofka",changeName:"Beddel magacaaga iyo telefoonkaaga",
+  edit:"Wax ka beddel",emailAddress:"Cinwaanka Email-ka",changeEmail:"Beddel email-ka aad ku gasho",
+  change:"Beddel",password:"Furaha Sirta",updatePassword:"Cusboonaysii furaha sirta",
+  accountType:"Nooca Akoonka",yourRole:"Doorka akoonkaaga",
+  myDelivery:"MY DELIVERY",myProfile:"Profile-kayga",viewProfile:"Eeg profile-kaaga",
+  myOrders:"Dalabyadayda",trackOrders:"La soco dalabyadaada",
+  favorites:"Waxyaabaha aan jeclahay",savedProducts:"Alaabta iyo dukaamada aad kaydsatay",
+  following:"Dukaamada aan raaco",storesFollow:"Dukaamada aad raacdo",
+  notifications:"Ogeysiisyada",latestUpdates:"Cusboonaysiinnadaada",
+  myAddresses:"Cinwaannadayda",manageAddresses:"Maamul cinwaannada keenista",
+  sellerCenter:"Qaybta Iibiyaha",myProducts:"Alaabtayda",
+  manageProducts:"Maamul alaabtaada",sellerOrders:"Dalabyada Iibiyaha",
+  manageCustomerOrders:"Maamul dalabyada macaamiisha",
+  storeInfo:"Macluumaadka Dukaanka",businessDetails:"Magaca ganacsiga iyo lambarka lacag-bixinta",
+  privacySecurity:"Asturnaanta iyo Amniga",emailVerification:"Xaqiijinta Email-ka",
+  notificationPreferences:"Doorashooyinka Ogeysiisyada",
+  orderNotifications:"Ogeysiisyada Dalabyada",orderUpdates:"Wararka ku saabsan dalabyadaada",
+  promoNotifications:"Ogeysiisyada Xayeysiiska",offers:"Dalabyo iyo xayeysiisyo gaar ah",
+  emailNotifications:"Ogeysiisyada Email-ka",emailUpdates:"Ku hel wararka email-ka",
+  languageTitle:"Luqadda",appLanguage:"Luqadda App-ka",
+  chooseLanguage:"Dooro luqadda aad rabto",appearance:"Muuqaalka",
+  displayMode:"Habka Muuqaalka",chooseAppearance:"Dooro sida MY DELIVERY u muuqanayo",
+  light:"Iftiin",dark:"Mugdi",system:"Sida telefoonka",
+  helpSupport:"Caawimaad",helpCenter:"Xarunta Caawimaadda",
+  getHelp:"Hel caawimaad ku saabsan MY DELIVERY",
+  contactSupport:"La xiriir Caawimaadda",contactTeam:"La xiriir kooxdayada caawimaadda",
+  terms:"Shuruudaha iyo Xeerarka",readTerms:"Akhri shuruudaha adeegga",
+  privacyPolicy:"Xeerka Asturnaanta",protectInfo:"Sida aan u ilaalinno macluumaadkaaga",
+  logout:"Ka bax",fullName:"Magaca oo Buuxa",phone:"Telefoonka",
+  cancel:"Jooji",saveChanges:"Kaydi Isbeddellada",
+  changeEmailTitle:"Beddel Email-ka",emailWarning:"Waxaa laga yaabaa inaad mar kale gasho si aad email-ka u beddesho.",
+  newEmail:"Email Cusub",updateEmail:"Cusboonaysii Email-ka",
+  changePassword:"Beddel Furaha Sirta",newPassword:"Furaha Sirta Cusub",
+  updatePasswordBtn:"Cusboonaysii Furaha",businessName:"Magaca Ganacsiga",
+  businessCategory:"Qaybta Ganacsiga",paymentNumber:"Lambarka Lacag-bixinta",
+  saveStore:"Kaydi Dukaanka",verified:"Email-kaaga waa la xaqiijiyey",
+  notVerified:"Email-kaaga weli lama xaqiijin",yesVerified:"La xaqiijiyey",
+  noVerified:"Lama xaqiijin",profileSaved:"Profile-ka waa la cusboonaysiiyey.",
+  storeSaved:"Macluumaadka dukaanka waa la kaydiyey.",
+  preferencesSaved:"Doorashooyinka ogeysiisyada waa la kaydiyey.",
+  nameRequired:"Fadlan geli magacaaga.",emailRequired:"Geli email cusub.",
+  passwordShort:"Furaha sirta waa inuu ugu yaraan 6 xaraf ahaadaa.",
+  sellerRequired:"Akoon iibiyaha ayaa loo baahan yahay.",
+  businessRequired:"Geli magaca ganacsiga.",
+  logoutConfirm:"Ma hubtaa inaad rabto inaad ka baxdo?",
+  maintenance:"Website-ka MY DELIVERY hadda waa xiran yahay. Fadlan mar dambe isku day.",
+  admin:"Admin",seller:"Iibiyaha",buyer:"Macmiil",
+  saveError:"Kaydintu way fashilantay: ",
+  languageChanged:"Luqadda waa la beddelay.",
+  emailUpdated:"Email-ka waa la cusboonaysiiyey.",
+  passwordUpdated:"Furaha sirta waa la cusboonaysiiyey."
+ },
+
+ en:{
+  settings:"Settings",manage:"Manage your account and preferences.",
+  loading:"Loading settings...",accountSettings:"Account Settings",
+  personalInfo:"Personal Information",changeName:"Change your name and phone number",
+  edit:"Edit",emailAddress:"Email Address",changeEmail:"Change your login email",
+  change:"Change",password:"Password",updatePassword:"Update your account password",
+  accountType:"Account Type",yourRole:"Your account role",
+  myDelivery:"My MY DELIVERY",myProfile:"My Profile",viewProfile:"View your profile",
+  myOrders:"My Orders",trackOrders:"Track your orders",
+  favorites:"Favorites",savedProducts:"Your saved products and stores",
+  following:"Following Stores",storesFollow:"Stores you follow",
+  notifications:"Notifications",latestUpdates:"Your latest updates",
+  myAddresses:"My Addresses",manageAddresses:"Manage delivery addresses",
+  sellerCenter:"Seller Center",myProducts:"My Products",
+  manageProducts:"Manage your products",sellerOrders:"Seller Orders",
+  manageCustomerOrders:"Manage customer orders",
+  storeInfo:"Store Information",businessDetails:"Business name and payment number",
+  privacySecurity:"Privacy & Security",emailVerification:"Email Verification",
+  notificationPreferences:"Notification Preferences",
+  orderNotifications:"Order Notifications",orderUpdates:"Updates about your orders",
+  promoNotifications:"Promotional Notifications",offers:"Offers and special promotions",
+  emailNotifications:"Email Notifications",emailUpdates:"Receive updates by email",
+  languageTitle:"Language",appLanguage:"App Language",
+  chooseLanguage:"Choose your preferred language",appearance:"Appearance",
+  displayMode:"Display Mode",chooseAppearance:"Choose how MY DELIVERY looks",
+  light:"Light",dark:"Dark",system:"System",
+  helpSupport:"Help & Support",helpCenter:"Help Center",
+  getHelp:"Get help using MY DELIVERY",
+  contactSupport:"Contact Support",contactTeam:"Contact our support team",
+  terms:"Terms & Conditions",readTerms:"Read our terms of service",
+  privacyPolicy:"Privacy Policy",protectInfo:"How we protect your information",
+  logout:"Log Out",fullName:"Full Name",phone:"Phone Number",
+  cancel:"Cancel",saveChanges:"Save Changes",
+  changeEmailTitle:"Change Email",emailWarning:"You may need to sign in again to change your email.",
+  newEmail:"New Email",updateEmail:"Update Email",
+  changePassword:"Change Password",newPassword:"New Password",
+  updatePasswordBtn:"Update Password",businessName:"Business Name",
+  businessCategory:"Business Category",paymentNumber:"Payment Number",
+  saveStore:"Save Store",verified:"Your email is verified",
+  notVerified:"Your email is not verified",yesVerified:"Verified",
+  noVerified:"Not verified",profileSaved:"Profile updated successfully.",
+  storeSaved:"Store information saved.",
+  preferencesSaved:"Notification preferences saved.",
+  nameRequired:"Please enter your full name.",emailRequired:"Enter your new email.",
+  passwordShort:"Password must be at least 6 characters.",
+  sellerRequired:"Seller account required.",businessRequired:"Enter your business name.",
+  logoutConfirm:"Are you sure you want to log out?",
+  maintenance:"MY DELIVERY is currently closed. Please try again later.",
+  admin:"Admin",seller:"Seller",buyer:"Buyer",
+  saveError:"Save failed: ",
+  languageChanged:"Language updated.",
+  emailUpdated:"Email updated successfully.",
+  passwordUpdated:"Password updated successfully."
+ },
+
+ ar:{
+  settings:"الإعدادات",
+  manage:"إدارة حسابك وتفضيلاتك.",
+  loading:"جارٍ تحميل الإعدادات...",
+  accountSettings:"إعدادات الحساب",
+  personalInfo:"المعلومات الشخصية",
+  changeName:"تغيير الاسم ورقم الهاتف",
+  edit:"تعديل",
+  emailAddress:"البريد الإلكتروني",
+  changeEmail:"تغيير بريد تسجيل الدخول",
+  change:"تغيير",
+  password:"كلمة المرور",
+  updatePassword:"تحديث كلمة مرور حسابك",
+  accountType:"نوع الحساب",
+  yourRole:"دور حسابك",
+  myDelivery:"MY DELIVERY",
+  myProfile:"ملفي الشخصي",
+  viewProfile:"عرض ملفك الشخصي",
+  myOrders:"طلباتي",
+  trackOrders:"متابعة طلباتك",
+  favorites:"المفضلة",
+  savedProducts:"المنتجات والمتاجر المحفوظة",
+  following:"المتاجر التي أتابعها",
+  storesFollow:"المتاجر التي تتابعها",
+  notifications:"الإشعارات",
+  latestUpdates:"آخر التحديثات",
+  myAddresses:"عناويني",
+  manageAddresses:"إدارة عناوين التوصيل",
+  sellerCenter:"مركز البائع",
+  myProducts:"منتجاتي",
+  manageProducts:"إدارة منتجاتك",
+  sellerOrders:"طلبات البائع",
+  manageCustomerOrders:"إدارة طلبات العملاء",
+  storeInfo:"معلومات المتجر",
+  businessDetails:"اسم النشاط التجاري ورقم الدفع",
+  privacySecurity:"الخصوصية والأمان",
+  emailVerification:"التحقق من البريد الإلكتروني",
+  notificationPreferences:"تفضيلات الإشعارات",
+  orderNotifications:"إشعارات الطلبات",
+  orderUpdates:"تحديثات حول طلباتك",
+  promoNotifications:"الإشعارات الترويجية",
+  offers:"العروض والتخفيضات الخاصة",
+  emailNotifications:"إشعارات البريد الإلكتروني",
+  emailUpdates:"استلام التحديثات عبر البريد الإلكتروني",
+  languageTitle:"اللغة",
+  appLanguage:"لغة التطبيق",
+  chooseLanguage:"اختر اللغة المفضلة لديك",
+  appearance:"المظهر",
+  displayMode:"وضع العرض",
+  chooseAppearance:"اختر مظهر MY DELIVERY",
+  light:"فاتح",
+  dark:"داكن",
+  system:"حسب الجهاز",
+  helpSupport:"المساعدة والدعم",
+  helpCenter:"مركز المساعدة",
+  getHelp:"احصل على المساعدة في استخدام MY DELIVERY",
+  contactSupport:"اتصل بالدعم",
+  contactTeam:"تواصل مع فريق الدعم",
+  terms:"الشروط والأحكام",
+  readTerms:"اقرأ شروط الخدمة",
+  privacyPolicy:"سياسة الخصوصية",
+  protectInfo:"كيف نحمي معلوماتك",
+  logout:"تسجيل الخروج",
+  fullName:"الاسم الكامل",
+  phone:"رقم الهاتف",
+  cancel:"إلغاء",
+  saveChanges:"حفظ التغييرات",
+  changeEmailTitle:"تغيير البريد الإلكتروني",
+  emailWarning:"قد تحتاج إلى تسجيل الدخول مرة أخرى لتغيير بريدك الإلكتروني.",
+  newEmail:"البريد الإلكتروني الجديد",
+  updateEmail:"تحديث البريد الإلكتروني",
+  changePassword:"تغيير كلمة المرور",
+  newPassword:"كلمة المرور الجديدة",
+  updatePasswordBtn:"تحديث كلمة المرور",
+  businessName:"اسم النشاط التجاري",
+  businessCategory:"فئة النشاط التجاري",
+  paymentNumber:"رقم الدفع",
+  saveStore:"حفظ المتجر",
+  verified:"تم التحقق من بريدك الإلكتروني",
+  notVerified:"لم يتم التحقق من بريدك الإلكتروني",
+  yesVerified:"تم التحقق",
+  noVerified:"لم يتم التحقق",
+  profileSaved:"تم تحديث الملف الشخصي بنجاح.",
+  storeSaved:"تم حفظ معلومات المتجر.",
+  preferencesSaved:"تم حفظ تفضيلات الإشعارات.",
+  nameRequired:"يرجى إدخال اسمك الكامل.",
+  emailRequired:"أدخل البريد الإلكتروني الجديد.",
+  passwordShort:"يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.",
+  sellerRequired:"حساب البائع مطلوب.",
+  businessRequired:"أدخل اسم النشاط التجاري.",
+  logoutConfirm:"هل أنت متأكد أنك تريد تسجيل الخروج؟",
+  maintenance:"موقع MY DELIVERY مغلق حالياً. يرجى المحاولة لاحقاً.",
+  admin:"المسؤول",
+  seller:"البائع",
+  buyer:"العميل",
+  saveError:"فشل الحفظ: ",
+  languageChanged:"تم تغيير اللغة.",
+  emailUpdated:"تم تحديث البريد الإلكتروني.",
+  passwordUpdated:"تم تحديث كلمة المرور."
+ }
+};
+
+function t(key){
+ return translations[language]?.[key] ??
+        translations.en[key] ??
+        key;
+}
+
+function applyLanguage(){
+ language = localStorage.getItem("myDeliveryLanguage") || "so";
+
+ if(!["so","en","ar"].includes(language)){
+  language = "so";
+ }
+
+ document.documentElement.lang = language;
+ document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+
+ document.querySelectorAll("[data-i18n]").forEach(el=>{
+  const key = el.dataset.i18n;
+  el.textContent = t(key);
+ });
+
+ document.querySelectorAll(".language-btn").forEach(btn=>{
+  const active = btn.dataset.language === language;
+  btn.classList.toggle("active",active);
+  btn.setAttribute("aria-pressed",String(active));
+ });
+
+ if(currentUser){
+  $("verificationStatus").textContent =
+   currentUser.emailVerified ? t("verified") : t("notVerified");
+
+  $("verificationBadge").textContent =
+   currentUser.emailVerified ? t("yesVerified") : t("noVerified");
+
+  const role = isAdmin ? "admin" : isSeller ? "seller" : "buyer";
+  $("roleBadge").textContent = t(role);
+  $("accountType").textContent = t(role);
+ }
+}
+
+/* MESSAGE */
+function message(text,type="success"){
+ const box = $("message");
+ box.textContent = text;
+ box.className = "message show " + type;
+ window.scrollTo({top:0,behavior:"smooth"});
+ setTimeout(()=>box.classList.remove("show"),4000);
+}
+
+window.openModal = id => $(id).classList.add("show");
+window.closeModal = id => $(id).classList.remove("show");
+
+/* LANGUAGE BUTTONS */
+document.querySelectorAll(".language-btn").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  const selected = btn.dataset.language;
+
+  if(!["so","en","ar"].includes(selected)) return;
+
+  localStorage.setItem("myDeliveryLanguage",selected);
+
+  applyLanguage();
+
+  message(t("languageChanged"));
+ });
+});
+
+/* Update language if another page changes it */
+window.addEventListener("storage",event=>{
+ if(event.key === "myDeliveryLanguage"){
+  applyLanguage();
+ }
+});
+
+/* THEME */
+function applyThemeButtons(){
+ const mode = localStorage.getItem("myDeliveryTheme") || "system";
+
+ document.querySelectorAll(".mode-option").forEach(btn=>{
+  btn.classList.toggle("active",btn.dataset.mode === mode);
+ });
+}
+
+document.querySelectorAll(".mode-option").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  if(window.MyDeliveryTheme){
+   window.MyDeliveryTheme.setTheme(btn.dataset.mode);
+  }else{
+   localStorage.setItem("myDeliveryTheme",btn.dataset.mode);
+   location.reload();
+  }
+
+  applyThemeButtons();
+ });
+});
+
+applyThemeButtons();
+
+/* WEBSITE ON / OFF */
+const maintenanceRef = doc(db,"systemSettings","global");
+
+onSnapshot(maintenanceRef,snapshot=>{
+ const enabled = snapshot.exists()
+  ? snapshot.data().websiteEnabled !== false
+  : true;
+
+ const ownerAdmin = currentUser &&
+  currentUser.email?.toLowerCase() === "suhaybredson3@gmail.com" &&
+  currentUser.emailVerified === true;
+
+ if(!enabled && !ownerAdmin){
+  $("maintenanceOverlay").classList.add("show");
+  $("maintenanceMessage").textContent = t("maintenance");
+ }else{
+  $("maintenanceOverlay").classList.remove("show");
+ }
+},error=>{
+ console.error("Website status error:",error);
+});
+
+$("maintenanceOK").addEventListener("click",()=>{
+ location.href = "index.html";
+});
+
+/* LOAD USER SETTINGS */
+async function loadSettings(user){
+ currentUser = user;
+
+ const ref = doc(db,"users",user.uid);
+ const snap = await getDoc(ref);
+ userData = snap.exists() ? snap.data() : {};
+
+ isAdmin =
+  user.email?.toLowerCase() === "suhaybredson3@gmail.com" &&
+  user.emailVerified === true;
+
+ isSeller = !isAdmin &&
+  (userData.role === "seller" || userData.accountType === "seller");
+
+ const name =
+  userData.fullName ||
+  userData.name ||
+  user.displayName ||
+  "MY DELIVERY User";
+
+ $("displayName").textContent = name;
+ $("displayEmail").textContent = user.email || "No email";
+ $("avatar").textContent = name.charAt(0).toUpperCase();
+
+ if(userData.photoURL){
+  const img = document.createElement("img");
+  img.src = userData.photoURL;
+  img.alt = "Profile";
+  $("avatar").replaceChildren(img);
+ }
+
+ const role = isAdmin ? "admin" : isSeller ? "seller" : "buyer";
+
+ $("roleBadge").textContent = t(role);
+ $("accountType").textContent = t(role);
+
+ $("editName").value = userData.fullName || userData.name || "";
+ $("editPhone").value = userData.phone || "";
+
+ $("verificationStatus").textContent =
+  user.emailVerified ? t("verified") : t("notVerified");
+
+ $("verificationBadge").textContent =
+  user.emailVerified ? t("yesVerified") : t("noVerified");
+
+ if(isSeller){
+  $("sellerPages").classList.remove("hidden");
+ }
+
+ $("orderNotifications").checked =
+  userData.preferences?.orderNotifications !== false;
+
+ $("promoNotifications").checked =
+  userData.preferences?.promoNotifications !== false;
+
+ $("emailNotifications").checked =
+  userData.preferences?.emailNotifications !== false;
+
+ $("storeName").value = userData.businessName || "";
+ $("storeCategory").value = userData.businessCategory || "";
+ $("paymentNumber").value = userData.paymentNumber || "";
+
+ applyLanguage();
+ applyThemeButtons();
+
+ $("loading").classList.add("hidden");
+ $("content").classList.remove("hidden");
+}
+
+/* SAVE PROFILE */
+$("saveProfile").addEventListener("click",async()=>{
+ try{
+  const fullName = $("editName").value.trim();
+  const phone = $("editPhone").value.trim();
+
+  if(!fullName){
+   message(t("nameRequired"),"error");
+   return;
+  }
+
+  await updateDoc(doc(db,"users",currentUser.uid),{
+   fullName,phone,updatedAt:new Date()
+  });
+
+  $("displayName").textContent = fullName;
+  $("avatar").textContent = fullName.charAt(0).toUpperCase();
+
+  closeModal("profileModal");
+  message(t("profileSaved"));
+ }catch(error){
+  console.error(error);
+  message(t("saveError") + error.message,"error");
+ }
+});
+
+/* CHANGE EMAIL */
+$("saveEmail").addEventListener("click",async()=>{
+ try{
+  const email = $("newEmail").value.trim();
+
+  if(!email){
+   message(t("emailRequired"),"error");
+   return;
+  }
+
+  await updateEmail(currentUser,email);
+
+  $("displayEmail").textContent = email;
+  $("newEmail").value = "";
+
+  closeModal("emailModal");
+  message(t("emailUpdated"));
+ }catch(error){
+  console.error(error);
+  message(error.message,"error");
+ }
+});
+
+/* CHANGE PASSWORD */
+$("savePassword").addEventListener("click",async()=>{
+ try{
+  const password = $("newPassword").value;
+
+  if(password.length < 6){
+   message(t("passwordShort"),"error");
+   return;
+  }
+
+  await updatePassword(currentUser,password);
+
+  $("newPassword").value = "";
+  closeModal("passwordModal");
+  message(t("passwordUpdated"));
+ }catch(error){
+  console.error(error);
+  message(error.message,"error");
+ }
+});
+
+/* SAVE STORE INFORMATION */
+$("saveStore").addEventListener("click",async()=>{
+ try{
+  if(!isSeller){
+   message(t("sellerRequired"),"error");
+   return;
+  }
+
+  const data = {
+   businessName:$("storeName").value.trim(),
+   businessCategory:$("storeCategory").value.trim(),
+   paymentNumber:$("paymentNumber").value.trim(),
+   updatedAt:new Date()
+  };
+
+  if(!data.businessName){
+   message(t("businessRequired"),"error");
+   return;
+  }
+
+  await setDoc(
+   doc(db,"sellers",currentUser.uid),
+   data,
+   {merge:true}
+  );
+
+  await updateDoc(doc(db,"users",currentUser.uid),data);
+
+  userData = {...userData,...data};
+
+  closeModal("storeModal");
+  message(t("storeSaved"));
+ }catch(error){
+  console.error(error);
+  message(t("saveError") + error.message,"error");
+ }
+});
+
+/* SAVE NOTIFICATION PREFERENCES */
+async function savePreferences(){
+ try{
+  const preferences = {
+   orderNotifications:$("orderNotifications").checked,
+   promoNotifications:$("promoNotifications").checked,
+   emailNotifications:$("emailNotifications").checked
+  };
+
+  await updateDoc(doc(db,"users",currentUser.uid),{
+   preferences,updatedAt:new Date()
+  });
+
+  userData.preferences = preferences;
+  message(t("preferencesSaved"));
+ }catch(error){
+  console.error(error);
+  message(t("saveError") + error.message,"error");
+ }
+}
+
+[
+ "orderNotifications",
+ "promoNotifications",
+ "emailNotifications"
+].forEach(id=>{
+ $(id).addEventListener("change",()=>{
+  if(currentUser) savePreferences();
+ });
+});
+
+/* LOG OUT */
+$("logoutBtn").addEventListener("click",async()=>{
+ if(!confirm(t("logoutConfirm"))) return;
+
+ try{
+  await signOut(auth);
+  location.href = "login.html";
+ }catch(error){
+  message(error.message,"error");
+ }
+});
+
+/* AUTH STATE */
+onAuthStateChanged(auth,async user=>{
+ if(!user){
+  location.href = "login.html";
+  return;
+ }
+
+ try{
+  await loadSettings(user);
+ }catch(error){
+  console.error("SETTINGS LOAD ERROR:",error);
+  $("loading").textContent =
+   "Could not load settings: " + error.message;
+ }
+});
+
+/* INITIAL LANGUAGE */
+applyLanguage();
+</script>
+
+<script type="module" src="maintenance.js"></script>
+</body>
+</html>

@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="so" dir="ltr" data-theme="system">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#168b45">
+<meta name="description" content="Manage your MY DELIVERY shopping cart.">
+<title>Cart — MY DELIVERY</title>
+
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js" defer></script>
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:var(--bg,#f3faf5);
+ color:var(--text,#222);
+ padding:68px 0 80px;
+}
+
+.hidden{display:none!important}
+button{font-family:inherit;cursor:pointer}
+svg{
+ width:21px;height:21px;
+ stroke:currentColor;fill:none;
+ stroke-width:2;stroke-linecap:round;
+ stroke-linejoin:round;flex-shrink:0
+}
+
+:root{--main:#168b45}
+
+/* TOP BAR */
+.top{
+ position:fixed;top:0;left:0;right:0;
+ height:56px;background:var(--main);
+ color:#fff;display:flex;align-items:center;
+ justify-content:space-between;padding:0 12px;
+ z-index:20;box-shadow:0 2px 8px #0002
+}
+
+.brand{
+ font-size:16px;font-weight:bold;
+ display:flex;align-items:center;gap:8px
+}
+
+.brand-icon{
+ width:32px;height:32px;background:#fff;
+ color:var(--main);border-radius:9px;
+ display:grid;place-items:center;font-weight:bold
+}
+
+.top button{
+ border:0;color:#fff;background:#ffffff20;
+ padding:8px;border-radius:9px;
+ display:flex;align-items:center;justify-content:center
+}
+
+.top button:active{transform:scale(.92)}
+.top button svg{width:22px;height:22px}
+
+/* MAIN */
+main{max-width:700px;margin:auto;padding:12px}
+
+.heading{margin-bottom:15px}
+.heading h1{
+ color:var(--green,#168b45);
+ font-size:21px;margin:0 0 6px
+}
+.heading p{
+ color:var(--muted,#777);
+ font-size:13px;margin:0;line-height:1.6
+}
+
+/* CART ITEM */
+.card{
+ background:var(--card,#fff);
+ border:1px solid var(--border,#e8f2eb);
+ border-radius:14px;padding:12px;
+ box-shadow:0 2px 8px #0000000d;
+ margin-bottom:10px;
+ display:flex;gap:10px;align-items:center;
+ animation:cardIn .3s ease
+}
+
+@keyframes cardIn{
+ from{opacity:0;transform:translateY(8px)}
+ to{opacity:1;transform:translateY(0)}
+}
+
+.item-img{
+ width:64px;height:64px;border-radius:10px;
+ object-fit:cover;background:#e3f2e7;flex-shrink:0
+}
+
+.item-info{flex:1;min-width:0}
+.item-name{
+ font-size:14px;font-weight:bold;
+ overflow-wrap:anywhere
+}
+.item-price{
+ color:var(--green,#168b45);
+ font-weight:bold;font-size:14px;margin-top:4px
+}
+.item-company{
+ color:var(--muted,#777);
+ font-size:12px;margin-top:3px
+}
+
+/* QUANTITY */
+.qty{display:flex;align-items:center;gap:6px}
+
+.qty button{
+ width:30px;height:30px;border:0;
+ border-radius:8px;background:#edf8f0;
+ color:#168b45;font-weight:bold;
+ display:grid;place-items:center;
+ transition:.2s
+}
+
+.qty button:active{transform:scale(.88)}
+.qty button:disabled{opacity:.4;cursor:not-allowed}
+.qty button svg{width:16px;height:16px}
+.qty span{min-width:22px;text-align:center;font-weight:bold}
+
+/* REMOVE */
+.remove{
+ border:0;background:#ffebee;color:#e54848;
+ border-radius:8px;padding:8px;
+ display:grid;place-items:center;
+ transition:.2s
+}
+.remove:active{transform:scale(.9)}
+.remove svg{width:19px;height:19px}
+
+/* SUMMARY */
+.summary{
+ background:var(--card,#fff);
+ border:1px solid var(--border,#e8f2eb);
+ border-radius:14px;padding:15px;
+ box-shadow:0 2px 8px #0000000d;margin-top:14px;
+ animation:cardIn .3s ease
+}
+
+.summary-row{
+ display:flex;justify-content:space-between;
+ gap:10px;font-size:14px;margin-bottom:9px
+}
+
+.total{
+ font-size:18px;font-weight:bold;
+ color:var(--green,#168b45);
+ border-top:1px solid var(--border,#e8f2eb);
+ padding-top:11px;margin-top:7px
+}
+
+/* BUTTONS */
+.btn{
+ width:100%;border:0;border-radius:11px;
+ padding:13px;background:#168b45;color:#fff;
+ font-weight:bold;display:flex;
+ align-items:center;justify-content:center;
+ gap:8px;margin-top:12px;
+ transition:transform .2s,opacity .2s
+}
+
+.btn:active{transform:scale(.98);opacity:.9}
+.btn svg{width:19px;height:19px}
+
+.btn.alt{
+ background:var(--card,#fff);
+ color:var(--green,#168b45);
+ border:1px solid var(--green,#168b45)
+}
+
+/* EMPTY */
+.empty{
+ text-align:center;color:var(--muted,#888);
+ padding:38px 12px;background:var(--card,#fff);
+ border:1px solid var(--border,#e8f2eb);
+ border-radius:14px;font-size:14px;
+ animation:cardIn .3s ease
+}
+
+.empty svg{
+ display:block;width:48px;height:48px;
+ margin:0 auto 13px;color:var(--muted,#888)
+}
+
+/* ERROR */
+.error{
+ color:#c62828;background:#ffebee;
+ padding:10px;border-radius:9px;
+ font-size:12px;margin-top:10px
+}
+
+/* BOTTOM NAV */
+.bottom{
+ position:fixed;bottom:0;left:0;right:0;
+ height:60px;background:var(--card,#fff);
+ display:flex;justify-content:space-around;
+ align-items:center;box-shadow:0 -2px 8px #0002;
+ border-top:1px solid var(--border,#e8f2eb);
+ z-index:20
+}
+
+.bottom a{
+ flex:1;display:flex;flex-direction:column;
+ align-items:center;gap:2px;font-size:10px;
+ color:var(--muted,#777);text-decoration:none;
+ transition:.2s
+}
+
+.bottom a:active{transform:scale(.93)}
+.bottom a svg{width:21px;height:21px}
+.bottom .on{color:var(--green,#168b45);font-weight:bold}
+
+/* DARK MODE */
+html[data-theme="dark"] body{
+ background:var(--bg,#101a14);
+ color:var(--text,#e8f2eb)
+}
+
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .summary,
+html[data-theme="dark"] .empty{
+ background:var(--card,#17251c);
+ border-color:var(--border,#2c3b31);
+ color:var(--text,#e8f2eb)
+}
+
+html[data-theme="dark"] .heading p,
+html[data-theme="dark"] .item-company{
+ color:var(--muted,#aab8ae)
+}
+
+html[data-theme="dark"] .bottom{
+ background:var(--card,#17251c);
+ border-color:var(--border,#2c3b31)
+}
+
+html[data-theme="dark"] .qty button{
+ background:#203c2a;color:#70d493
+}
+
+html[data-theme="dark"] .remove{
+ background:#3b2023;color:#ff8888
+}
+
+html[data-theme="dark"] .btn.alt{
+ background:var(--card,#17251c)
+}
+
+html[data-theme="dark"] .error{
+ background:#351c1c;color:#ffaaaa
+}
+
+/* RTL */
+html[dir="rtl"] body{direction:rtl}
+html[dir="rtl"] .top{direction:rtl}
+html[dir="rtl"] .card{direction:rtl}
+html[dir="rtl"] .summary{direction:rtl}
+html[dir="rtl"] .summary-row{direction:rtl}
+html[dir="rtl"] .bottom{direction:rtl}
+html[dir="rtl"] .heading{text-align:right}
+html[dir="rtl"] .item-info{text-align:right}
+html[dir="rtl"] .total{direction:rtl}
+html[dir="rtl"] .btn{direction:rtl}
+html[dir="rtl"] .error{text-align:right}
+
+@media(max-width:380px){
+ .card{gap:7px;padding:9px}
+ .item-img{width:54px;height:54px}
+ .qty{gap:4px}
+ .qty button{width:27px;height:27px}
+ .remove{padding:6px}
+ .item-name{font-size:13px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- TOP BAR -->
+<div class="top">
+
+ <button onclick="location.href='home.html'" aria-label="Home">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+   <path d="m3 10 9-7 9 7"></path>
+   <path d="M5 9v11h14V9"></path>
+   <path d="M9 20v-7h6v7"></path>
+  </svg>
+ </button>
+
+ <div class="brand">
+  <div class="brand-icon">MD</div>
+  <span data-i18n="cart">Cart</span>
+ </div>
+
+ <button onclick="location.href='profile.html'" aria-label="Profile">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+   <circle cx="12" cy="8" r="4"></circle>
+   <path d="M4 21c0-4 4-7 8-7s8 3 8 7"></path>
+  </svg>
+ </button>
+
+</div>
+
+<main>
+
+ <div class="heading">
+  <h1 data-i18n="yourCart">Cart-kaaga</h1>
+  <p data-i18n="description">
+   Hubi alaabta aad dooratay, ka dibna samee dalab.
+  </p>
+ </div>
+
+ <div id="cartList"></div>
+
+ <!-- SUMMARY -->
+ <div class="summary hidden" id="summary">
+
+  <div class="summary-row">
+   <span data-i18n="items">Alaabta</span>
+   <span id="itemCount" aria-live="polite">0</span>
+  </div>
+
+  <div class="summary-row total">
+   <span data-i18n="total">Wadarta</span>
+   <span>$<span id="total">0.00</span></span>
+  </div>
+
+  <div id="errorMessage" class="error hidden" role="alert"></div>
+
+  <button class="btn" id="checkoutBtn">
+   <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M20 6 9 17l-5-5"></path>
+   </svg>
+   <span data-i18n="checkout">Checkout</span>
+  </button>
+
+  <button class="btn alt" onclick="location.href='home.html'">
+   <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3 12h18"></path>
+    <path d="m12 5 7 7-7 7"></path>
+   </svg>
+   <span data-i18n="continueShopping">Sii iibso</span>
+  </button>
+
+ </div>
+
+ <!-- EMPTY CART -->
+ <div class="empty hidden" id="empty">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+   <circle cx="9" cy="21" r="1"></circle>
+   <circle cx="20" cy="21" r="1"></circle>
+   <path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"></path>
+  </svg>
+  <span data-i18n="empty">Cart-kaagu waa madhan.</span>
+ </div>
+
+</main>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom">
+
+ <a href="home.html">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+   <path d="m3 10 9-7 9 7"></path>
+   <path d="M5 9v11h14V9"></path>
+   <path d="M9 20v-7h6v7"></path>
+  </svg>
+  <span data-i18n="home">Home</span>
+ </a>
+
+ <a href="cart.html" class="on" aria-current="page">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+   <circle cx="9" cy="21" r="1"></circle>
+   <circle cx="20" cy="21" r="1"></circle>
+   <path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"></path>
+  </svg>
+  <span data-i18n="cart">Cart</span>
+ </a>
+
+ <a href="profile.html">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+   <circle cx="12" cy="8" r="4"></circle>
+   <path d="M4 21c0-4 4-7 8-7s8 3 8 7"></path>
+  </svg>
+  <span data-i18n="profile">Profile</span>
+ </a>
+
+</nav>
+
+<script>
+/* ==================================
+   LANGUAGE SYSTEM
+================================== */
+
+const translations = {
+
+so:{
+ cart:"Cart",
+ yourCart:"Cart-kaaga",
+ description:"Hubi alaabta aad dooratay, ka dibna samee dalab.",
+ items:"Alaabta",
+ total:"Wadarta",
+ checkout:"Dalbo hadda",
+ continueShopping:"Sii iibso",
+ empty:"Cart-kaagu waa madhan.",
+ home:"Home",
+ profile:"Profile",
+ product:"Alaab",
+ remove:"Ka saar",
+ invalid:"Xogta qaar ee alaabta Cart-ka kuma filna. Dib uga dooro alaabta Home.",
+ emptyAlert:"Cart-kaagu waa madhan.",
+ decrease:"Yaree tirada",
+ increase:"Kordhi tirada"
+},
+
+en:{
+ cart:"Cart",
+ yourCart:"Your Cart",
+ description:"Review the items you selected, then place your order.",
+ items:"Items",
+ total:"Total",
+ checkout:"Checkout",
+ continueShopping:"Continue Shopping",
+ empty:"Your cart is empty.",
+ home:"Home",
+ profile:"Profile",
+ product:"Product",
+ remove:"Remove",
+ invalid:"Some cart items have incomplete information. Please select them again from Home.",
+ emptyAlert:"Your cart is empty.",
+ decrease:"Decrease quantity",
+ increase:"Increase quantity"
+},
+
+ar:{
+ cart:"السلة",
+ yourCart:"سلة التسوق",
+ description:"راجع المنتجات التي اخترتها ثم أكمل طلبك.",
+ items:"المنتجات",
+ total:"الإجمالي",
+ checkout:"إتمام الطلب",
+ continueShopping:"مواصلة التسوق",
+ empty:"سلة التسوق فارغة.",
+ home:"الرئيسية",
+ profile:"الملف الشخصي",
+ product:"منتج",
+ remove:"إزالة",
+ invalid:"بعض المنتجات تحتوي على معلومات غير مكتملة. يرجى اختيارها مرة أخرى من الصفحة الرئيسية.",
+ emptyAlert:"سلة التسوق فارغة.",
+ decrease:"تقليل الكمية",
+ increase:"زيادة الكمية"
+}
+
+};
+
+let currentLanguage="so";
+
+function applyLanguage(lang){
+
+ if(!translations[lang]) lang="so";
+
+ currentLanguage=lang;
+
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+
+ document.querySelectorAll("[data-i18n]").forEach(el=>{
+  const key=el.dataset.i18n;
+  if(translations[lang][key]){
+   el.textContent=translations[lang][key];
+  }
+ });
+}
+
+function t(key){
+ return translations[currentLanguage][key] ||
+        translations.so[key] ||
+        key;
+}
+
+/* ==================================
+   CART SYSTEM
+================================== */
+
+const $=id=>document.getElementById(id);
+const MAX_QTY=99;
+
+function getCart(){
+
+ try{
+  const data=JSON.parse(localStorage.getItem("cart")||"[]");
+  return Array.isArray(data)?data:[];
+ }catch(e){
+  return [];
+ }
+
+}
+
+function getProductId(item){
+ return item&&(item.productId||item.productID||item.id||"");
+}
+
+function isValidItem(item){
+
+ return item &&
+  Number.isInteger(Number(item.qty)) &&
+  Number(item.qty)>0 &&
+  Number.isFinite(Number(item.price)) &&
+  Number(item.price)>=0;
+
+}
+
+function saveCart(cart){
+
+ localStorage.setItem("cart",JSON.stringify(cart));
+ render();
+
+}
+
+/* ==================================
+   RENDER CART
+================================== */
+
+function render(){
+
+ const cart=getCart();
+ const box=$("cartList");
+
+ box.innerHTML="";
+
+ const validItems=[];
+
+ cart.forEach((item,originalIndex)=>{
+  if(isValidItem(item)){
+   validItems.push({item,originalIndex});
+  }
+ });
+
+ const count=validItems.reduce(
+  (s,{item})=>s+Number(item.qty),0
+ );
+
+ const total=validItems.reduce(
+  (s,{item})=>s+Number(item.price)*Number(item.qty),0
+ );
+
+ $("itemCount").textContent=count;
+ $("total").textContent=total.toFixed(2);
+
+ $("summary").classList.toggle(
+  "hidden",validItems.length===0
+ );
+
+ $("empty").classList.toggle(
+  "hidden",validItems.length!==0
+ );
+
+ $("errorMessage").classList.add("hidden");
+
+ validItems.forEach(({item,originalIndex})=>{
+
+  const el=document.createElement("div");
+  el.className="card";
+
+  const img=document.createElement("img");
+  img.className="item-img";
+  img.src=item.image||"";
+  img.alt=item.name||t("product");
+  img.loading="lazy";
+
+  img.onerror=()=>{
+   img.style.visibility="hidden";
+   img.removeAttribute("src");
+  };
+
+  const info=document.createElement("div");
+  info.className="item-info";
+
+  const name=document.createElement("div");
+  name.className="item-name";
+  name.textContent=item.name||t("product");
+
+  const price=document.createElement("div");
+  price.className="item-price";
+  price.textContent="$"+Number(item.price).toFixed(2);
+
+  const company=document.createElement("div");
+  company.className="item-company";
+  company.textContent=item.company||"";
+
+  info.append(name,price,company);
+
+  /* QUANTITY */
+
+  const qty=document.createElement("div");
+  qty.className="qty";
+
+  const minus=document.createElement("button");
+  minus.type="button";
+  minus.setAttribute("aria-label",t("decrease"));
+  minus.dataset.action="minus";
+  minus.dataset.index=originalIndex;
+  minus.disabled=Number(item.qty)<=1;
+
+  minus.innerHTML=`
+   <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M5 12h14"></path>
+   </svg>`;
+
+  const number=document.createElement("span");
+  number.textContent=item.qty;
+
+  const plus=document.createElement("button");
+  plus.type="button";
+  plus.setAttribute("aria-label",t("increase"));
+  plus.dataset.action="plus";
+  plus.dataset.index=originalIndex;
+  plus.disabled=Number(item.qty)>=MAX_QTY;
+
+  plus.innerHTML=`
+   <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 5v14"></path>
+    <path d="M5 12h14"></path>
+   </svg>`;
+
+  qty.append(minus,number,plus);
+
+  /* REMOVE */
+
+  const remove=document.createElement("button");
+  remove.type="button";
+  remove.className="remove";
+  remove.dataset.action="remove";
+  remove.dataset.index=originalIndex;
+  remove.setAttribute("aria-label",t("remove"));
+
+  remove.innerHTML=`
+   <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3 6h18"></path>
+    <path d="M8 6V4h8v2"></path>
+    <path d="M19 6l-1 14H6L5 6"></path>
+    <path d="M10 11v5"></path>
+    <path d="M14 11v5"></path>
+   </svg>`;
+
+  el.append(img,info,qty,remove);
+  box.append(el);
+
+ });
+
+ /* ACTIONS */
+
+ box.querySelectorAll("button[data-action]").forEach(btn=>{
+
+  btn.onclick=()=>{
+
+   const action=btn.dataset.action;
+   const index=Number(btn.dataset.index);
+
+   const current=getCart();
+
+   if(!current[index])return;
+
+   if(action==="plus"){
+
+    const next=Number(current[index].qty)+1;
+    current[index].qty=Math.min(next,MAX_QTY);
+
+   }
+
+   if(action==="minus"){
+
+    const next=Number(current[index].qty)-1;
+
+    if(next<=0){
+     current.splice(index,1);
+    }else{
+     current[index].qty=next;
+    }
+
+   }
+
+   if(action==="remove"){
+    current.splice(index,1);
+   }
+
+   saveCart(current);
+
+  };
+
+ });
+
+}
+
+/* ==================================
+   CHECKOUT
+================================== */
+
+$("checkoutBtn").onclick=()=>{
+
+ const cart=getCart();
+
+ if(!cart.length){
+  alert(t("emptyAlert"));
+  return;
+ }
+
+ const invalid=cart.some(item=>
+  !item||
+  !getProductId(item)||
+  !Number.isInteger(Number(item.qty))||
+  Number(item.qty)<1||
+  !Number.isFinite(Number(item.price))||
+  Number(item.price)<0
+ );
+
+ if(invalid){
+
+  $("errorMessage").textContent=t("invalid");
+  $("errorMessage").classList.remove("hidden");
+
+  return;
+ }
+
+ location.href="checkout.html";
+
+};
+
+/* ==================================
+   INIT
+================================== */
+
+function initialize(){
+
+ let lang=localStorage.getItem("myDeliveryLanguage")||"so";
+
+ if(!translations[lang])lang="so";
+
+ applyLanguage(lang);
+ render();
+
+}
+
+initialize();
+
+/* LANGUAGE SYNC */
+
+window.addEventListener("storage",e=>{
+
+ if(e.key==="myDeliveryLanguage"){
+
+  applyLanguage(e.newValue||"so");
+  render();
+
+ }
+
+});
+
+/* CART SYNC */
+
+window.addEventListener("storage",e=>{
+
+ if(e.key==="cart"){
+  render();
+ }
+
+});
+
+</script>
+
+<script type="module" src="maintenance.js"></script>
+
+</body>
+</html>

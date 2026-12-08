@@ -1,0 +1,976 @@
+
+<!DOCTYPE html>
+<html lang="so" dir="ltr" data-theme="system">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#168b45">
+<meta name="description" content="Your saved products on MY DELIVERY.">
+<title>My Favorites — MY DELIVERY</title>
+
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js" defer></script>
+
+<style>
+:root{
+ --green:#168b45;
+ --green-dark:#106c36;
+ --bg:#f3f8f4;
+ --card:#fff;
+ --text:#19251d;
+ --muted:#77847b;
+ --border:#e5ece7;
+ --soft:#edf6ef;
+ --shadow:0 5px 22px rgba(0,0,0,.045);
+}
+
+*{
+ box-sizing:border-box;
+ -webkit-tap-highlight-color:transparent;
+}
+
+body{
+ margin:0;
+ font-family:Arial,Helvetica,sans-serif;
+ background:var(--bg);
+ color:var(--text);
+ transition:background .25s,color .25s;
+}
+
+html[data-theme="dark"]{
+ --bg:#101713;
+ --card:#1a241e;
+ --text:#edf5ef;
+ --muted:#a0afa5;
+ --border:#2b3930;
+ --soft:#22352a;
+ --shadow:0 5px 22px rgba(0,0,0,.2);
+}
+
+button{
+ font-family:inherit;
+ cursor:pointer;
+}
+
+svg{
+ width:21px;
+ height:21px;
+ stroke:currentColor;
+ fill:none;
+ stroke-width:2;
+ stroke-linecap:round;
+ stroke-linejoin:round;
+ flex-shrink:0;
+}
+
+header{
+ background:var(--green);
+ color:white;
+ padding:12px 16px;
+ display:flex;
+ align-items:center;
+ gap:13px;
+ position:sticky;
+ top:0;
+ z-index:100;
+ box-shadow:0 3px 15px rgba(0,0,0,.12);
+ min-height:62px;
+}
+
+.back{
+ width:39px;
+ height:39px;
+ display:grid;
+ place-items:center;
+ color:white;
+ text-decoration:none;
+ border-radius:12px;
+ background:#ffffff20;
+ transition:transform .2s,background .2s;
+}
+
+.back:active{
+ transform:scale(.9);
+ background:#ffffff35;
+}
+
+.back svg{
+ width:21px;
+ height:21px;
+}
+
+header h2{
+ margin:0;
+ font-size:18px;
+ font-weight:900;
+ display:flex;
+ align-items:center;
+ gap:9px;
+}
+
+header h2 svg{
+ color:white;
+ width:22px;
+ height:22px;
+}
+
+.container{
+ max-width:1050px;
+ margin:auto;
+ padding:22px 15px 45px;
+}
+
+.heading{
+ margin-bottom:21px;
+ animation:fadeUp .4s ease both;
+}
+
+.heading-top{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+}
+
+.heading h1{
+ margin:0 0 8px;
+ font-size:23px;
+ font-weight:900;
+}
+
+.heading p{
+ color:var(--muted);
+ margin:5px 0;
+ font-size:13px;
+ line-height:1.65;
+}
+
+.count-box{
+ display:inline-flex;
+ align-items:center;
+ gap:7px;
+ margin-top:10px;
+ padding:8px 12px;
+ border-radius:30px;
+ background:var(--soft);
+ color:var(--green);
+ font-size:12px;
+ font-weight:800;
+}
+
+.count-box svg{
+ width:16px;
+ height:16px;
+}
+
+#count{
+ font-size:14px;
+ font-weight:900;
+}
+
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:13px;
+}
+
+.card{
+ background:var(--card);
+ border-radius:16px;
+ overflow:hidden;
+ box-shadow:var(--shadow);
+ border:1px solid var(--border);
+ min-width:0;
+ animation:fadeUp .4s ease both;
+ transition:transform .2s,box-shadow .2s;
+}
+
+.card:active{
+ transform:scale(.985);
+}
+
+.image-wrap{
+ width:100%;
+ height:145px;
+ background:var(--soft);
+ position:relative;
+ overflow:hidden;
+}
+
+.product-image{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ display:block;
+ transition:transform .35s;
+}
+
+.card:hover .product-image{
+ transform:scale(1.04);
+}
+
+.image-placeholder{
+ width:100%;
+ height:100%;
+ display:grid;
+ place-items:center;
+ color:var(--green);
+}
+
+.image-placeholder svg{
+ width:40px;
+ height:40px;
+}
+
+.favorite-mark{
+ position:absolute;
+ top:9px;
+ right:9px;
+ width:31px;
+ height:31px;
+ border-radius:50%;
+ background:rgba(255,255,255,.94);
+ color:#e33d55;
+ display:grid;
+ place-items:center;
+ box-shadow:0 2px 8px #0002;
+}
+
+.favorite-mark svg{
+ width:17px;
+ height:17px;
+ fill:#e33d55;
+ stroke:#e33d55;
+}
+
+.info{
+ padding:12px;
+}
+
+.name{
+ font-size:14px;
+ font-weight:900;
+ margin:0 0 8px;
+ line-height:1.5;
+ overflow-wrap:anywhere;
+ color:var(--text);
+ min-height:21px;
+}
+
+.price{
+ color:var(--green);
+ font-weight:900;
+ font-size:15px;
+ margin-bottom:8px;
+}
+
+.company{
+ font-size:11px;
+ color:var(--muted);
+ margin-bottom:13px;
+ overflow-wrap:anywhere;
+}
+
+.actions{
+ display:flex;
+ gap:7px;
+}
+
+.actions button{
+ border:0;
+ border-radius:10px;
+ padding:10px 5px;
+ font-size:11px;
+ font-weight:900;
+ flex:1;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:5px;
+ min-width:0;
+ transition:transform .2s,opacity .2s;
+}
+
+.actions button:active{
+ transform:scale(.94);
+}
+
+.actions button svg{
+ width:16px;
+ height:16px;
+}
+
+.actions button:disabled{
+ opacity:.55;
+ cursor:not-allowed;
+}
+
+.remove{
+ background:#fff0f1;
+ color:#d93648;
+}
+
+.view{
+ background:var(--green);
+ color:white;
+}
+
+.empty,.loading,.error{
+ background:var(--card);
+ padding:38px 18px;
+ border-radius:18px;
+ text-align:center;
+ color:var(--muted);
+ line-height:1.7;
+ border:1px solid var(--border);
+ box-shadow:var(--shadow);
+}
+
+.loading{
+ padding:35px 18px;
+}
+
+.loader{
+ width:31px;
+ height:31px;
+ border:3px solid var(--border);
+ border-top-color:var(--green);
+ border-radius:50%;
+ margin:0 auto 13px;
+ animation:spin .8s linear infinite;
+}
+
+.empty-icon{
+ width:60px;
+ height:60px;
+ margin:0 auto 12px;
+ color:var(--green);
+ display:grid;
+ place-items:center;
+ border-radius:19px;
+ background:var(--soft);
+}
+
+.empty-icon svg{
+ width:34px;
+ height:34px;
+}
+
+.empty h3{
+ color:var(--text);
+ margin:7px 0;
+ font-size:17px;
+}
+
+.empty p{
+ font-size:13px;
+ margin:5px 0;
+}
+
+.shop{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:8px;
+ background:var(--green);
+ color:white;
+ padding:12px 20px;
+ border-radius:11px;
+ text-decoration:none;
+ margin-top:13px;
+ font-weight:900;
+ font-size:13px;
+ transition:transform .2s,background .2s;
+}
+
+.shop:active{
+ transform:scale(.95);
+ background:var(--green-dark);
+}
+
+.shop svg{
+ width:18px;
+ height:18px;
+}
+
+.toast{
+ position:fixed;
+ z-index:300;
+ left:50%;
+ bottom:25px;
+ transform:translate(-50%,20px);
+ opacity:0;
+ pointer-events:none;
+ background:#17251b;
+ color:white;
+ padding:12px 17px;
+ border-radius:12px;
+ font-size:12px;
+ max-width:90%;
+ text-align:center;
+ box-shadow:0 7px 24px #0003;
+ transition:.25s;
+}
+
+.toast.show{
+ opacity:1;
+ transform:translate(-50%,0);
+}
+
+@media(min-width:650px){
+ .grid{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:17px;
+ }
+ .product-image,.image-wrap{
+  height:175px;
+ }
+ .container{
+  padding-top:28px;
+ }
+}
+
+@media(min-width:900px){
+ .grid{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+ }
+}
+
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{
+  animation-duration:.01ms!important;
+  transition-duration:.01ms!important;
+ }
+}
+
+@keyframes fadeUp{
+ from{opacity:0;transform:translateY(13px)}
+ to{opacity:1;transform:translateY(0)}
+}
+
+@keyframes spin{
+ to{transform:rotate(360deg)}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <a class="back" href="home.html" aria-label="Back to Home">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+   <path d="M19 12H5"/>
+   <path d="m12 19-7-7 7-7"/>
+  </svg>
+ </a>
+
+ <h2>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+   <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/>
+  </svg>
+  <span>MY DELIVERY</span>
+ </h2>
+</header>
+
+<main class="container">
+
+ <section class="heading">
+  <div class="heading-top">
+   <div>
+    <h1 data-i18n="heading">Alaabta aan jeclahay</h1>
+    <p data-i18n="description">
+     Halkan waxaad ka helaysaa alaabta aad kaydsatay.
+    </p>
+   </div>
+  </div>
+
+  <div class="count-box">
+   <svg viewBox="0 0 24 24">
+    <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/>
+   </svg>
+   <span data-i18n="total">Wadarta:</span>
+   <span id="count">0</span>
+   <span data-i18n="products">alaab</span>
+  </div>
+ </section>
+
+ <div id="message" class="loading">
+  <div class="loader"></div>
+  <span data-i18n="loading">Favorites-kaaga ayaa la soo akhrinayaa...</span>
+ </div>
+
+ <div id="products" class="grid"></div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { auth, db } from "./firebase.js";
+
+import {
+ collection,
+ query,
+ where,
+ getDocs,
+ doc,
+ getDoc,
+ deleteDoc
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+
+import {
+ onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+
+/* =========================
+   TRANSLATIONS
+========================= */
+
+const translations = {
+ so:{
+  heading:"Alaabta aan jeclahay",
+  description:"Halkan waxaad ka helaysaa alaabta aad kaydsatay.",
+  total:"Wadarta:",
+  products:"alaab",
+  loading:"Favorites-kaaga ayaa la soo akhrinayaa...",
+  emptyTitle:"Favorites-kaagu waa madhan yahay",
+  emptyText:"Weli ma aadan kaydsan wax alaab ah.",
+  shop:"Eeg Alaabta",
+  noName:"Alaab aan magac lahayn",
+  company:"MY DELIVERY",
+  view:"Eeg",
+  remove:"Ka saar",
+  waiting:"Sug...",
+  login:"Fadlan marka hore gal akoonkaaga si aad u aragto Favorites-kaaga.",
+  loadError:"Favorites-ka lama soo akhrin karin. Hubi internet-kaaga iyo Firebase Rules-ka.",
+  removeError:"Alaabta lama saari karin. Mar kale isku day.",
+  totalTitle:"Alaabta kaydsan",
+  product:"Alaab"
+ },
+ en:{
+  heading:"My Favorite Products",
+  description:"Here you can find all the products you have saved.",
+  total:"Total:",
+  products:"products",
+  loading:"Loading your favorites...",
+  emptyTitle:"Your favorites are empty",
+  emptyText:"You have not saved any products yet.",
+  shop:"Browse Products",
+  noName:"Unnamed Product",
+  company:"MY DELIVERY",
+  view:"View",
+  remove:"Remove",
+  waiting:"Please wait...",
+  login:"Please log in first to see your favorites.",
+  loadError:"Favorites could not be loaded. Check your internet connection and Firebase Rules.",
+  removeError:"The product could not be removed. Please try again.",
+  totalTitle:"Saved products",
+  product:"Product"
+ },
+ ar:{
+  heading:"منتجاتي المفضلة",
+  description:"هنا يمكنك العثور على جميع المنتجات التي حفظتها.",
+  total:"الإجمالي:",
+  products:"منتجات",
+  loading:"جارٍ تحميل المفضلة...",
+  emptyTitle:"قائمة المفضلة فارغة",
+  emptyText:"لم تقم بحفظ أي منتجات حتى الآن.",
+  shop:"تصفح المنتجات",
+  noName:"منتج بدون اسم",
+  company:"MY DELIVERY",
+  view:"عرض",
+  remove:"إزالة",
+  waiting:"يرجى الانتظار...",
+  login:"يرجى تسجيل الدخول أولاً لعرض المفضلة.",
+  loadError:"تعذر تحميل المفضلة. تحقق من الإنترنت وقواعد Firebase.",
+  removeError:"تعذرت إزالة المنتج. حاول مرة أخرى.",
+  totalTitle:"المنتجات المحفوظة",
+  product:"منتج"
+ }
+};
+
+let language = "so";
+
+function getLanguage(){
+ try{
+  const saved = localStorage.getItem("myDeliveryLanguage");
+  return translations[saved] ? saved : "so";
+ }catch(error){
+  return "so";
+ }
+}
+
+function t(key){
+ return translations[language]?.[key] || translations.so[key] || key;
+}
+
+function applyLanguage(){
+ language = getLanguage();
+
+ document.documentElement.lang = language;
+ document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+
+ document.querySelectorAll("[data-i18n]").forEach(element=>{
+  const key = element.dataset.i18n;
+  if(t(key)) element.textContent = t(key);
+ });
+
+ document.title =
+  language === "ar" ? "المفضلة — MY DELIVERY" :
+  language === "en" ? "My Favorites — MY DELIVERY" :
+  "Favorites-kayga — MY DELIVERY";
+}
+
+applyLanguage();
+
+window.addEventListener("storage",event=>{
+ if(event.key === "myDeliveryLanguage"){
+  applyLanguage();
+  if(currentUser) loadFavorites();
+ }
+});
+
+window.addEventListener("pageshow",()=>{
+ applyLanguage();
+});
+
+/* =========================
+   FAVORITES SYSTEM
+========================= */
+
+const productsBox = document.getElementById("products");
+const message = document.getElementById("message");
+const count = document.getElementById("count");
+const toastBox = document.getElementById("toast");
+
+let currentUser = null;
+let loadingRequest = 0;
+
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g,char=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#039;"
+ })[char]);
+}
+
+function showToast(text){
+ toastBox.textContent = text;
+ toastBox.classList.add("show");
+
+ setTimeout(()=>{
+  toastBox.classList.remove("show");
+ },2500);
+}
+
+function showLoading(){
+ message.style.display = "block";
+ message.className = "loading";
+ message.innerHTML = `
+  <div class="loader"></div>
+  ${escapeHTML(t("loading"))}
+ `;
+}
+
+function showEmpty(){
+ message.style.display = "block";
+ message.className = "empty";
+
+ message.innerHTML = `
+  <div class="empty-icon">
+   <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/>
+   </svg>
+  </div>
+
+  <h3>${escapeHTML(t("emptyTitle"))}</h3>
+  <p>${escapeHTML(t("emptyText"))}</p>
+
+  <a class="shop" href="home.html">
+   <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3 9h18l-2 11H5L3 9z"/>
+    <path d="M7 9l5-6 5 6"/>
+    <path d="M9 13v3m6-3v3"/>
+   </svg>
+   ${escapeHTML(t("shop"))}
+  </a>
+ `;
+}
+
+function showError(text){
+ message.style.display = "block";
+ message.className = "error";
+ message.textContent = text;
+}
+
+/* PRODUCT IMAGE */
+
+function createImage(product){
+ const wrap = document.createElement("div");
+ wrap.className = "image-wrap";
+
+ if(product.image && typeof product.image === "string"){
+  const img = document.createElement("img");
+  img.className = "product-image";
+  img.loading = "lazy";
+  img.alt = product.name || t("product");
+
+  try{
+   const parsed = new URL(product.image,location.href);
+   if(["http:","https:","data:"].includes(parsed.protocol)){
+    img.src = product.image;
+    img.onerror = ()=>{
+     wrap.innerHTML = `
+      <div class="image-placeholder">
+       <svg viewBox="0 0 24 24">
+        <rect x="3" y="3" width="18" height="18" rx="2"/>
+        <circle cx="8.5" cy="8.5" r="1.5"/>
+        <path d="m21 15-5-5L5 21"/>
+       </svg>
+      </div>
+     `;
+    };
+    wrap.appendChild(img);
+   }else{
+    throw new Error("Invalid image URL");
+   }
+  }catch(error){
+   wrap.innerHTML = `
+    <div class="image-placeholder">
+     <svg viewBox="0 0 24 24">
+      <rect x="3" y="3" width="18" height="18" rx="2"/>
+      <circle cx="8.5" cy="8.5" r="1.5"/>
+      <path d="m21 15-5-5L5 21"/>
+     </svg>
+    </div>
+   `;
+  }
+ }else{
+  wrap.innerHTML = `
+   <div class="image-placeholder">
+    <svg viewBox="0 0 24 24">
+     <rect x="3" y="3" width="18" height="18" rx="2"/>
+     <circle cx="8.5" cy="8.5" r="1.5"/>
+     <path d="m21 15-5-5L5 21"/>
+    </svg>
+   </div>
+  `;
+ }
+
+ const mark = document.createElement("div");
+ mark.className = "favorite-mark";
+ mark.innerHTML = `
+  <svg viewBox="0 0 24 24">
+   <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/>
+  </svg>
+ `;
+
+ wrap.appendChild(mark);
+ return wrap;
+}
+
+/* CREATE PRODUCT CARD */
+
+function createCard(product,favoriteId){
+ const card = document.createElement("article");
+ card.className = "card";
+
+ card.appendChild(createImage(product));
+
+ const info = document.createElement("div");
+ info.className = "info";
+
+ const name = document.createElement("p");
+ name.className = "name";
+ name.textContent = product.name || t("noName");
+
+ const price = document.createElement("div");
+ price.className = "price";
+ price.textContent = product.price ?? "";
+
+ const company = document.createElement("div");
+ company.className = "company";
+ company.textContent = product.company || t("company");
+
+ const actions = document.createElement("div");
+ actions.className = "actions";
+
+ const viewButton = document.createElement("button");
+ viewButton.className = "view";
+ viewButton.type = "button";
+ viewButton.innerHTML = `
+  <svg viewBox="0 0 24 24">
+   <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+   <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <span>${escapeHTML(t("view"))}</span>
+ `;
+
+ viewButton.addEventListener("click",()=>{
+  location.href = "home.html";
+ });
+
+ const removeButton = document.createElement("button");
+ removeButton.className = "remove";
+ removeButton.type = "button";
+ removeButton.innerHTML = `
+  <svg viewBox="0 0 24 24">
+   <path d="M3 6h18"/>
+   <path d="M8 6V4h8v2"/>
+   <path d="m19 6-1 14H6L5 6"/>
+   <path d="M10 11v5m4-5v5"/>
+  </svg>
+  <span>${escapeHTML(t("remove"))}</span>
+ `;
+
+ removeButton.addEventListener("click",async()=>{
+  removeButton.disabled = true;
+  removeButton.querySelector("span").textContent = t("waiting");
+
+  try{
+   await deleteDoc(doc(db,"favorites",favoriteId));
+
+   card.style.opacity = "0";
+   card.style.transform = "scale(.94)";
+
+   setTimeout(()=>{
+    card.remove();
+    count.textContent = productsBox.children.length;
+
+    if(!productsBox.children.length){
+     showEmpty();
+    }
+   },180);
+
+   showToast(t("remove"));
+
+  }catch(error){
+   console.error("Remove favorite error:",error);
+   removeButton.disabled = false;
+   removeButton.querySelector("span").textContent = t("remove");
+   showToast(t("removeError"));
+  }
+ });
+
+ actions.append(viewButton,removeButton);
+ info.append(name,price,company,actions);
+ card.appendChild(info);
+
+ return card;
+}
+
+/* LOAD FAVORITES */
+
+async function loadFavorites(){
+ if(!currentUser) return;
+
+ const requestId = ++loadingRequest;
+
+ productsBox.innerHTML = "";
+ count.textContent = "0";
+ showLoading();
+
+ try{
+  const favoritesQuery = query(
+   collection(db,"favorites"),
+   where("userId","==",currentUser.uid)
+  );
+
+  const snapshot = await getDocs(favoritesQuery);
+
+  if(requestId !== loadingRequest) return;
+
+  if(snapshot.empty){
+   showEmpty();
+   return;
+  }
+
+  const favoriteDocs = snapshot.docs;
+
+  const results = await Promise.all(
+   favoriteDocs.map(async favorite=>{
+    const favoriteData = favorite.data();
+    const productId = favoriteData.productId;
+
+    if(!productId || typeof productId !== "string"){
+     return null;
+    }
+
+    try{
+     const productRef = doc(db,"products",productId);
+     const productSnap = await getDoc(productRef);
+
+     if(!productSnap.exists()) return null;
+
+     return {
+      id:favorite.id,
+      product:productSnap.data()
+     };
+    }catch(error){
+     console.error("Product read error:",error);
+     return null;
+    }
+   })
+  );
+
+  if(requestId !== loadingRequest) return;
+
+  const validProducts = results.filter(Boolean);
+
+  if(!validProducts.length){
+   showEmpty();
+   return;
+  }
+
+  message.style.display = "none";
+
+  validProducts.forEach((item,index)=>{
+   const card = createCard(item.product,item.id);
+   card.style.animationDelay = `${Math.min(index*45,300)}ms`;
+   productsBox.appendChild(card);
+  });
+
+  count.textContent = productsBox.children.length;
+
+ }catch(error){
+  console.error("Favorites error:",error);
+  if(requestId === loadingRequest){
+   showError(t("loadError"));
+  }
+ }
+}
+
+/* AUTHENTICATION */
+
+onAuthStateChanged(auth,user=>{
+ currentUser = user;
+
+ if(!user){
+  loadingRequest++;
+  count.textContent = "0";
+  productsBox.innerHTML = "";
+  message.className = "error";
+  message.style.display = "block";
+  message.textContent = t("login");
+  return;
+ }
+
+ loadFavorites();
+});
+
+/* REFRESH LANGUAGE WHEN SETTINGS CHANGE */
+
+window.addEventListener("storage",event=>{
+ if(event.key === "myDeliveryLanguage"){
+  applyLanguage();
+ }
+});
+
+</script>
+
+<script type="module" src="maintenance.js"></script>
+
+</body>
+</html>

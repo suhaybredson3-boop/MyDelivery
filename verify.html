@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="so" dir="ltr" data-theme="system">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#168b45">
+<meta name="description" content="MY DELIVERY Email Verification">
+<title>Verify Email — MY DELIVERY</title>
+
+<!-- Isla nidaamka theme-ka ee index.html -->
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js" defer></script>
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+:root{
+ --brand:#168b45;
+ --brand-dark:#116b36;
+}
+
+body{
+ margin:0;
+ min-height:100vh;
+ padding:22px 15px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-family:Arial,sans-serif;
+ background:var(--bg,#f3faf5);
+ color:var(--text,#17251c);
+ transition:background .3s ease,color .3s ease;
+}
+
+.container{
+ width:100%;
+ max-width:420px;
+ animation:pageEnter .55s ease both;
+}
+
+@keyframes pageEnter{
+ from{opacity:0;transform:translateY(18px)}
+ to{opacity:1;transform:translateY(0)}
+}
+
+.card{
+ width:100%;
+ padding:27px 22px;
+ text-align:center;
+ background:var(--card,#fff);
+ border:1px solid var(--border,#dce9df);
+ border-radius:22px;
+ box-shadow:0 12px 35px #0000000b;
+ transition:background .3s ease,border .3s ease;
+}
+
+.logo{
+ width:88px;
+ height:88px;
+ margin:0 auto 19px;
+ overflow:hidden;
+ border-radius:20px;
+ background:var(--brand);
+ box-shadow:0 7px 20px #168b4525;
+ animation:logoEnter .65s ease both;
+}
+
+.logo img{
+ width:100%;
+ height:100%;
+ display:block;
+ object-fit:cover;
+}
+
+@keyframes logoEnter{
+ from{opacity:0;transform:scale(.8)}
+ to{opacity:1;transform:scale(1)}
+}
+
+h1{
+ margin:0 0 10px;
+ color:var(--brand);
+ font-size:23px;
+ font-weight:900;
+ animation:contentEnter .5s .08s both;
+}
+
+.subtitle{
+ margin:0 0 20px;
+ color:var(--muted,#718078);
+ font-size:13px;
+ line-height:1.8;
+ animation:contentEnter .5s .13s both;
+}
+
+@keyframes contentEnter{
+ from{opacity:0;transform:translateY(10px)}
+ to{opacity:1;transform:translateY(0)}
+}
+
+.email-box{
+ margin:0 0 20px;
+ padding:13px 12px;
+ border:1px solid var(--border,#dce9df);
+ border-radius:13px;
+ background:var(--bg,#f3faf5);
+ color:var(--text,#17251c);
+ font-size:14px;
+ font-weight:800;
+ overflow-wrap:anywhere;
+ animation:contentEnter .5s .18s both;
+}
+
+.email-label{
+ display:block;
+ margin-bottom:5px;
+ color:var(--muted,#718078);
+ font-size:11px;
+ font-weight:600;
+}
+
+.btn{
+ display:block;
+ width:100%;
+ min-height:49px;
+ margin:0 0 11px;
+ padding:13px 15px;
+ border:1px solid var(--brand);
+ border-radius:13px;
+ background:var(--brand);
+ color:#fff;
+ font-size:14px;
+ font-weight:900;
+ cursor:pointer;
+ box-shadow:0 5px 14px #168b4525;
+ transition:transform .2s ease,background .2s ease,box-shadow .2s ease;
+}
+
+.btn:active{
+ transform:scale(.97);
+ box-shadow:none;
+}
+
+.btn.alt{
+ background:transparent;
+ color:var(--brand);
+ box-shadow:none;
+}
+
+.btn:disabled{
+ opacity:.55;
+ cursor:not-allowed;
+ transform:none;
+}
+
+.msg{
+ display:none;
+ margin-top:13px;
+ padding:12px;
+ border-radius:11px;
+ background:#ffe9e9;
+ color:#a32323;
+ font-size:13px;
+ line-height:1.7;
+ overflow-wrap:anywhere;
+ animation:messageEnter .3s ease;
+}
+
+.msg.show{display:block}
+
+.msg.ok{
+ background:#e5f7eb;
+ color:#176b36;
+}
+
+@keyframes messageEnter{
+ from{opacity:0;transform:translateY(-6px)}
+ to{opacity:1;transform:translateY(0)}
+}
+
+.foot{
+ margin-top:20px;
+ font-size:13px;
+ color:var(--muted,#718078);
+}
+
+.foot a{
+ color:var(--brand);
+ font-weight:800;
+ text-decoration:none;
+}
+
+.brand-footer{
+ margin-top:17px;
+ color:var(--muted,#718078);
+ font-size:11px;
+}
+
+.brand-footer strong{color:var(--brand)}
+
+[dir="rtl"] .foot a{
+ display:inline-block;
+}
+
+@media(max-width:360px){
+ .card{padding:23px 16px}
+ h1{font-size:21px}
+}
+
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{
+  animation-duration:.01ms!important;
+  animation-iteration-count:1!important;
+  transition-duration:.01ms!important;
+ }
+}
+</style>
+</head>
+
+<body>
+
+<main class="container">
+
+ <section class="card">
+
+  <div class="logo">
+   <img src="logo.png" alt="MY DELIVERY">
+  </div>
+
+  <h1 id="title">Xaqiiji email-kaaga</h1>
+
+  <p class="subtitle" id="subtitle">
+   Waxaan kuu dirnay email xaqiijin ah.
+   Fadlan hubi email-kaaga.
+  </p>
+
+  <div class="email-box">
+   <span class="email-label" id="emailLabel">Email-kaaga</span>
+   <div id="emailDisplay">...</div>
+  </div>
+
+  <button class="btn" id="checkBtn" type="button">
+   Xaqiiji hadda
+  </button>
+
+  <button class="btn alt" id="resendBtn" type="button" disabled>
+   Dir mar kale (60s)
+  </button>
+
+  <div class="msg" id="msg" role="status" aria-live="polite"></div>
+
+  <div class="foot">
+   <a href="login.html" id="backLink">← Ku noqo login</a>
+  </div>
+
+  <div class="brand-footer">
+   MY DELIVERY — <strong>Delivery Made Easy.</strong>
+  </div>
+
+ </section>
+
+</main>
+
+<script type="module">
+import {auth} from "./firebase.js";
+
+import {
+ onAuthStateChanged,
+ sendEmailVerification
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+
+const $=id=>document.getElementById(id);
+
+const LANGUAGE_KEY="myDeliveryLanguage";
+
+/* Luqadaha wadajirka ah ee website-ka */
+const translations={
+
+ so:{
+  title:"Xaqiiji email-kaaga",
+  subtitle:"Waxaan kuu dirnay email xaqiijin ah. Fadlan hubi email-kaaga.",
+  emailLabel:"Email-kaaga",
+  check:"Xaqiiji hadda",
+  resend:"Dir mar kale",
+  resendWait:s=>`Dir mar kale (${s}s)`,
+  checking:"Waa la hubinayaa...",
+  sending:"Email-ka waa la dirayaa...",
+  ok:"Email-kaaga waa la xaqiijiyay. Waa lagu gudbinayaa...",
+  sent:"Email xaqiijin cusub ayaa laguu diray.",
+  notVerified:"Email-ka weli lama xaqiijin. Fadlan hubi inbox-kaaga.",
+  noUser:"Fadlan marka hore gal account-kaaga.",
+  tooMany:"Codsiyo badan ayaa la diray. Sug wax yar kadib isku day.",
+  network:"Hubi internet-kaaga kadibna mar kale isku day.",
+  error:"Wax qalad ah ayaa dhacay. Fadlan mar kale isku day.",
+  back:"← Ku noqo login",
+  pageTitle:"Xaqiiji Email — MY DELIVERY"
+ },
+
+ en:{
+  title:"Verify your email",
+  subtitle:"We sent you a verification email. Please check your inbox.",
+  emailLabel:"Your email",
+  check:"Check now",
+  resend:"Resend email",
+  resendWait:s=>`Resend email (${s}s)`,
+  checking:"Checking...",
+  sending:"Sending email...",
+  ok:"Your email is verified. Redirecting...",
+  sent:"A new verification email has been sent.",
+  notVerified:"Your email is not verified yet. Please check your inbox.",
+  noUser:"Please sign in to your account first.",
+  tooMany:"Too many requests. Please wait and try again.",
+  network:"Check your internet connection and try again.",
+  error:"Something went wrong. Please try again.",
+  back:"← Back to login",
+  pageTitle:"Verify Email — MY DELIVERY"
+ },
+
+ ar:{
+  title:"تحقق من بريدك الإلكتروني",
+  subtitle:"أرسلنا إليك رسالة تحقق. يرجى مراجعة بريدك الإلكتروني.",
+  emailLabel:"بريدك الإلكتروني",
+  check:"تحقق الآن",
+  resend:"إعادة إرسال الرسالة",
+  resendWait:s=>`إعادة الإرسال (${s} ثانية)`,
+  checking:"جارٍ التحقق...",
+  sending:"جارٍ إرسال الرسالة...",
+  ok:"تم تأكيد بريدك الإلكتروني. جارٍ التحويل...",
+  sent:"تم إرسال رسالة تحقق جديدة.",
+  notVerified:"لم يتم تأكيد بريدك الإلكتروني بعد. تحقق من صندوق الوارد.",
+  noUser:"يرجى تسجيل الدخول إلى حسابك أولاً.",
+  tooMany:"طلبات كثيرة. يرجى الانتظار والمحاولة مرة أخرى.",
+  network:"تحقق من اتصال الإنترنت وحاول مرة أخرى.",
+  error:"حدث خطأ. يرجى المحاولة مرة أخرى.",
+  back:"العودة إلى تسجيل الدخول ←",
+  pageTitle:"تأكيد البريد — MY DELIVERY"
+ }
+};
+
+function getLanguage(){
+ const saved=localStorage.getItem(LANGUAGE_KEY)||"so";
+ return translations[saved]?saved:"so";
+}
+
+let language=getLanguage();
+let user=null;
+let seconds=60;
+let timer=null;
+let checking=false;
+let sending=false;
+let verified=false;
+
+function t(key){
+ return translations[language][key]||key;
+}
+
+/* Cusboonaysii luqadda iyo RTL */
+function applyLanguage(){
+ language=getLanguage();
+
+ document.documentElement.lang=language;
+ document.documentElement.dir=language==="ar"?"rtl":"ltr";
+
+ $("title").textContent=t("title");
+ $("subtitle").textContent=t("subtitle");
+ $("emailLabel").textContent=t("emailLabel");
+ $("checkBtn").textContent=t("check");
+ $("backLink").textContent=t("back");
+
+ $("resendBtn").textContent=
+  seconds>0?t("resendWait")(seconds):t("resend");
+
+ document.title=t("pageTitle");
+}
+
+/* La soco haddii luqadda meel kale laga beddelo */
+window.addEventListener("storage",event=>{
+ if(event.key===LANGUAGE_KEY){
+  applyLanguage();
+ }
+});
+
+window.addEventListener("pageshow",applyLanguage);
+
+/* Fariimaha */
+function showMessage(text,success=false){
+ $("msg").textContent=text;
+ $("msg").className=success?"msg show ok":"msg show";
+}
+
+function clearMessage(){
+ $("msg").textContent="";
+ $("msg").className="msg";
+}
+
+/* Tirinta 60 ilbiriqsi */
+function updateCountdown(){
+ $("resendBtn").textContent=
+  seconds>0?t("resendWait")(seconds):t("resend");
+
+ $("resendBtn").disabled=seconds>0||sending||verified;
+}
+
+function startCountdown(){
+ clearInterval(timer);
+ seconds=60;
+ updateCountdown();
+
+ timer=setInterval(()=>{
+  seconds--;
+  updateCountdown();
+
+  if(seconds<=0){
+   clearInterval(timer);
+   timer=null;
+  }
+ },1000);
+}
+
+/* Qaladadka Firebase */
+function errorMessage(error){
+ if(error.code==="auth/too-many-requests"){
+  return t("tooMany");
+ }
+
+ if(error.code==="auth/network-request-failed"){
+  return t("network");
+ }
+
+ return t("error");
+}
+
+/* Gudub Home marka email la xaqiijiyo */
+function goHome(){
+ if(verified)return;
+
+ verified=true;
+ clearInterval(timer);
+
+ $("checkBtn").disabled=true;
+ $("resendBtn").disabled=true;
+
+ showMessage(t("ok"),true);
+
+ setTimeout(()=>{
+  window.location.replace("home.html");
+ },1200);
+}
+
+/* Hubi account-ka hadda jira */
+onAuthStateChanged(auth,async currentUser=>{
+ user=currentUser;
+
+ if(!user){
+  window.location.replace("login.html");
+  return;
+ }
+
+ $("emailDisplay").textContent=user.email||"";
+
+ try{
+  await user.reload();
+  user=auth.currentUser;
+
+  if(user&&user.emailVerified){
+   goHome();
+  }
+ }catch(error){
+  console.error("Verification check:",error);
+  showMessage(errorMessage(error));
+ }
+});
+
+/* Button: Xaqiiji hadda */
+$("checkBtn").addEventListener("click",async()=>{
+ if(checking||verified)return;
+
+ if(!user){
+  showMessage(t("noUser"));
+  return;
+ }
+
+ checking=true;
+ $("checkBtn").disabled=true;
+ $("checkBtn").textContent=t("checking");
+ clearMessage();
+
+ try{
+  await user.reload();
+  user=auth.currentUser;
+
+  if(user&&user.emailVerified){
+   goHome();
+  }else{
+   showMessage(t("notVerified"));
+  }
+
+ }catch(error){
+  console.error("Check email:",error);
+  showMessage(errorMessage(error));
+
+ }finally{
+  checking=false;
+
+  if(!verified){
+   $("checkBtn").disabled=false;
+   $("checkBtn").textContent=t("check");
+  }
+ }
+});
+
+/* Button: Dib u dir email */
+$("resendBtn").addEventListener("click",async()=>{
+ if(sending||seconds>0||verified)return;
+
+ if(!user){
+  showMessage(t("noUser"));
+  return;
+ }
+
+ sending=true;
+ $("resendBtn").disabled=true;
+ $("resendBtn").textContent=t("sending");
+ clearMessage();
+
+ try{
+  await user.reload();
+  user=auth.currentUser;
+
+  if(user&&user.emailVerified){
+   goHome();
+   return;
+  }
+
+  await sendEmailVerification(user);
+
+  showMessage(t("sent"),true);
+  startCountdown();
+
+ }catch(error){
+  console.error("Resend verification:",error);
+  showMessage(errorMessage(error));
+
+  // Ka ilaali codsiyada badan
+  startCountdown();
+
+ }finally{
+  sending=false;
+
+  if(!verified){
+   updateCountdown();
+  }
+ }
+});
+
+/* Bilow */
+applyLanguage();
+startCountdown();
+
+</script>
+</body>
+</html>

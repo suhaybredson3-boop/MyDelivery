@@ -1,0 +1,1091 @@
+
+<!DOCTYPE html>
+<html lang="so" dir="ltr" data-theme="system">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#168b45">
+<meta name="description" content="Manage your seller orders on MY DELIVERY.">
+<title>Seller Orders — MY DELIVERY</title>
+
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js" defer></script>
+
+<style>
+:root{
+ --green:#168b45;
+ --green-dark:#106c36;
+ --bg:#f4f7f5;
+ --card:#fff;
+ --text:#17251c;
+ --muted:#78857d;
+ --border:#e6ece8;
+ --shadow:0 8px 28px rgba(0,0,0,.055);
+}
+
+*{
+ box-sizing:border-box;
+ -webkit-tap-highlight-color:transparent;
+}
+
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:Arial,Helvetica,sans-serif;
+ transition:background .25s,color .25s;
+}
+
+html[data-theme="dark"]{
+ --bg:#101713;
+ --card:#19231d;
+ --text:#edf5ef;
+ --muted:#a0afa5;
+ --border:#2b3930;
+ --shadow:0 8px 28px rgba(0,0,0,.2);
+}
+
+button{
+ font:inherit;
+ cursor:pointer;
+}
+
+.topbar{
+ position:sticky;
+ top:0;
+ z-index:100;
+ height:65px;
+ background:var(--green);
+ color:white;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:0 16px;
+ box-shadow:0 4px 18px rgba(0,0,0,.12);
+}
+
+.top-icon{
+ width:42px;
+ height:42px;
+ display:grid;
+ place-items:center;
+ border:0;
+ border-radius:13px;
+ background:rgba(255,255,255,.14);
+ color:white;
+ transition:transform .2s,background .2s;
+}
+
+.top-icon:active{
+ transform:scale(.9);
+ background:rgba(255,255,255,.25);
+}
+
+.top-icon svg{
+ width:21px;
+ height:21px;
+}
+
+.brand{
+ display:flex;
+ align-items:center;
+ gap:9px;
+ font-size:17px;
+ font-weight:900;
+ letter-spacing:.3px;
+}
+
+.brand-mark{
+ width:32px;
+ height:32px;
+ display:grid;
+ place-items:center;
+ border-radius:10px;
+ background:white;
+ color:var(--green);
+}
+
+.brand-mark svg{
+ width:21px;
+ height:21px;
+}
+
+main{
+ width:100%;
+ max-width:760px;
+ margin:auto;
+ padding:22px 15px 100px;
+}
+
+.heading{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ margin-bottom:20px;
+ animation:fadeUp .45s ease both;
+}
+
+.heading h1{
+ margin:0;
+ font-size:23px;
+ font-weight:900;
+}
+
+.heading p{
+ margin:6px 0 0;
+ color:var(--muted);
+ font-size:13px;
+}
+
+.refresh{
+ border:0;
+ background:var(--green);
+ color:white;
+ min-width:43px;
+ height:43px;
+ border-radius:13px;
+ display:grid;
+ place-items:center;
+ box-shadow:0 5px 13px rgba(22,139,69,.2);
+ transition:transform .2s;
+}
+
+.refresh:active{
+ transform:rotate(-35deg) scale(.92);
+}
+
+.refresh svg{
+ width:20px;
+ height:20px;
+}
+
+.status-card{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:15px;
+ background:var(--card);
+ border:1px solid var(--border);
+ border-radius:17px;
+ box-shadow:var(--shadow);
+ margin-bottom:17px;
+ animation:fadeUp .5s ease both;
+}
+
+.status-icon{
+ width:43px;
+ height:43px;
+ border-radius:13px;
+ display:grid;
+ place-items:center;
+ background:rgba(22,139,69,.11);
+ color:var(--green);
+ flex-shrink:0;
+}
+
+.status-icon svg{
+ width:23px;
+ height:23px;
+}
+
+.status-card strong{
+ display:block;
+ font-size:14px;
+}
+
+.status-card small{
+ display:block;
+ margin-top:5px;
+ color:var(--muted);
+ font-size:12px;
+}
+
+#loading{
+ padding:35px 15px;
+ text-align:center;
+ color:var(--muted);
+ font-size:14px;
+}
+
+.spinner{
+ width:30px;
+ height:30px;
+ border:3px solid var(--border);
+ border-top-color:var(--green);
+ border-radius:50%;
+ margin:0 auto 12px;
+ animation:spin .8s linear infinite;
+}
+
+#ordersList{
+ display:grid;
+ gap:15px;
+}
+
+.order-card{
+ background:var(--card);
+ border:1px solid var(--border);
+ border-radius:18px;
+ padding:16px;
+ box-shadow:var(--shadow);
+ animation:fadeUp .4s ease both;
+ overflow:hidden;
+}
+
+.order-head{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+ padding-bottom:13px;
+ border-bottom:1px solid var(--border);
+}
+
+.order-number{
+ font-size:14px;
+ font-weight:900;
+}
+
+.order-date{
+ color:var(--muted);
+ font-size:11px;
+ margin-top:5px;
+}
+
+.status-badge{
+ padding:7px 11px;
+ border-radius:30px;
+ background:#fff3d7;
+ color:#946200;
+ font-size:11px;
+ font-weight:800;
+ white-space:nowrap;
+}
+
+.status-badge.confirmed{
+ background:#e0f5e8;
+ color:#13733b;
+}
+
+.status-badge.other{
+ background:rgba(120,133,125,.13);
+ color:var(--muted);
+}
+
+.product-row{
+ display:flex;
+ gap:12px;
+ padding:14px 0;
+ border-bottom:1px solid var(--border);
+}
+
+.product-image{
+ width:66px;
+ height:66px;
+ border-radius:12px;
+ object-fit:cover;
+ background:var(--bg);
+ flex-shrink:0;
+}
+
+.product-info{
+ flex:1;
+ min-width:0;
+}
+
+.product-info strong{
+ display:block;
+ font-size:13px;
+ line-height:1.5;
+ overflow-wrap:anywhere;
+}
+
+.product-info small{
+ display:block;
+ color:var(--muted);
+ margin-top:6px;
+ font-size:12px;
+}
+
+.product-price{
+ font-size:13px;
+ font-weight:900;
+ margin-top:7px;
+}
+
+.customer-box{
+ background:var(--bg);
+ border-radius:13px;
+ padding:13px;
+ margin-top:14px;
+}
+
+.customer-title{
+ font-size:12px;
+ font-weight:900;
+ margin-bottom:10px;
+}
+
+.customer-line{
+ display:flex;
+ align-items:flex-start;
+ gap:9px;
+ margin:8px 0;
+ color:var(--muted);
+ font-size:12px;
+ line-height:1.5;
+ overflow-wrap:anywhere;
+}
+
+.customer-line svg{
+ width:16px;
+ height:16px;
+ color:var(--green);
+ flex-shrink:0;
+}
+
+.order-total{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+ margin-top:15px;
+ font-size:13px;
+ font-weight:800;
+}
+
+.order-total strong{
+ color:var(--green);
+ font-size:17px;
+}
+
+.confirm-btn{
+ width:100%;
+ border:0;
+ background:var(--green);
+ color:white;
+ border-radius:12px;
+ padding:13px;
+ margin-top:15px;
+ font-weight:800;
+ transition:background .2s,transform .2s;
+}
+
+.confirm-btn:active{
+ transform:scale(.98);
+}
+
+.confirm-btn:disabled{
+ opacity:.55;
+ cursor:not-allowed;
+}
+
+.empty{
+ display:none;
+ text-align:center;
+ background:var(--card);
+ border:1px solid var(--border);
+ border-radius:18px;
+ padding:35px 20px;
+ animation:fadeUp .4s ease;
+}
+
+.empty-icon{
+ width:65px;
+ height:65px;
+ border-radius:20px;
+ margin:0 auto 14px;
+ display:grid;
+ place-items:center;
+ background:rgba(22,139,69,.1);
+ color:var(--green);
+}
+
+.empty-icon svg{
+ width:32px;
+ height:32px;
+}
+
+.empty h3{
+ margin:0;
+ font-size:16px;
+}
+
+.empty p{
+ color:var(--muted);
+ font-size:13px;
+ line-height:1.6;
+}
+
+.bottom-nav{
+ position:fixed;
+ z-index:90;
+ bottom:0;
+ left:0;
+ right:0;
+ height:68px;
+ background:var(--card);
+ border-top:1px solid var(--border);
+ display:flex;
+ justify-content:space-around;
+ align-items:center;
+ padding-bottom:env(safe-area-inset-bottom);
+}
+
+.nav-item{
+ border:0;
+ background:none;
+ color:var(--muted);
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:5px;
+ font-size:10px;
+ font-weight:700;
+ min-width:65px;
+ transition:color .2s,transform .2s;
+}
+
+.nav-item svg{
+ width:21px;
+ height:21px;
+}
+
+.nav-item:active{
+ transform:scale(.9);
+}
+
+.nav-item.active{
+ color:var(--green);
+}
+
+.toast{
+ position:fixed;
+ z-index:300;
+ left:50%;
+ bottom:85px;
+ transform:translate(-50%,20px);
+ opacity:0;
+ pointer-events:none;
+ background:#17251c;
+ color:white;
+ padding:12px 17px;
+ border-radius:12px;
+ font-size:12px;
+ box-shadow:0 8px 25px rgba(0,0,0,.2);
+ transition:.25s;
+ max-width:90%;
+ text-align:center;
+}
+
+.toast.show{
+ opacity:1;
+ transform:translate(-50%,0);
+}
+
+.maintenance{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:999999;
+ background:var(--bg);
+ align-items:center;
+ justify-content:center;
+ padding:25px;
+ text-align:center;
+}
+
+.maintenance-box{
+ max-width:340px;
+ background:var(--card);
+ border:1px solid var(--border);
+ border-radius:20px;
+ padding:28px 20px;
+ box-shadow:var(--shadow);
+}
+
+.maintenance-box svg{
+ width:48px;
+ height:48px;
+ color:var(--green);
+}
+
+.maintenance-box h2{
+ font-size:20px;
+}
+
+.maintenance-box p{
+ color:var(--muted);
+ font-size:13px;
+ line-height:1.7;
+}
+
+@keyframes spin{
+ to{transform:rotate(360deg)}
+}
+
+@keyframes fadeUp{
+ from{opacity:0;transform:translateY(13px)}
+ to{opacity:1;transform:translateY(0)}
+}
+
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{
+  animation-duration:.01ms!important;
+  transition-duration:.01ms!important;
+ }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+ <button class="top-icon" id="homeBtn" aria-label="Home">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+   <path d="M15 18l-6-6 6-6"/>
+   <path d="M9 12h12"/>
+  </svg>
+ </button>
+
+ <div class="brand">
+  <span class="brand-mark">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M3 7h11v11H3z"/>
+    <path d="M14 11h4l3 3v4h-7z"/>
+    <circle cx="7.5" cy="19" r="1.5"/>
+    <circle cx="17.5" cy="19" r="1.5"/>
+   </svg>
+  </span>
+  MY DELIVERY
+ </div>
+
+ <button class="top-icon" id="profileBtn" aria-label="Profile">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+   <circle cx="12" cy="8" r="4"/>
+   <path d="M4 21a8 8 0 0 1 16 0"/>
+  </svg>
+ </button>
+</header>
+
+<main>
+
+ <div class="heading">
+  <div>
+   <h1 data-i18n="title">Seller Orders</h1>
+   <p data-i18n="subtitle">Maamul dalabyada alaabtaada</p>
+  </div>
+
+  <button class="refresh" id="refreshBtn" aria-label="Refresh">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M20 7v5h-5"/>
+    <path d="M4 17v-5h5"/>
+    <path d="M5.6 9a7 7 0 0 1 11.6-2L20 12"/>
+    <path d="M18.4 15a7 7 0 0 1-11.6 2L4 12"/>
+   </svg>
+  </button>
+ </div>
+
+ <div class="status-card">
+  <div class="status-icon">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M3 7h18v14H3z"/>
+    <path d="M3 7l2-4h14l2 4"/>
+    <path d="M8 11h8"/>
+   </svg>
+  </div>
+  <div>
+   <strong data-i18n="manage">Your orders</strong>
+   <small data-i18n="manageDesc">Dalabyada alaabtaada ayaa halkan ka muuqanaya.</small>
+  </div>
+ </div>
+
+ <div id="loading">
+  <div class="spinner"></div>
+  <span data-i18n="loading">Loading orders...</span>
+ </div>
+
+ <div id="ordersList"></div>
+
+ <div class="empty" id="emptyState">
+  <div class="empty-icon">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+    <path d="M3 7h18v14H3z"/>
+    <path d="M3 7l2-4h14l2 4"/>
+    <path d="M8 11h8"/>
+   </svg>
+  </div>
+  <h3 data-i18n="emptyTitle">No orders yet</h3>
+  <p data-i18n="emptyDesc">Marka macmiil dalbado alaabtaada, dalabku halkan ayuu ka soo muuqan doonaa.</p>
+ </div>
+
+</main>
+
+<nav class="bottom-nav">
+ <button class="nav-item" id="navHome">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+   <path d="M3 10.5L12 3l9 7.5V21h-6v-7H9v7H3z"/>
+  </svg>
+  <span data-i18n="home">Home</span>
+ </button>
+
+ <button class="nav-item" id="navCart">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+   <path d="M3 3h2l2.5 12h11L21 7H6"/>
+   <circle cx="9" cy="20" r="1"/>
+   <circle cx="18" cy="20" r="1"/>
+  </svg>
+  <span data-i18n="cart">Cart</span>
+ </button>
+
+ <button class="nav-item active" id="navProfile">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+   <circle cx="12" cy="8" r="4"/>
+   <path d="M4 21a8 8 0 0 1 16 0"/>
+  </svg>
+  <span data-i18n="profile">Profile</span>
+ </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<div class="maintenance" id="maintenance">
+ <div class="maintenance-box">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+   <path d="M12 3L2.5 20h19z"/>
+   <path d="M12 9v5"/>
+   <path d="M12 17h.01"/>
+  </svg>
+  <h2 data-i18n="maintenanceTitle">Website temporarily unavailable</h2>
+  <p data-i18n="maintenanceDesc">MY DELIVERY is temporarily under maintenance. Please try again later.</p>
+ </div>
+</div>
+
+<script type="module">
+import { auth, db } from "./firebase.js";
+
+import {
+ onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+
+import {
+ collection,
+ query,
+ where,
+ onSnapshot,
+ doc,
+ getDoc,
+ updateDoc,
+ serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+
+let me = null;
+let ordersUnsubscribe = null;
+let settingsUnsubscribe = null;
+let language = "so";
+let orderCache = [];
+
+const translations = {
+ so:{
+  title:"Seller Orders",
+  subtitle:"Maamul dalabyada alaabtaada",
+  manage:"Dalabyadaada",
+  manageDesc:"Dalabyada alaabtaada ayaa halkan ka muuqanaya.",
+  loading:"Dalabyada waa la soo rarayaa...",
+  emptyTitle:"Weli dalab ma jiro",
+  emptyDesc:"Marka macmiil dalbado alaabtaada, dalabku halkan ayuu ka soo muuqan doonaa.",
+  home:"Home",
+  cart:"Cart",
+  profile:"Profile",
+  customer:"Macluumaadka macmiilka",
+  name:"Magaca",
+  phone:"Telefoon",
+  address:"Cinwaanka",
+  quantity:"Tirada",
+  confirm:"Xaqiiji dalabka",
+  confirmed:"La xaqiijiyey",
+  pending:"Sugaya",
+  total:"Wadartaada",
+  success:"Dalabka waa la xaqiijiyey.",
+  error:"Waxbaa khaldamay. Mar kale isku day.",
+  maintenanceTitle:"Website-ku si ku-meel-gaar ah ayuu u xiran yahay",
+  maintenanceDesc:"MY DELIVERY dayactir ayuu ku jiraa. Fadlan mar dambe isku day.",
+  noInfo:"Lama hayo",
+  order:"Dalab",
+  other:"Xaalad kale",
+  confirmQuestion:"Ma xaqiijinaysaa dalabkan?"
+ },
+ en:{
+  title:"Seller Orders",
+  subtitle:"Manage orders for your products",
+  manage:"Your orders",
+  manageDesc:"Orders for your products will appear here.",
+  loading:"Loading orders...",
+  emptyTitle:"No orders yet",
+  emptyDesc:"When a customer orders your products, the order will appear here.",
+  home:"Home",
+  cart:"Cart",
+  profile:"Profile",
+  customer:"Customer information",
+  name:"Name",
+  phone:"Phone",
+  address:"Address",
+  quantity:"Quantity",
+  confirm:"Confirm order",
+  confirmed:"Confirmed",
+  pending:"Pending",
+  total:"Your subtotal",
+  success:"Order confirmed successfully.",
+  error:"Something went wrong. Please try again.",
+  maintenanceTitle:"Website temporarily unavailable",
+  maintenanceDesc:"MY DELIVERY is temporarily under maintenance. Please try again later.",
+  noInfo:"Not available",
+  order:"Order",
+  other:"Other status",
+  confirmQuestion:"Do you want to confirm this order?"
+ },
+ ar:{
+  title:"طلبات البائع",
+  subtitle:"إدارة طلبات منتجاتك",
+  manage:"طلباتك",
+  manageDesc:"ستظهر طلبات منتجاتك هنا.",
+  loading:"جارٍ تحميل الطلبات...",
+  emptyTitle:"لا توجد طلبات بعد",
+  emptyDesc:"عندما يطلب العميل منتجاتك، سيظهر الطلب هنا.",
+  home:"الرئيسية",
+  cart:"السلة",
+  profile:"الملف الشخصي",
+  customer:"معلومات العميل",
+  name:"الاسم",
+  phone:"الهاتف",
+  address:"العنوان",
+  quantity:"الكمية",
+  confirm:"تأكيد الطلب",
+  confirmed:"تم التأكيد",
+  pending:"قيد الانتظار",
+  total:"المجموع الخاص بك",
+  success:"تم تأكيد الطلب بنجاح.",
+  error:"حدث خطأ. حاول مرة أخرى.",
+  maintenanceTitle:"الموقع غير متاح مؤقتاً",
+  maintenanceDesc:"موقع MY DELIVERY قيد الصيانة. يرجى المحاولة لاحقاً.",
+  noInfo:"غير متوفر",
+  order:"طلب",
+  other:"حالة أخرى",
+  confirmQuestion:"هل تريد تأكيد هذا الطلب؟"
+ }
+};
+
+function getLanguage(){
+ try{
+  const saved = localStorage.getItem("myDeliveryLanguage");
+  return ["so","en","ar"].includes(saved) ? saved : "so";
+ }catch{
+  return "so";
+ }
+}
+
+function applyLanguage(){
+ language = getLanguage();
+ const t = translations[language];
+
+ document.documentElement.lang = language;
+ document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+
+ document.querySelectorAll("[data-i18n]").forEach(el=>{
+  const key = el.dataset.i18n;
+  if(t[key]) el.textContent = t[key];
+ });
+
+ document.title = t.title + " — MY DELIVERY";
+}
+
+applyLanguage();
+
+window.addEventListener("storage",e=>{
+ if(e.key === "myDeliveryLanguage") applyLanguage();
+});
+
+window.addEventListener("pageshow",applyLanguage);
+
+function toast(message){
+ const el = $("toast");
+ el.textContent = message;
+ el.classList.add("show");
+ setTimeout(()=>el.classList.remove("show"),2600);
+}
+
+function money(value){
+ const number = Number(value || 0);
+ return number.toLocaleString() ;
+}
+
+function safe(value){
+ return String(value ?? "")
+ .replaceAll("&","&amp;")
+ .replaceAll("<","&lt;")
+ .replaceAll(">","&gt;")
+ .replaceAll('"',"&quot;")
+ .replaceAll("'","&#039;");
+}
+
+function getText(key){
+ return translations[language][key] || key;
+}
+
+function statusInfo(status){
+ const value = String(status || "pending").toLowerCase();
+
+ if(value === "confirmed"){
+  return {text:getText("confirmed"),className:"confirmed"};
+ }
+
+ if(value === "pending"){
+  return {text:getText("pending"),className:""};
+ }
+
+ return {text:getText("other"),className:"other"};
+}
+
+function renderOrders(orders){
+ const list = $("ordersList");
+ list.innerHTML = "";
+
+ $("loading").style.display = "none";
+ $("emptyState").style.display = orders.length ? "none" : "block";
+
+ orders.forEach((order,index)=>{
+  const items = (order.items || []).filter(item=>
+   item && item.sellerId === me.uid
+  );
+
+  if(!items.length) return;
+
+  const status = statusInfo(order.status);
+
+  let subtotal = 0;
+
+  const productsHTML = items.map(item=>{
+   const price = Number(item.price || 0);
+   const qty = Number(item.quantity || item.qty || 1);
+   subtotal += price * qty;
+
+   return `
+    <div class="product-row">
+     <img class="product-image"
+      src="${safe(item.image || item.imageUrl || "")}"
+      alt=""
+      onerror="this.style.visibility='hidden'">
+
+     <div class="product-info">
+      <strong>${safe(item.name || item.title || "Product")}</strong>
+      <small>${getText("quantity")}: ${qty}</small>
+      <div class="product-price">${money(price)} × ${qty}</div>
+     </div>
+    </div>
+   `;
+  }).join("");
+
+  const customerName = order.customerName || order.name || order.userName || getText("noInfo");
+  const customerPhone = order.phone || order.customerPhone || getText("noInfo");
+  const customerAddress = order.address || order.deliveryAddress || getText("noInfo");
+
+  const card = document.createElement("article");
+  card.className = "order-card";
+  card.style.animationDelay = `${Math.min(index * 60,300)}ms`;
+
+  card.innerHTML = `
+   <div class="order-head">
+    <div>
+     <div class="order-number">${getText("order")} #${safe(order.id || order.orderNumber || order.orderId || "")}</div>
+     <div class="order-date">${safe(order.createdAt?.toDate?.()?.toLocaleString() || "")}</div>
+    </div>
+    <span class="status-badge ${status.className}">${safe(status.text)}</span>
+   </div>
+
+   ${productsHTML}
+
+   <div class="customer-box">
+    <div class="customer-title">${getText("customer")}</div>
+
+    <div class="customer-line">
+     <span>👤</span>
+     <span>${getText("name")}: ${safe(customerName)}</span>
+    </div>
+
+    <div class="customer-line">
+     <span>☎</span>
+     <span>${getText("phone")}: ${safe(customerPhone)}</span>
+    </div>
+
+    <div class="customer-line">
+     <span>⌖</span>
+     <span>${getText("address")}: ${safe(customerAddress)}</span>
+    </div>
+   </div>
+
+   <div class="order-total">
+    <span>${getText("total")}</span>
+    <strong>${money(subtotal)}</strong>
+   </div>
+
+   ${String(order.status || "pending").toLowerCase() === "pending" ? `
+    <button class="confirm-btn" data-order-id="${safe(order.id)}">
+     ${getText("confirm")}
+    </button>
+   ` : ""}
+  `;
+
+  list.appendChild(card);
+ });
+
+ list.querySelectorAll(".confirm-btn").forEach(button=>{
+  button.addEventListener("click",()=>confirmOrder(button.dataset.orderId,button));
+ });
+}
+
+async function confirmOrder(orderId,button){
+ if(!orderId || !me) return;
+
+ if(!confirm(getText("confirmQuestion"))) return;
+
+ button.disabled = true;
+ button.textContent = "...";
+
+ try{
+  const ref = doc(db,"orders",orderId);
+  const snap = await getDoc(ref);
+
+  if(!snap.exists()) throw new Error("Order not found");
+
+  const order = snap.data();
+
+  const belongsToSeller = (order.items || []).some(item=>
+   item && item.sellerId === me.uid
+  );
+
+  if(!belongsToSeller) throw new Error("Not your order");
+
+  await updateDoc(ref,{
+   status:"confirmed",
+   updatedAt:serverTimestamp()
+  });
+
+  toast(getText("success"));
+
+ }catch(error){
+  console.error(error);
+  toast(getText("error"));
+  button.disabled = false;
+  button.textContent = getText("confirm");
+ }
+}
+
+function listenOrders(){
+ if(ordersUnsubscribe) ordersUnsubscribe();
+
+ $("loading").style.display = "block";
+ $("ordersList").innerHTML = "";
+ $("emptyState").style.display = "none";
+
+ const q = query(
+  collection(db,"orders"),
+  where("sellerIds","array-contains",me.uid)
+ );
+
+ ordersUnsubscribe = onSnapshot(q,snapshot=>{
+  orderCache = snapshot.docs.map(d=>({
+   id:d.id,
+   ...d.data()
+  }));
+
+  renderOrders(orderCache);
+
+ },error=>{
+  console.error("Orders error:",error);
+  $("loading").style.display = "none";
+  toast(getText("error"));
+ });
+}
+
+function listenMaintenance(){
+ const ref = doc(db,"systemSettings","global");
+
+ settingsUnsubscribe = onSnapshot(ref,snap=>{
+  if(snap.exists() && snap.data().websiteEnabled === false){
+   $("maintenance").style.display = "flex";
+  }else{
+   $("maintenance").style.display = "none";
+  }
+ },error=>{
+  console.error("Maintenance check:",error);
+ });
+}
+
+onAuthStateChanged(auth,async user=>{
+ if(!user){
+  location.replace("login.html");
+  return;
+ }
+
+ me = user;
+
+ try{
+  const userSnap = await getDoc(doc(db,"users",user.uid));
+
+  if(!userSnap.exists()){
+   location.replace("home.html");
+   return;
+  }
+
+  const data = userSnap.data();
+  const role = data.role || data.accountType;
+
+  if(role !== "seller"){
+   location.replace("home.html");
+   return;
+  }
+
+  listenOrders();
+  listenMaintenance();
+
+ }catch(error){
+  console.error(error);
+  toast(getText("error"));
+ }
+});
+
+$("refreshBtn").addEventListener("click",()=>{
+ if(me) listenOrders();
+});
+
+$("homeBtn").addEventListener("click",()=>{
+ location.href = "home.html";
+});
+
+$("navHome").addEventListener("click",()=>{
+ location.href = "home.html";
+});
+
+$("navCart").addEventListener("click",()=>{
+ location.href = "cart.html";
+});
+
+$("profileBtn").addEventListener("click",()=>{
+ location.href = "profile.html";
+});
+
+$("navProfile").addEventListener("click",()=>{
+ location.href = "profile.html";
+});
+
+window.addEventListener("beforeunload",()=>{
+ if(ordersUnsubscribe) ordersUnsubscribe();
+ if(settingsUnsubscribe) settingsUnsubscribe();
+});
+</script>
+
+</body>
+</html>

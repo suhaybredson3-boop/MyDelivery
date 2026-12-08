@@ -1,0 +1,1824 @@
+
+<!DOCTYPE html>
+<html lang="so" dir="ltr" data-theme="system">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#168b45">
+<title>Admin Dashboard — MY DELIVERY</title>
+
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js" defer></script>
+
+<style>
+*{box-sizing:border-box}
+:root{
+ --green:#168b45;
+ --green-dark:#106b36;
+ --bg:#f4f7f5;
+ --card:#fff;
+ --text:#17231b;
+ --muted:#748078;
+ --border:#e4ebe6;
+ --danger:#dc3545;
+ --warning:#e5a000;
+ --blue:#2876d2;
+}
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:Arial,sans-serif;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+.topbar{
+ position:sticky;top:0;z-index:100;
+ height:64px;background:var(--card);
+ border-bottom:1px solid var(--border);
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 18px;
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800}
+.brand img{width:38px;height:38px;object-fit:contain}
+.brand small{display:block;color:var(--muted);font-size:10px}
+.top-actions{display:flex;gap:8px;align-items:center}
+.icon-btn{
+ width:40px;height:40px;border:1px solid var(--border);
+ background:var(--card);border-radius:12px;
+ display:grid;place-items:center;color:var(--text);
+}
+.icon{width:19px;height:19px;display:inline-block;vertical-align:middle}
+.icon-lg{width:27px;height:27px}
+.container{max-width:1250px;margin:auto;padding:20px}
+.page-heading{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:12px;flex-wrap:wrap;margin-bottom:20px
+}
+.page-heading h1{font-size:23px;margin:0 0 5px}
+.muted{color:var(--muted);font-size:13px}
+.btn{
+ border:0;border-radius:10px;padding:11px 15px;
+ background:var(--green);color:white;font-weight:700;
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;
+}
+.btn:hover{background:var(--green-dark)}
+.btn-light{background:var(--card);color:var(--text);border:1px solid var(--border)}
+.btn-danger{background:var(--danger)}
+.btn-warning{background:var(--warning);color:#171717}
+.btn-blue{background:var(--blue)}
+.btn-sm{padding:8px 11px;font-size:12px}
+.grid{display:grid;gap:14px}
+.control-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{
+ background:var(--card);border:1px solid var(--border);
+ border-radius:16px;padding:17px;min-width:0;
+}
+.card-title{font-weight:800;font-size:15px;margin-bottom:13px}
+.control-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.control-icon{
+ width:43px;height:43px;border-radius:13px;
+ display:grid;place-items:center;background:#e8f5ed;color:var(--green);
+ flex-shrink:0
+}
+.control-info{flex:1;min-width:0}
+.control-info strong{display:block;font-size:14px;margin-bottom:5px}
+.status{font-size:12px;color:var(--muted)}
+.switch{
+ width:48px;height:27px;border:0;border-radius:30px;
+ background:#aeb8b1;position:relative;flex-shrink:0;
+}
+.switch:after{
+ content:"";position:absolute;width:21px;height:21px;
+ background:white;border-radius:50%;top:3px;left:3px;transition:.2s;
+}
+.switch.active{background:var(--green)}
+.switch.active:after{left:24px}
+.stats-grid{grid-template-columns:repeat(5,minmax(0,1fr));margin:17px 0}
+.stat-card{display:flex;align-items:center;gap:12px}
+.stat-icon{
+ width:42px;height:42px;border-radius:13px;
+ display:grid;place-items:center;background:#e8f5ed;color:var(--green)
+}
+.stat-number{font-size:23px;font-weight:800}
+.stat-label{font-size:12px;color:var(--muted);margin-top:4px}
+.tabs{
+ display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;
+ scrollbar-width:thin;
+}
+.tab{
+ white-space:nowrap;padding:10px 13px;border-radius:10px;
+ background:var(--card);border:1px solid var(--border);
+ color:var(--text);font-weight:700;font-size:13px;
+}
+.tab.active{background:var(--green);color:white;border-color:var(--green)}
+.section{display:none}
+.section.active{display:block}
+.section-head{
+ display:flex;align-items:center;justify-content:space-between;
+ flex-wrap:wrap;gap:10px;margin-bottom:14px
+}
+.section-head h2{font-size:18px;margin:0}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:13px}
+.field{
+ width:100%;padding:11px 12px;border:1px solid var(--border);
+ border-radius:10px;background:var(--card);color:var(--text);
+ outline:none;min-width:0
+}
+.field:focus{border-color:var(--green)}
+.toolbar .field{flex:1;min-width:140px}
+.list{display:grid;gap:10px}
+.item{
+ display:flex;align-items:center;gap:12px;
+ padding:12px;border:1px solid var(--border);
+ border-radius:13px;background:var(--card);min-width:0
+}
+.item-main{flex:1;min-width:0}
+.item-main strong{display:block;font-size:14px;overflow-wrap:anywhere}
+.item-main small{display:block;color:var(--muted);margin-top:5px;font-size:12px}
+.user-avatar{
+ width:45px;height:45px;border-radius:50%;
+ object-fit:cover;background:#e8f5ed;flex-shrink:0
+}
+.user-placeholder{display:grid;place-items:center;color:var(--green)}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.badge{
+ display:inline-block;padding:5px 9px;border-radius:20px;
+ font-size:11px;font-weight:700;background:#e8f5ed;color:var(--green)
+}
+.badge.red{background:#ffebee;color:#c62828}
+.badge.yellow{background:#fff5d9;color:#9a6b00}
+.badge.blue{background:#e8f1ff;color:#245da5}
+.empty{
+ text-align:center;padding:30px 12px;color:var(--muted);
+ background:var(--card);border:1px dashed var(--border);border-radius:13px
+}
+.loading{text-align:center;padding:25px;color:var(--muted)}
+.modal{
+ display:none;position:fixed;inset:0;z-index:500;
+ background:#0008;align-items:center;justify-content:center;padding:15px
+}
+.modal.show{display:flex}
+.modal-box{
+ width:min(600px,100%);max-height:90vh;overflow:auto;
+ background:var(--card);border-radius:17px;padding:18px
+}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.modal-head h3{margin:0}
+.close-btn{border:0;background:transparent;font-size:25px;color:var(--text)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-group{display:grid;gap:6px}
+.form-group.full{grid-column:1/-1}
+.form-group label{font-size:12px;font-weight:700}
+.profile-head{display:flex;align-items:center;gap:13px;margin-bottom:15px}
+.profile-avatar{
+ width:65px;height:65px;border-radius:50%;
+ background:#e8f5ed;color:var(--green);
+ display:grid;place-items:center;flex-shrink:0
+}
+.profile-details{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.detail{
+ padding:11px;background:var(--bg);border-radius:10px;min-width:0
+}
+.detail small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
+.detail strong{font-size:13px;overflow-wrap:anywhere}
+.toast{
+ position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+ background:#17231b;color:white;padding:12px 18px;border-radius:12px;
+ z-index:900;display:none;max-width:90%;font-size:13px
+}
+.toast.show{display:block}
+@media(max-width:850px){
+ .stats-grid{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:560px){
+ .container{padding:13px}
+ .topbar{padding:0 12px}
+ .control-grid{grid-template-columns:1fr}
+ .stats-grid{grid-template-columns:repeat(2,1fr);gap:9px}
+ .stat-card{padding:12px}
+ .stat-number{font-size:20px}
+ .form-grid,.profile-details{grid-template-columns:1fr}
+ .page-heading h1{font-size:20px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+ <div class="brand">
+  <img src="logo.png" alt="MY DELIVERY">
+  <div>MY DELIVERY<small>ADMIN DASHBOARD</small></div>
+ </div>
+ <div class="top-actions">
+  <button class="icon-btn" id="settingsBtn" aria-label="Settings"></button>
+  <button class="btn btn-light btn-sm" id="logoutBtn">Logout</button>
+ </div>
+</header>
+
+<main class="container">
+
+ <div class="page-heading">
+  <div>
+   <h1>Admin Dashboard</h1>
+   <div class="muted">Maamul guud ee MY DELIVERY</div>
+  </div>
+  <button class="btn btn-light" id="refreshAll">↻ Refresh</button>
+ </div>
+
+ <div class="grid control-grid">
+  <div class="card">
+   <div class="control-row">
+    <div class="control-icon"></div>
+    <div class="control-info">
+     <strong>Website Control</strong>
+     <div class="status" id="websiteState">Checking...</div>
+    </div>
+    <button class="switch" id="websiteToggle" aria-label="Website control"></button>
+   </div>
+  </div>
+  <div class="card">
+   <div class="control-row">
+    <div class="control-icon"></div>
+    <div class="control-info">
+     <strong>Buyer App Control</strong>
+     <div class="status" id="appState">Checking...</div>
+    </div>
+    <button class="switch" id="appToggle" aria-label="Buyer app control"></button>
+   </div>
+  </div>
+ </div>
+
+ <div class="grid stats-grid">
+  <div class="card stat-card">
+   <div class="stat-icon"></div>
+   <div><div class="stat-number" id="statProducts">0</div><div class="stat-label">Products</div></div>
+  </div>
+  <div class="card stat-card">
+   <div class="stat-icon"></div>
+   <div><div class="stat-number" id="statSellers">0</div><div class="stat-label">Sellers</div></div>
+  </div>
+  <div class="card stat-card">
+   <div class="stat-icon"></div>
+   <div><div class="stat-number" id="statBuyers">0</div><div class="stat-label">Buyers</div></div>
+  </div>
+  <div class="card stat-card">
+   <div class="stat-icon"></div>
+   <div><div class="stat-number" id="statOrders">0</div><div class="stat-label">Orders</div></div>
+  </div>
+  <div class="card stat-card">
+   <div class="stat-icon"></div>
+   <div><div class="stat-number" id="statUsers">0</div><div class="stat-label">All Users</div></div>
+  </div>
+ </div>
+
+ <nav class="tabs">
+  <button class="tab active" data-tab="statsSec">Overview</button>
+  <button class="tab" data-tab="usersSec">Users</button>
+  <button class="tab" data-tab="productsSec">Products</button>
+  <button class="tab" data-tab="ordersSec">Orders</button>
+  <button class="tab" data-tab="adsSec">Advertisements</button>
+  <button class="tab" data-tab="subscriptionsSec">Subscriptions</button>
+  <button class="tab" data-tab="messagesSec">Messages</button>
+ </nav>
+
+ <section class="section active" id="statsSec">
+  <div class="section-head">
+   <h2>Overview</h2>
+   <button class="btn btn-light btn-sm" id="refreshStats">↻ Refresh</button>
+  </div>
+  <div class="card">
+   <div class="card-title">Welcome to MY DELIVERY Admin</div>
+   <p class="muted">Halkan waxaad ka maamuli kartaa isticmaalayaasha, alaabta, dalabaadka, xayeysiisyada iyo rukumashada ganacsatada.</p>
+  </div>
+ </section>
+
+ <section class="section" id="usersSec">
+  <div class="section-head">
+   <h2>User Management</h2>
+   <button class="btn btn-light btn-sm" id="refreshUsers">↻ Refresh</button>
+  </div>
+  <div class="tabs">
+   <button class="tab active" data-user-filter="all">All Users</button>
+   <button class="tab" data-user-filter="buyer">Buyers</button>
+   <button class="tab" data-user-filter="seller">Sellers</button>
+  </div>
+  <div class="toolbar">
+   <input class="field" id="userSearch" placeholder="Search name, email or phone...">
+   <select class="field" id="userStatusFilter">
+    <option value="all">All statuses</option>
+    <option value="active">Active</option>
+    <option value="blocked">Blocked</option>
+    <option value="pending">Pending approval</option>
+   </select>
+  </div>
+  <div class="list" id="usersList"><div class="loading">Loading users...</div></div>
+ </section>
+
+ <section class="section" id="productsSec">
+  <div class="section-head">
+   <h2>Products</h2>
+   <button class="btn btn-light btn-sm" id="refreshProducts">↻ Refresh</button>
+  </div>
+  <div class="toolbar">
+   <input class="field" id="productSearch" placeholder="Search products...">
+  </div>
+  <div class="list" id="productsList"><div class="loading">Loading products...</div></div>
+ </section>
+
+ <section class="section" id="ordersSec">
+  <div class="section-head">
+   <h2>Orders</h2>
+   <button class="btn btn-light btn-sm" id="refreshOrders">↻ Refresh</button>
+  </div>
+  <div class="toolbar">
+   <input class="field" id="orderSearch" placeholder="Search order...">
+   <select class="field" id="orderStatusFilter">
+    <option value="all">All orders</option>
+    <option value="pending">Pending</option>
+    <option value="processing">Processing</option>
+    <option value="completed">Completed</option>
+    <option value="cancelled">Cancelled</option>
+   </select>
+  </div>
+  <div class="list" id="ordersList"><div class="loading">Loading orders...</div></div>
+ </section>
+
+ <section class="section" id="adsSec">
+  <div class="section-head">
+   <h2>Advertisements</h2>
+   <button class="btn btn-light btn-sm" id="refreshAds">↻ Refresh</button>
+  </div>
+  <div class="card">
+   <div class="card-title">Create Advertisement</div>
+   <form id="adForm" class="form-grid">
+    <div class="form-group full">
+     <label>Advertisement title</label>
+     <input class="field" id="adTitle" required>
+    </div>
+    <div class="form-group full">
+     <label>Advertisement type</label>
+     <select class="field" id="adType">
+      <option value="text">Text only</option>
+      <option value="image">Image only</option>
+      <option value="both">Text and image</option>
+     </select>
+    </div>
+    <div class="form-group full">
+     <label>Description</label>
+     <textarea class="field" id="adText" rows="3"></textarea>
+    </div>
+    <div class="form-group full">
+     <label>Image</label>
+     <input class="field" id="adImage" type="file" accept="image/*">
+    </div>
+    <div class="form-group full">
+     <label>Expiry date</label>
+     <input class="field" id="adExpiry" type="datetime-local">
+    </div>
+    <div class="form-group full">
+     <button class="btn" type="submit" id="createAdBtn">Create Advertisement</button>
+    </div>
+   </form>
+  </div>
+  <div class="list" id="adsList" style="margin-top:14px">
+   <div class="loading">Loading advertisements...</div>
+  </div>
+ </section>
+
+ <section class="section" id="subscriptionsSec">
+  <div class="section-head">
+   <h2>Seller Subscriptions</h2>
+   <button class="btn btn-light btn-sm" id="refreshSubscriptions">↻ Refresh</button>
+  </div>
+  <div class="toolbar">
+   <input class="field" id="subscriptionSearch" placeholder="Search seller...">
+  </div>
+  <div class="list" id="subscriptionsList">
+   <div class="loading">Loading subscriptions...</div>
+  </div>
+ </section>
+
+ <section class="section" id="messagesSec">
+  <div class="section-head">
+   <h2>Send Messages</h2>
+   <button class="btn btn-light btn-sm" id="refreshRecipients">↻ Refresh</button>
+  </div>
+  <div class="card">
+   <form id="messageForm" class="form-grid">
+    <div class="form-group full">
+     <label>Recipients</label>
+     <select class="field" id="messageRecipients">
+      <option value="all">All users</option>
+      <option value="buyer">Buyers only</option>
+      <option value="seller">Sellers only</option>
+     </select>
+    </div>
+    <div class="form-group full">
+     <label>Message title</label>
+     <input class="field" id="messageTitle" required>
+    </div>
+    <div class="form-group full">
+     <label>Message</label>
+     <textarea class="field" id="messageText" rows="4" required></textarea>
+    </div>
+    <div class="form-group full">
+     <button class="btn" id="sendMessageBtn" type="submit">Send Message</button>
+    </div>
+   </form>
+  </div>
+ </section>
+
+</main>
+
+<div class="modal" id="userModal">
+ <div class="modal-box">
+  <div class="modal-head">
+   <h3>User Profile</h3>
+   <button class="close-btn" data-close="userModal">×</button>
+  </div>
+  <div id="userModalContent"></div>
+ </div>
+</div>
+
+<div class="modal" id="orderModal">
+ <div class="modal-box">
+  <div class="modal-head">
+   <h3>Order Details</h3>
+   <button class="close-btn" data-close="orderModal">×</button>
+  </div>
+  <div id="orderModalContent"></div>
+ </div>
+</div>
+
+<div class="modal" id="subscriptionModal">
+ <div class="modal-box">
+  <div class="modal-head">
+   <h3>Manage Subscription</h3>
+   <button class="close-btn" data-close="subscriptionModal">×</button>
+  </div>
+  <div id="subscriptionModalContent"></div>
+ </div>
+</div>
+
+<div class="toast" id="toast"></div>
+  
+<script type="module">
+import {auth,db} from "./firebase.js";
+
+import {
+ onAuthStateChanged,
+ signOut
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+
+import {
+ collection,getDocs,getDoc,doc,updateDoc,deleteDoc,
+ addDoc,setDoc,serverTimestamp,limit,query,Timestamp,
+ writeBatch,onSnapshot
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+
+/* =========================
+   CONFIGURATION
+========================= */
+
+const OWNER_EMAIL="suhaybredson3@gmail.com";
+
+const $=id=>document.getElementById(id);
+
+let currentUser=null;
+let usersData=[];
+let productsData=[];
+let ordersData=[];
+let adsData=[];
+let currentUserFilter="all";
+let settingsUnsubscribe=null;
+
+/* =========================
+   SVG ICONS
+========================= */
+
+const ICONS={
+ settings:'<path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 0 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 0 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V2a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 0 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.9Z"/>',
+ globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>',
+ phone:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/>',
+ package:'<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="M3 8v9l9 5 9-5V8M12 13v9M7.5 5.5l9 5"/>',
+ store:'<path d="M3 10h18l-2-7H5l-2 7Z"/><path d="M5 10v11h14V10M9 21v-7h6v7M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ users:'<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+ cart:'<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>',
+ refresh:'<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/>',
+ chart:'<path d="M3 3v18h18M8 16v-5M13 16V6M18 16v-8"/>',
+ megaphone:'<path d="m3 11 18-5v12L3 13v-2Z"/><path d="M11 15 9 21H6l1-7M21 10v4"/>',
+ wallet:'<rect x="2" y="5" width="20" height="15" rx="2"/><path d="M2 9h20M16 14h2"/>',
+ message:'<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.5-4A8.5 8.5 0 1 1 21 11.5Z"/>'
+};
+
+function svgIcon(name,className="icon"){
+ const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+ svg.setAttribute("viewBox","0 0 24 24");
+ svg.setAttribute("class",className);
+ svg.setAttribute("fill","none");
+ svg.setAttribute("stroke","currentColor");
+ svg.setAttribute("stroke-width","1.8");
+ svg.setAttribute("stroke-linecap","round");
+ svg.setAttribute("stroke-linejoin","round");
+ svg.setAttribute("aria-hidden","true");
+ svg.innerHTML=ICONS[name]||ICONS.user;
+ return svg;
+}
+
+function setIcon(element,name,className="icon"){
+ if(!element)return;
+ element.replaceChildren(svgIcon(name,className));
+}
+
+function addButtonIcon(button,name){
+ if(!button)return;
+ const label=button.textContent.trim();
+ button.replaceChildren(svgIcon(name),document.createTextNode(" "+label));
+}
+
+function initializeIcons(){
+ setIcon($("settingsBtn"),"settings");
+
+ const controls=document.querySelectorAll(".control-icon");
+ if(controls[0])setIcon(controls[0],"globe");
+ if(controls[1])setIcon(controls[1],"phone");
+
+ const stats=document.querySelectorAll(".stat-icon");
+ ["package","store","user","cart","users"].forEach((name,i)=>{
+  if(stats[i])setIcon(stats[i],name);
+ });
+
+ const tabIcons={
+  statsSec:"chart",
+  usersSec:"users",
+  productsSec:"package",
+  ordersSec:"cart",
+  adsSec:"megaphone",
+  subscriptionsSec:"wallet",
+  messagesSec:"message"
+ };
+
+ document.querySelectorAll("[data-tab]").forEach(button=>{
+  const name=tabIcons[button.dataset.tab];
+  if(name){
+   const label=button.textContent.trim();
+   button.replaceChildren(svgIcon(name),document.createTextNode(" "+label));
+  }
+ });
+
+ [
+  "refreshStats","refreshUsers","refreshProducts",
+  "refreshOrders","refreshAds","refreshSubscriptions",
+  "refreshRecipients","refreshAll"
+ ].forEach(id=>addButtonIcon($(id),"refresh"));
+}
+
+/* =========================
+   GENERAL HELPERS
+========================= */
+
+function toast(message){
+ const el=$("toast");
+ el.textContent=message;
+ el.classList.add("show");
+ setTimeout(()=>el.classList.remove("show"),3000);
+}
+
+function make(tag,className="",text=""){
+ const el=document.createElement(tag);
+ if(className)el.className=className;
+ if(text)el.textContent=text;
+ return el;
+}
+
+function safe(value){
+ return String(value??"");
+}
+
+function money(value){
+ const n=Number(value||0);
+ return n.toLocaleString();
+}
+
+function getName(data){
+ return data.name||data.fullName||data.companyName||data.businessName||"Unnamed";
+}
+
+function getEmail(data){
+ return data.email||"No email";
+}
+
+function isSeller(data){
+ return data.role==="seller"||data.accountType==="seller";
+}
+
+function isBlocked(data){
+ return data.blocked===true;
+}
+
+function isApproved(data){
+ return data.approved===true||data.approvalStatus==="approved";
+}
+
+function showModal(id){
+ $(id)?.classList.add("show");
+}
+
+function closeModal(id){
+ $(id)?.classList.remove("show");
+}
+
+document.querySelectorAll("[data-close]").forEach(button=>{
+ button.addEventListener("click",()=>closeModal(button.dataset.close));
+});
+
+document.querySelectorAll(".modal").forEach(modal=>{
+ modal.addEventListener("click",event=>{
+  if(event.target===modal)modal.classList.remove("show");
+ });
+});
+
+/* =========================
+   ADMIN AUTHENTICATION
+========================= */
+
+async function checkAdmin(user){
+ if(!user){
+  location.href="login.html";
+  return false;
+ }
+
+ await user.reload();
+ const email=(user.email||"").toLowerCase();
+
+ if(email!==OWNER_EMAIL||!user.emailVerified){
+  await signOut(auth);
+  alert("Ma lihid oggolaanshaha Admin.");
+  location.href="index.html";
+  return false;
+ }
+
+ currentUser=auth.currentUser;
+ return true;
+}
+
+onAuthStateChanged(auth,async user=>{
+ try{
+  const allowed=await checkAdmin(user);
+  if(!allowed)return;
+
+  initializeIcons();
+  startSettingsListener();
+  await loadDashboard();
+
+ }catch(error){
+  console.error("Admin authentication:",error);
+  toast("Cilad xaqiijinta Admin: "+error.message);
+ }
+});
+
+/* =========================
+   LOGOUT
+========================= */
+
+$("logoutBtn").addEventListener("click",async()=>{
+ if(!confirm("Ma hubtaa inaad ka baxdo Admin?"))return;
+
+ try{
+  if(settingsUnsubscribe)settingsUnsubscribe();
+  await signOut(auth);
+  location.href="login.html";
+ }catch(error){
+  toast(error.message);
+ }
+});
+
+/* =========================
+   WEBSITE & APP CONTROL
+========================= */
+
+function startSettingsListener(){
+ const settingsRef=doc(db,"systemSettings","global");
+
+ settingsUnsubscribe=onSnapshot(settingsRef,snapshot=>{
+  const data=snapshot.exists()?snapshot.data():{};
+
+  const websiteEnabled=data.websiteEnabled!==false;
+  const appEnabled=data.appEnabled!==false;
+
+  updateSwitch("websiteToggle","websiteState",websiteEnabled);
+  updateSwitch("appToggle","appState",appEnabled);
+
+ },error=>{
+  console.error("Settings listener:",error);
+  $("websiteState").textContent="Permission error";
+  $("appState").textContent="Permission error";
+  toast("Ma akhrin karo systemSettings. Hubi Firestore Rules.");
+ });
+}
+
+function updateSwitch(buttonId,stateId,enabled){
+ const button=$(buttonId);
+ button.classList.toggle("active",enabled);
+ $(stateId).textContent=enabled?"ON — Active":"OFF — Disabled";
+}
+
+async function changeSetting(field,buttonId){
+ const button=$(buttonId);
+ const currentlyEnabled=button.classList.contains("active");
+ const newValue=!currentlyEnabled;
+
+ if(!confirm("Ma hubtaa inaad "+(newValue?"shiddo":"damiso")+" "+field+"?"))return;
+
+ button.disabled=true;
+
+ try{
+  await setDoc(doc(db,"systemSettings","global"),{
+   [field]:newValue,
+   updatedAt:serverTimestamp(),
+   updatedBy:currentUser.uid
+  },{merge:true});
+
+  toast("Settings waa la cusboonaysiiyey.");
+
+ }catch(error){
+  console.error(error);
+  toast("Settings error: "+error.message);
+ }finally{
+  button.disabled=false;
+ }
+}
+
+$("websiteToggle").addEventListener("click",()=>{
+ changeSetting("websiteEnabled","websiteToggle");
+});
+
+$("appToggle").addEventListener("click",()=>{
+ changeSetting("appEnabled","appToggle");
+});
+
+/* =========================
+   DASHBOARD DATA
+========================= */
+
+async function loadDashboard(){
+ await Promise.allSettled([
+  loadUsers(),
+  loadProducts(),
+  loadOrders(),
+  loadAds()
+ ]);
+
+ loadStats();
+ loadSubscriptions();
+ renderUsers();
+ renderProducts();
+ renderOrders();
+ renderAds();
+}
+
+async function loadStats(){
+ try{
+  const [usersSnap,productsSnap,ordersSnap]=await Promise.all([
+   getDocs(collection(db,"users")),
+   getDocs(collection(db,"products")),
+   getDocs(collection(db,"orders"))
+  ]);
+
+  const users=usersSnap.docs.map(d=>d.data());
+
+  $("statUsers").textContent=usersSnap.size;
+  $("statProducts").textContent=productsSnap.size;
+  $("statOrders").textContent=ordersSnap.size;
+  $("statSellers").textContent=users.filter(isSeller).length;
+  $("statBuyers").textContent=users.filter(u=>!isSeller(u)).length;
+
+ }catch(error){
+  console.error("Stats:",error);
+  toast("Stats lama helin. Hubi Firestore Rules.");
+ }
+}
+
+/* =========================
+   USERS
+========================= */
+
+async function loadUsers(){
+ try{
+  const snapshot=await getDocs(collection(db,"users"));
+  usersData=snapshot.docs.map(d=>({
+   id:d.id,
+   ...d.data()
+  }));
+ }catch(error){
+  console.error("Users:",error);
+  $("usersList").innerHTML="";
+  $("usersList").append(make("div","empty","Users lama soo dejin. Hubi Firestore Rules."));
+ }
+}
+
+function renderUsers(){
+ const list=$("usersList");
+ list.replaceChildren();
+
+ const search=$("userSearch").value.toLowerCase();
+ const status=$("userStatusFilter").value;
+
+ const filtered=usersData.filter(user=>{
+  const seller=isSeller(user);
+  const matchesType=currentUserFilter==="all"||
+   (currentUserFilter==="seller"&&seller)||
+   (currentUserFilter==="buyer"&&!seller);
+
+  const searchable=[
+   getName(user),getEmail(user),user.phone,user.companyName
+  ].join(" ").toLowerCase();
+
+  const matchesSearch=searchable.includes(search);
+
+  let matchesStatus=true;
+  if(status==="blocked")matchesStatus=isBlocked(user);
+  if(status==="active")matchesStatus=!isBlocked(user);
+  if(status==="pending")matchesStatus=seller&&!isApproved(user);
+
+  return matchesType&&matchesSearch&&matchesStatus;
+ });
+
+ if(!filtered.length){
+  list.append(make("div","empty","Wax user ah lama helin."));
+  return;
+ }
+
+ filtered.forEach(user=>{
+  const seller=isSeller(user);
+  const row=make("div","item");
+
+  const avatar=user.photoURL||user.photo||user.avatar||"";
+
+  if(avatar){
+   const img=make("img","user-avatar");
+   img.src=avatar;
+   img.alt="";
+   row.append(img);
+  }else{
+   const placeholder=make("div","user-avatar user-placeholder");
+   placeholder.append(svgIcon(seller?"store":"user"));
+   row.append(placeholder);
+  }
+
+  const info=make("div","item-main");
+  info.append(make("strong","",getName(user)));
+  info.append(make("small","",getEmail(user)));
+  info.append(make("small","",safe(user.phone||"No phone")));
+
+  const badge=make("span","badge",
+   isBlocked(user)?"Blocked":
+   seller?(isApproved(user)?"Approved":"Pending"):
+   "Buyer"
+  );
+
+  if(isBlocked(user))badge.classList.add("red");
+  else if(seller&&!isApproved(user))badge.classList.add("yellow");
+
+  info.append(badge);
+  row.append(info);
+
+  const actions=make("div","actions");
+
+  const view=make("button","btn btn-light btn-sm","View");
+  view.addEventListener("click",()=>openUserProfile(user.id));
+  actions.append(view);
+
+  const block=make("button",
+   "btn btn-sm "+(isBlocked(user)?"btn-blue":"btn-danger"),
+   isBlocked(user)?"Unblock":"Block"
+  );
+
+  block.addEventListener("click",()=>toggleBlock(user.id));
+  actions.append(block);
+
+  if(seller&&!isApproved(user)){
+   const approve=make("button","btn btn-sm","Approve");
+   approve.addEventListener("click",()=>approveSeller(user.id));
+   actions.append(approve);
+  }
+
+  row.append(actions);
+  list.append(row);
+ });
+}
+
+$("userSearch").addEventListener("input",renderUsers);
+$("userStatusFilter").addEventListener("change",renderUsers);
+
+document.querySelectorAll("[data-user-filter]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  currentUserFilter=button.dataset.userFilter;
+
+  document.querySelectorAll("[data-user-filter]").forEach(b=>{
+   b.classList.toggle("active",b===button);
+  });
+
+  renderUsers();
+ });
+});
+
+/* =========================
+   BLOCK / UNBLOCK
+========================= */
+
+async function toggleBlock(userId){
+ const user=usersData.find(u=>u.id===userId);
+ if(!user)return;
+
+ const blocked=!isBlocked(user);
+
+ if(!confirm(blocked?
+  "Ma hubtaa inaad user-kan xannibto?":
+  "Ma hubtaa inaad xannibaadda ka qaaddo?"
+ ))return;
+
+ try{
+  await updateDoc(doc(db,"users",userId),{
+   blocked,
+   blockedAt:blocked?serverTimestamp():null,
+   blockedBy:blocked?currentUser.uid:null
+  });
+
+  user.blocked=blocked;
+  renderUsers();
+  loadStats();
+
+  toast(blocked?"User waa la xannibay.":"Xannibaadda waa laga qaaday.");
+
+ }catch(error){
+  console.error(error);
+  toast("Block error: "+error.message);
+ }
+}
+
+/* =========================
+   SELLER APPROVAL
+========================= */
+
+async function approveSeller(userId){
+ if(!confirm("Ma ansixinaysaa ganacsadahan?"))return;
+
+ try{
+  await updateDoc(doc(db,"users",userId),{
+   approved:true,
+   approvalStatus:"approved",
+   approvedAt:serverTimestamp(),
+   approvedBy:currentUser.uid
+  });
+
+  const user=usersData.find(u=>u.id===userId);
+  if(user){
+   user.approved=true;
+   user.approvalStatus="approved";
+  }
+
+  renderUsers();
+  toast("Seller waa la ansixiyey.");
+
+ }catch(error){
+  console.error(error);
+  toast("Approval error: "+error.message);
+ }
+}
+
+/* =========================
+   USER PROFILE
+========================= */
+
+async function openUserProfile(userId){
+ const user=usersData.find(u=>u.id===userId);
+ if(!user)return;
+
+ const content=$("userModalContent");
+ content.replaceChildren();
+
+ const head=make("div","profile-head");
+ const avatar=make("div","profile-avatar");
+
+ const photo=user.photoURL||user.photo||user.avatar;
+
+ if(photo){
+  const img=make("img","user-avatar");
+  img.style.width="65px";
+  img.style.height="65px";
+  img.src=photo;
+  head.append(img);
+ }else{
+  avatar.append(svgIcon(isSeller(user)?"store":"user","icon-lg"));
+  head.append(avatar);
+ }
+
+ const heading=make("div");
+ heading.append(make("strong","",getName(user)));
+ heading.append(make("div","muted",getEmail(user)));
+ head.append(heading);
+ content.append(head);
+
+ const details=make("div","profile-details");
+
+ const fields=[
+  ["User ID",user.id],
+  ["Phone",user.phone],
+  ["Account type",isSeller(user)?"Seller":"Buyer"],
+  ["Company",user.companyName],
+  ["Category",user.category],
+  ["Status",isBlocked(user)?"Blocked":"Active"],
+  ["Approval",isSeller(user)?(isApproved(user)?"Approved":"Pending"):"N/A"],
+  ["Subscription",user.subscriptionPlan],
+  ["Subscription status",user.subscriptionStatus]
+ ];
+
+ fields.forEach(([label,value])=>{
+  const box=make("div","detail");
+  box.append(make("small","",label));
+  box.append(make("strong","",safe(value||"Not available")));
+  details.append(box);
+ });
+
+ content.append(details);
+
+ const history=make("div");
+ history.style.marginTop="18px";
+ history.append(make("strong","","Recent Orders"));
+
+ const userOrders=ordersData.filter(order=>{
+  const buyerId=order.buyerId||order.userId||order.customerId||order.uid;
+  const sellerId=order.sellerId||order.ownerId||order.vendorId;
+  return buyerId===userId||sellerId===userId;
+ });
+
+ if(!userOrders.length){
+  history.append(make("p","muted","No orders found."));
+ }else{
+  userOrders.slice(0,10).forEach(order=>{
+   const item=make("div","detail");
+   item.style.marginTop="8px";
+   item.append(make("strong","",
+    "Order: "+safe(order.id||order.orderId||"Unknown")
+   ));
+   item.append(make("small","",
+    "Status: "+safe(order.status||"Unknown")
+   ));
+   history.append(item);
+  });
+ }
+
+ content.append(history);
+ showModal("userModal");
+}
+  
+/* =========================
+   PRODUCTS
+========================= */
+
+async function loadProducts(){
+ try{
+  const snapshot=await getDocs(
+   query(collection(db,"products"),limit(500))
+  );
+
+  productsData=snapshot.docs.map(d=>({
+   id:d.id,
+   ...d.data()
+  }));
+
+ }catch(error){
+  console.error("Products:",error);
+  $("productsList").replaceChildren(
+   make("div","empty","Products lama soo dejin. Hubi Firestore Rules.")
+  );
+ }
+}
+
+function renderProducts(){
+ const list=$("productsList");
+ list.replaceChildren();
+
+ const search=$("productSearch").value.toLowerCase();
+
+ const filtered=productsData.filter(product=>{
+  const text=[
+   product.name,product.title,product.category,
+   product.description,product.sellerName
+  ].join(" ").toLowerCase();
+
+  return text.includes(search);
+ });
+
+ if(!filtered.length){
+  list.append(make("div","empty","Wax products ah lama helin."));
+  return;
+ }
+
+ filtered.forEach(product=>{
+  const row=make("div","item");
+
+  const image=product.image||product.imageUrl||product.photoURL;
+
+  if(image){
+   const img=make("img","user-avatar");
+   img.src=image;
+   img.alt="";
+   row.append(img);
+  }else{
+   const placeholder=make("div","user-avatar user-placeholder");
+   placeholder.append(svgIcon("package"));
+   row.append(placeholder);
+  }
+
+  const info=make("div","item-main");
+  info.append(make("strong","",
+   safe(product.name||product.title||"Unnamed product")
+  ));
+  info.append(make("small","",
+   "Price: "+money(product.price)
+  ));
+  info.append(make("small","",
+   "Category: "+safe(product.category||"Other")
+  ));
+  row.append(info);
+
+  const actions=make("div","actions");
+
+  const sellerId=product.sellerId||product.userId||product.ownerId;
+
+  const sellerButton=make("button","btn btn-light btn-sm","Seller");
+  sellerButton.addEventListener("click",()=>{
+   if(sellerId)openUserProfile(sellerId);
+   else toast("Seller ID lama helin.");
+  });
+
+  const deleteButton=make("button","btn btn-danger btn-sm","Delete");
+  deleteButton.addEventListener("click",()=>deleteProduct(product.id));
+
+  actions.append(sellerButton,deleteButton);
+  row.append(actions);
+  list.append(row);
+ });
+}
+
+async function deleteProduct(productId){
+ if(!confirm("Ma hubtaa inaad tirtirto product-kan?"))return;
+
+ try{
+  await deleteDoc(doc(db,"products",productId));
+
+  productsData=productsData.filter(p=>p.id!==productId);
+  renderProducts();
+  await loadStats();
+
+  toast("Product waa la tirtiray.");
+
+ }catch(error){
+  console.error(error);
+  toast("Delete error: "+error.message);
+}
+
+}
+
+$("productSearch").addEventListener("input",renderProducts);
+
+/* =========================
+   ORDERS
+========================= */
+
+async function loadOrders(){
+ try{
+  const snapshot=await getDocs(
+   query(collection(db,"orders"),limit(500))
+  );
+
+  ordersData=snapshot.docs.map(d=>({
+   id:d.id,
+   ...d.data()
+  }));
+
+ }catch(error){
+  console.error("Orders:",error);
+  $("ordersList").replaceChildren(
+   make("div","empty","Orders lama soo dejin. Hubi Firestore Rules.")
+  );
+ }
+}
+
+function renderOrders(){
+ const list=$("ordersList");
+ list.replaceChildren();
+
+ const search=$("orderSearch").value.toLowerCase();
+ const status=$("orderStatusFilter").value;
+
+ const filtered=ordersData.filter(order=>{
+  const searchable=[
+   order.id,order.orderId,order.status,
+   order.buyerName,order.sellerName
+  ].join(" ").toLowerCase();
+
+  return searchable.includes(search)&&
+   (status==="all"||String(order.status||"").toLowerCase()===status);
+ });
+
+ if(!filtered.length){
+  list.append(make("div","empty","Wax orders ah lama helin."));
+  return;
+ }
+
+ filtered.forEach(order=>{
+  const row=make("div","item");
+
+  const icon=make("div","user-avatar user-placeholder");
+  icon.append(svgIcon("cart"));
+  row.append(icon);
+
+  const info=make("div","item-main");
+  info.append(make("strong","",
+   "Order #"+safe(order.id)
+  ));
+  info.append(make("small","",
+   "Total: "+money(order.total||order.amount)
+  ));
+  info.append(make("small","",
+   "Status: "+safe(order.status||"Unknown")
+  ));
+
+  const badge=make("span","badge",
+   safe(order.status||"Unknown")
+  );
+
+  const currentStatus=String(order.status||"").toLowerCase();
+
+  if(currentStatus==="cancelled")badge.classList.add("red");
+  else if(currentStatus==="pending")badge.classList.add("yellow");
+  else if(currentStatus==="completed")badge.classList.add("blue");
+
+  info.append(badge);
+  row.append(info);
+
+  const view=make("button","btn btn-light btn-sm","View");
+  view.addEventListener("click",()=>openOrder(order.id));
+
+  row.append(view);
+  list.append(row);
+ });
+}
+
+async function openOrder(orderId){
+ const order=ordersData.find(o=>o.id===orderId);
+ if(!order)return;
+
+ const content=$("orderModalContent");
+ content.replaceChildren();
+
+ const fields=[
+  ["Order ID",order.id],
+  ["Status",order.status],
+  ["Total",money(order.total||order.amount)],
+  ["Buyer",order.buyerName],
+  ["Buyer ID",order.buyerId||order.userId||order.customerId],
+  ["Seller",order.sellerName],
+  ["Seller ID",order.sellerId||order.ownerId||order.vendorId],
+  ["Payment",order.paymentMethod],
+  ["Address",order.address],
+  ["Phone",order.phone]
+ ];
+
+ fields.forEach(([label,value])=>{
+  const box=make("div","detail");
+  box.style.marginBottom="8px";
+  box.append(make("small","",label));
+  box.append(make("strong","",safe(value||"Not available")));
+  content.append(box);
+ });
+
+ const statusSelect=make("select","field");
+ ["pending","processing","completed","cancelled"].forEach(value=>{
+  const option=make("option","",value);
+  option.value=value;
+  option.selected=String(order.status||"").toLowerCase()===value;
+  statusSelect.append(option);
+ });
+
+ content.append(make("label","","Update order status"));
+ content.append(statusSelect);
+
+ const save=make("button","btn","Save Status");
+ save.style.marginTop="12px";
+
+ save.addEventListener("click",async()=>{
+  try{
+   await updateDoc(doc(db,"orders",orderId),{
+    status:statusSelect.value,
+    updatedAt:serverTimestamp()
+   });
+
+   order.status=statusSelect.value;
+   renderOrders();
+   closeModal("orderModal");
+   toast("Order status waa la cusboonaysiiyey.");
+
+  }catch(error){
+   console.error(error);
+   toast("Order update error: "+error.message);
+  }
+ });
+
+ content.append(save);
+ showModal("orderModal");
+}
+
+$("orderSearch").addEventListener("input",renderOrders);
+$("orderStatusFilter").addEventListener("change",renderOrders);
+
+/* =========================
+   ADVERTISEMENTS
+========================= */
+
+async function loadAds(){
+ try{
+  const snapshot=await getDocs(collection(db,"ads"));
+
+  adsData=snapshot.docs.map(d=>({
+   id:d.id,
+   ...d.data()
+  }));
+
+ }catch(error){
+  console.error("Ads:",error);
+  $("adsList").replaceChildren(
+   make("div","empty","Advertisements lama helin. Hubi Rules.")
+  );
+ }
+}
+
+function renderAds(){
+ const list=$("adsList");
+ list.replaceChildren();
+
+ if(!adsData.length){
+  list.append(make("div","empty","Weli xayeysiis lama abuurin."));
+  return;
+ }
+
+ adsData.forEach(ad=>{
+  const row=make("div","item");
+
+  const info=make("div","item-main");
+  info.append(make("strong","",safe(ad.title||"Advertisement")));
+  info.append(make("small","",safe(ad.text||"")));
+  info.append(make("small","",
+   "Type: "+safe(ad.type||"text")
+  ));
+
+  row.append(info);
+
+  const remove=make("button","btn btn-danger btn-sm","Delete");
+  remove.addEventListener("click",()=>deleteAd(ad.id));
+
+  row.append(remove);
+  list.append(row);
+ });
+}
+
+async function compressImage(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+
+  reader.onload=()=>{
+   const image=new Image();
+
+   image.onload=()=>{
+    const canvas=document.createElement("canvas");
+    const max=1000;
+
+    let width=image.width;
+    let height=image.height;
+
+    if(width>max||height>max){
+     const scale=Math.min(max/width,max/height);
+     width=Math.round(width*scale);
+     height=Math.round(height*scale);
+    }
+
+    canvas.width=width;
+    canvas.height=height;
+
+    const ctx=canvas.getContext("2d");
+    ctx.drawImage(image,0,0,width,height);
+
+    resolve(canvas.toDataURL("image/jpeg",0.72));
+   };
+
+   image.onerror=()=>reject(new Error("Image lama furmi karo."));
+   image.src=reader.result;
+  };
+
+  reader.onerror=()=>reject(new Error("Image lama akhrin karo."));
+  reader.readAsDataURL(file);
+ });
+}
+
+$("adForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+
+ const button=$("createAdBtn");
+ button.disabled=true;
+
+ try{
+  const title=$("adTitle").value.trim();
+  const text=$("adText").value.trim();
+  const type=$("adType").value;
+  const file=$("adImage").files[0];
+  const expiry=$("adExpiry").value;
+
+  if(!title)throw new Error("Geli cinwaanka xayeysiiska.");
+
+  if((type==="image"||type==="both")&&!file){
+   throw new Error("Dooro sawirka xayeysiiska.");
+  }
+
+  let imageData="";
+
+  if(file){
+   if(!file.type.startsWith("image/")){
+    throw new Error("Faylka waa inuu noqdaa image.");
+   }
+
+   imageData=await compressImage(file);
+
+   if(imageData.length>850000){
+    throw new Error("Sawirku aad ayuu u weyn yahay. Dooro sawir yar.");
+   }
+  }
+
+  let expiryTimestamp=null;
+
+  if(expiry){
+   const date=new Date(expiry);
+   if(Number.isNaN(date.getTime()))throw new Error("Expiry date sax ma aha.");
+   expiryTimestamp=Timestamp.fromDate(date);
+  }
+
+  await addDoc(collection(db,"ads"),{
+   title,
+   text,
+   type,
+   image:imageData,
+   expiry:expiryTimestamp,
+   active:true,
+   createdAt:serverTimestamp(),
+   createdBy:currentUser.uid
+  });
+
+  $("adForm").reset();
+  await loadAds();
+  renderAds();
+
+  toast("Advertisement waa la abuuray.");
+
+ }catch(error){
+  console.error(error);
+  toast(error.message);
+ }finally{
+  button.disabled=false;
+ }
+});
+
+async function deleteAd(adId){
+ if(!confirm("Ma tirtiraysaa xayeysiiskan?"))return;
+
+ try{
+  await deleteDoc(doc(db,"ads",adId));
+
+  adsData=adsData.filter(ad=>ad.id!==adId);
+  renderAds();
+
+  toast("Advertisement waa la tirtiray.");
+
+ }catch(error){
+  console.error(error);
+  toast("Delete error: "+error.message);
+ }
+}
+
+/* =========================
+   SUBSCRIPTIONS
+========================= */
+
+function getSubscriptionStatus(user){
+ const end=user.subscriptionEnd;
+
+ if(!end)return "none";
+
+ let date;
+
+ if(typeof end.toDate==="function"){
+  date=end.toDate();
+ }else{
+  date=new Date(end);
+ }
+
+ if(Number.isNaN(date.getTime()))return "none";
+
+ return date.getTime()>Date.now()?"active":"expired";
+}
+
+function getSubscriptionEnd(user){
+ const end=user.subscriptionEnd;
+ if(!end)return "Not set";
+
+ let date;
+
+ if(typeof end.toDate==="function"){
+  date=end.toDate();
+ }else{
+  date=new Date(end);
+ }
+
+ if(Number.isNaN(date.getTime()))return "Invalid date";
+
+ return date.toLocaleDateString();
+}
+
+function loadSubscriptions(){
+ renderSubscriptions();
+}
+
+function renderSubscriptions(){
+ const list=$("subscriptionsList");
+ list.replaceChildren();
+
+ const search=$("subscriptionSearch").value.toLowerCase();
+
+ const sellers=usersData.filter(user=>
+  isSeller(user)&&
+  getName(user).toLowerCase().includes(search)
+ );
+
+ if(!sellers.length){
+  list.append(make("div","empty","Sellers lama helin."));
+  return;
+ }
+
+ sellers.forEach(user=>{
+  const row=make("div","item");
+
+  const avatar=make("div","user-avatar user-placeholder");
+  avatar.append(svgIcon("store"));
+  row.append(avatar);
+
+  const info=make("div","item-main");
+  info.append(make("strong","",getName(user)));
+  info.append(make("small","",
+   "Plan: "+safe(user.subscriptionPlan||"No plan")
+  ));
+  info.append(make("small","",
+   "Ends: "+getSubscriptionEnd(user)
+  ));
+
+  const status=getSubscriptionStatus(user);
+
+  const badge=make("span","badge",
+   status==="active"?"Active":
+   status==="expired"?"Expired":"No subscription"
+  );
+
+  if(status==="expired")badge.classList.add("red");
+  if(status==="none")badge.classList.add("yellow");
+
+  info.append(badge);
+  row.append(info);
+
+  const manage=make("button","btn btn-light btn-sm","Manage");
+  manage.addEventListener("click",()=>openSubscription(user.id));
+
+  row.append(manage);
+  list.append(row);
+ });
+}
+
+function openSubscription(userId){
+ const user=usersData.find(u=>u.id===userId);
+ if(!user)return;
+
+ const content=$("subscriptionModalContent");
+ content.replaceChildren();
+
+ const title=make("strong","",getName(user));
+ content.append(title);
+
+ const select=make("select","field");
+ select.style.marginTop="12px";
+
+ [
+  ["1","1 Month"],
+  ["2","2 Months"],
+  ["3","3 Months"],
+  ["6","6 Months"],
+  ["12","12 Months"],
+  ["24","24 Months"]
+ ].forEach(([value,label])=>{
+  const option=make("option","",label);
+  option.value=value;
+  select.append(option);
+ });
+
+ content.append(select);
+
+ const save=make("button","btn","Activate Subscription");
+ save.style.marginTop="12px";
+
+ save.addEventListener("click",async()=>{
+  try{
+   const months=Number(select.value);
+   const start=new Date();
+   const end=new Date(start);
+
+   end.setMonth(end.getMonth()+months);
+
+   await updateDoc(doc(db,"users",userId),{
+    subscriptionPlan:months+" months",
+    subscriptionStatus:"active",
+    subscriptionStart:Timestamp.fromDate(start),
+    subscriptionEnd:Timestamp.fromDate(end),
+    subscriptionUpdatedAt:serverTimestamp(),
+    subscriptionUpdatedBy:currentUser.uid
+   });
+
+   user.subscriptionPlan=months+" months";
+   user.subscriptionStatus="active";
+   user.subscriptionStart=Timestamp.fromDate(start);
+   user.subscriptionEnd=Timestamp.fromDate(end);
+
+   renderSubscriptions();
+   closeModal("subscriptionModal");
+
+   toast("Subscription waa la cusboonaysiiyey.");
+
+  }catch(error){
+   console.error(error);
+   toast("Subscription error: "+error.message);
+  }
+ });
+
+ content.append(save);
+ showModal("subscriptionModal");
+}
+
+$("subscriptionSearch").addEventListener("input",renderSubscriptions);
+
+/* =========================
+   MESSAGES
+========================= */
+
+$("messageForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+
+ const button=$("sendMessageBtn");
+ button.disabled=true;
+
+ try{
+  const title=$("messageTitle").value.trim();
+  const message=$("messageText").value.trim();
+  const recipient=$("messageRecipients").value;
+
+  if(!title||!message){
+   throw new Error("Buuxi cinwaanka iyo fariinta.");
+  }
+
+  const recipients=usersData.filter(user=>{
+   if(recipient==="all")return true;
+   if(recipient==="seller")return isSeller(user);
+   if(recipient==="buyer")return !isSeller(user);
+   return false;
+  });
+
+  if(!recipients.length){
+   throw new Error("Ma jiraan users la heli karo.");
+  }
+
+  let batch=writeBatch(db);
+  let count=0;
+  let total=0;
+
+  for(const user of recipients){
+   const notificationRef=doc(collection(db,"notifications"));
+
+   batch.set(notificationRef,{
+    userId:user.id,
+    recipientRole:recipient,
+    title,
+    text:message,
+    read:false,
+    isRead:false,
+    createdAt:serverTimestamp(),
+    createdBy:currentUser.uid
+   });
+
+   count++;
+   total++;
+
+   if(count===450){
+    await batch.commit();
+    batch=writeBatch(db);
+    count=0;
+   }
+  }
+
+  if(count>0)await batch.commit();
+
+  $("messageForm").reset();
+
+  toast("Fariinta waxaa loo diray "+total+" users.");
+
+ }catch(error){
+  console.error(error);
+  toast("Message error: "+error.message);
+ }finally{
+  button.disabled=false;
+ }
+});
+
+/* =========================
+   TAB NAVIGATION
+========================= */
+
+document.querySelectorAll("[data-tab]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  const target=button.dataset.tab;
+
+  document.querySelectorAll("[data-tab]").forEach(tab=>{
+   tab.classList.toggle("active",tab===button);
+  });
+
+  document.querySelectorAll(".section").forEach(section=>{
+   section.classList.toggle("active",section.id===target);
+  });
+ });
+});
+
+/* =========================
+   REFRESH BUTTONS
+========================= */
+
+$("refreshStats").addEventListener("click",loadStats);
+
+$("refreshUsers").addEventListener("click",async()=>{
+ await loadUsers();
+ renderUsers();
+ toast("Users refreshed.");
+});
+
+$("refreshProducts").addEventListener("click",async()=>{
+ await loadProducts();
+ renderProducts();
+ toast("Products refreshed.");
+});
+
+$("refreshOrders").addEventListener("click",async()=>{
+ await loadOrders();
+ renderOrders();
+ toast("Orders refreshed.");
+});
+
+$("refreshAds").addEventListener("click",async()=>{
+ await loadAds();
+ renderAds();
+ toast("Advertisements refreshed.");
+});
+
+$("refreshSubscriptions").addEventListener("click",async()=>{
+ await loadUsers();
+ loadSubscriptions();
+ toast("Subscriptions refreshed.");
+});
+
+$("refreshRecipients").addEventListener("click",async()=>{
+ await loadUsers();
+ toast("Recipients refreshed.");
+});
+
+$("refreshAll").addEventListener("click",async()=>{
+ const button=$("refreshAll");
+ button.disabled=true;
+
+ try{
+  await loadDashboard();
+  toast("Dashboard refreshed.");
+ }finally{
+  button.disabled=false;
+ }
+});
+
+</script>
+</body>
+</html>

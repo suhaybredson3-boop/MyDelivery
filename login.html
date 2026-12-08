@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="so" dir="ltr" data-theme="system">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#168b45" id="themeColor">
+<meta name="description" content="MY DELIVERY Seller Login">
+<title>Seller Login — MY DELIVERY</title>
+
+<style>
+:root {
+  --green: #168b45;
+  --green-dark: #116b36;
+  --bg: #f4f7f5;
+  --card: #ffffff;
+  --text: #17251c;
+  --muted: #718078;
+  --border: #dfe8e2;
+  --input: #f8faf9;
+  --danger: #d93025;
+  --shadow: 0 12px 40px rgba(20,70,40,.09);
+}
+
+html[data-theme="dark"] {
+  --bg: #101713;
+  --card: #19231d;
+  --text: #f0f5f1;
+  --muted: #a1b0a6;
+  --border: #34443a;
+  --input: #202c24;
+  --shadow: 0 12px 40px rgba(0,0,0,.25);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 24px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  transition: background .25s, color .25s;
+}
+
+.page {
+  width: 100%;
+  max-width: 420px;
+  animation: pageIn .55s ease both;
+}
+
+@keyframes pageIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 25px;
+  padding: 30px 24px;
+  box-shadow: var(--shadow);
+}
+
+.brand {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.logo-frame {
+  width: 88px;
+  height: 88px;
+  margin: 0 auto 14px;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--green);
+  box-shadow: 0 7px 20px rgba(22,139,69,.2);
+}
+
+.logo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  display: block;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: .4px;
+}
+
+.brand p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.heading {
+  margin-bottom: 22px;
+}
+
+.heading h2 {
+  font-size: 21px;
+  margin: 0 0 7px;
+}
+
+.heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.field {
+  margin-bottom: 17px;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.input-wrap {
+  position: relative;
+}
+
+.input-wrap input {
+  width: 100%;
+  height: 50px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--input);
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+  transition: border .2s, box-shadow .2s;
+}
+
+.input-wrap input:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(22,139,69,.12);
+}
+
+.show-password {
+  margin-top: 10px;
+  margin-bottom: 17px;
+}
+
+.show-password label {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.show-password input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+
+.forgot {
+  display: block;
+  text-align: end;
+  margin-top: -5px;
+  margin-bottom: 19px;
+  color: var(--green);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.terms {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 4px 0 19px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.terms input {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  margin: 2px 0 0;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+
+.terms a {
+  color: var(--green);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.terms a:hover {
+  text-decoration: underline;
+}
+
+.btn {
+  width: 100%;
+  height: 50px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .2s, background .2s, opacity .2s;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(.98);
+}
+
+.btn:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.primary {
+  background: var(--green);
+  color: white;
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--green-dark);
+}
+
+.google {
+  margin-top: 13px;
+  background: var(--input);
+  color: var(--text);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.google svg {
+  width: 19px;
+  height: 19px;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.message {
+  display: none;
+  padding: 12px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.message.error {
+  display: block;
+  color: var(--danger);
+  background: rgba(217,48,37,.08);
+}
+
+.message.success {
+  display: block;
+  color: var(--green);
+  background: rgba(22,139,69,.09);
+}
+
+.bottom {
+  text-align: center;
+  margin-top: 22px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.bottom a {
+  color: var(--green);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.loading {
+  opacity: .7;
+  pointer-events: none;
+}
+
+@media (max-width: 380px) {
+  .card {
+    padding: 25px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main class="page">
+<section class="card">
+
+  <div class="brand">
+    <div class="logo-frame">
+      <img src="logo.png" class="logo" alt="MY DELIVERY Logo">
+    </div>
+    <h1>MY DELIVERY</h1>
+    <p data-i18n="tagline">Delivery Made Easy</p>
+  </div>
+
+  <div class="heading">
+    <h2 data-i18n="title">Seller Login</h2>
+    <p data-i18n="subtitle">Geli akoonkaaga ganacsadaha.</p>
+  </div>
+
+  <div id="message" class="message" role="alert"></div>
+
+  <form id="loginForm">
+
+    <div class="field">
+      <label for="email" data-i18n="emailLabel">Email Address</label>
+      <div class="input-wrap">
+        <input
+          id="email"
+          type="email"
+          autocomplete="email"
+          placeholder="example@email.com"
+          required>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="password" data-i18n="passwordLabel">Password</label>
+      <div class="input-wrap">
+        <input
+          id="password"
+          type="password"
+          autocomplete="current-password"
+          placeholder="••••••••"
+          required
+          minlength="6">
+      </div>
+
+      <div class="show-password">
+        <label>
+          <input type="checkbox" id="showPassword">
+          <span data-i18n="showPassword">Muuji Password-ka</span>
+        </label>
+      </div>
+    </div>
+
+    <a href="forgot-password.html" class="forgot" data-i18n="forgot">
+      Ma illowday Password-ka?
+    </a>
+
+    <label class="terms">
+      <input type="checkbox" id="termsCheck" required>
+      <span>
+        <span data-i18n="agree">Waxaan aqbalay</span>
+        <a href="terms.html" target="_blank" rel="noopener" data-i18n="terms">
+          Shuruudaha iyo Xeerarka
+        </a>
+        <span data-i18n="and">iyo</span>
+        <a href="privacy.html" target="_blank" rel="noopener" data-i18n="privacy">
+          Siyaasadda Asturnaanta
+        </a>.
+      </span>
+    </label>
+
+    <button type="submit" class="btn primary" id="loginBtn" disabled>
+      <span data-i18n="login">Login</span>
+    </button>
+
+    <div class="divider" data-i18n="or">AMA</div>
+
+    <button type="button" class="btn google" id="googleBtn" disabled>
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.5 13.3l7.8 6.1C12.2 13.8 17.6 9.5 24 9.5Z"/>
+        <path fill="#4285F4" d="M46.1 24.5c0-1.6-.2-3.2-.5-4.7H24v9h12.4c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7-10.1 7-17.3Z"/>
+        <path fill="#FBBC05" d="M10.3 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.8-6.1C.9 16.7 0 20.2 0 24s.9 7.3 2.5 10.7l7.8-6.1Z"/>
+        <path fill="#34A853" d="M24 48c6.3 0 11.6-2.1 15.5-5.8L32 36.4c-2.1 1.4-4.8 2.2-8 2.2-6.4 0-11.8-4.3-13.7-10.1l-7.8 6.1C6.5 42.6 14.6 48 24 48Z"/>
+      </svg>
+      <span data-i18n="google">Ku gal Google</span>
+    </button>
+
+  </form>
+
+  <div class="bottom">
+    <span data-i18n="noAccount">Ma lihid akoon?</span>
+    <a href="signup.html" data-i18n="signup">Samee akoon</a>
+  </div>
+
+</section>
+</main>
+
+<script type="module">
+
+/* ============================
+   FIREBASE IMPORTS
+============================ */
+
+import {
+  signInWithEmailAndPassword,
+  GoogleAuthProvider,
+  signInWithPopup
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+
+import { auth } from "./firebase.js";
+
+/* ============================
+   TRANSLATIONS
+============================ */
+
+const translations = {
+  so: {
+    tagline: "Delivery Made Easy",
+    title: "Seller Login",
+    subtitle: "Geli akoonkaaga ganacsadaha.",
+    emailLabel: "Email Address",
+    passwordLabel: "Password",
+    showPassword: "Muuji Password-ka",
+    forgot: "Ma illowday Password-ka?",
+    agree: "Waxaan aqbalay",
+    terms: "Shuruudaha iyo Xeerarka",
+    and: "iyo",
+    privacy: "Siyaasadda Asturnaanta",
+    login: "Login",
+    or: "AMA",
+    google: "Ku gal Google",
+    noAccount: "Ma lihid akoon?",
+    signup: "Samee akoon",
+    required: "Fadlan aqbal shuruudaha ka hor intaadan gelin.",
+    invalid: "Email ama Password khaldan.",
+    unverified: "Email-kaaga weli lama xaqiijin. Fadlan xaqiiji email-kaaga.",
+    network: "Cilad internet ayaa dhacday. Mar kale isku day.",
+    failed: "Login-ku ma suurtagelin. Mar kale isku day.",
+    googleFailed: "Google Login ma suurtagelin."
+  },
+
+  en: {
+    tagline: "Delivery Made Easy",
+    title: "Seller Login",
+    subtitle: "Sign in to your seller account.",
+    emailLabel: "Email Address",
+    passwordLabel: "Password",
+    showPassword: "Show Password",
+    forgot: "Forgot Password?",
+    agree: "I agree to the",
+    terms: "Terms & Conditions",
+    and: "and",
+    privacy: "Privacy Policy",
+    login: "Login",
+    or: "OR",
+    google: "Continue with Google",
+    noAccount: "Don't have an account?",
+    signup: "Create Account",
+    required: "Please accept the terms before logging in.",
+    invalid: "Incorrect email or password.",
+    unverified: "Your email is not verified. Please verify your email.",
+    network: "Network error. Please try again.",
+    failed: "Login failed. Please try again.",
+    googleFailed: "Google Login failed."
+  },
+
+  ar: {
+    tagline: "التوصيل أصبح سهلاً",
+    title: "دخول البائع",
+    subtitle: "سجل الدخول إلى حساب البائع.",
+    emailLabel: "البريد الإلكتروني",
+    passwordLabel: "كلمة المرور",
+    showPassword: "إظهار كلمة المرور",
+    forgot: "هل نسيت كلمة المرور؟",
+    agree: "أوافق على",
+    terms: "الشروط والأحكام",
+    and: "و",
+    privacy: "سياسة الخصوصية",
+    login: "تسجيل الدخول",
+    or: "أو",
+    google: "المتابعة باستخدام Google",
+    noAccount: "ليس لديك حساب؟",
+    signup: "إنشاء حساب",
+    required: "يرجى الموافقة على الشروط قبل تسجيل الدخول.",
+    invalid: "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+    unverified: "لم يتم تأكيد بريدك الإلكتروني بعد.",
+    network: "حدث خطأ في الاتصال. حاول مرة أخرى.",
+    failed: "فشل تسجيل الدخول. حاول مرة أخرى.",
+    googleFailed: "فشل تسجيل الدخول باستخدام Google."
+  }
+};
+
+/* ============================
+   LANGUAGE SYSTEM
+   Shared with index/settings
+============================ */
+
+function getLanguage() {
+  const saved = localStorage.getItem("myDeliveryLanguage") || "so";
+  return translations[saved] ? saved : "so";
+}
+
+function applyLanguage() {
+  const lang = getLanguage();
+  const t = translations[lang];
+
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+
+  document.querySelectorAll("[data-i18n]").forEach(element => {
+    const key = element.dataset.i18n;
+
+    if (t[key]) {
+      element.textContent = t[key];
+    }
+  });
+}
+
+/* ============================
+   THEME SYSTEM
+   Shared with index/settings
+============================ */
+
+const themeColor = document.getElementById("themeColor");
+
+function applyTheme() {
+  const saved = localStorage.getItem("myDeliveryTheme") || "system";
+
+  let theme = saved;
+
+  if (saved === "system") {
+    theme = window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+  }
+
+  if (theme !== "dark" && theme !== "light") {
+    theme = "light";
+  }
+
+  document.documentElement.dataset.theme = theme;
+
+  themeColor.content = theme === "dark"
+    ? "#101713"
+    : "#168b45";
+}
+
+applyLanguage();
+applyTheme();
+
+/* Update when settings change in another tab */
+window.addEventListener("storage", event => {
+  if (event.key === "myDeliveryTheme") {
+    applyTheme();
+  }
+
+  if (event.key === "myDeliveryLanguage") {
+    applyLanguage();
+  }
+});
+
+/* Follow device theme when System is selected */
+window.matchMedia("(prefers-color-scheme: dark)")
+  .addEventListener("change", () => {
+    const saved = localStorage.getItem("myDeliveryTheme") || "system";
+
+    if (saved === "system") {
+      applyTheme();
+    }
+  });
+
+/* ============================
+   SHOW PASSWORD CHECKBOX
+============================ */
+
+const passwordInput = document.getElementById("password");
+const showPassword = document.getElementById("showPassword");
+
+showPassword.addEventListener("change", () => {
+  passwordInput.type = showPassword.checked
+    ? "text"
+    : "password";
+});
+
+/* ============================
+   TERMS ACCEPTANCE
+============================ */
+
+const termsCheck = document.getElementById("termsCheck");
+const loginBtn = document.getElementById("loginBtn");
+const googleBtn = document.getElementById("googleBtn");
+
+termsCheck.addEventListener("change", () => {
+  loginBtn.disabled = !termsCheck.checked;
+  googleBtn.disabled = !termsCheck.checked;
+});
+
+/* ============================
+   MESSAGE SYSTEM
+============================ */
+
+const form = document.getElementById("loginForm");
+const message = document.getElementById("message");
+
+function getText(key) {
+  return translations[getLanguage()][key];
+}
+
+function showMessage(text, type = "error") {
+  message.textContent = text;
+  message.className = "message " + type;
+}
+
+function firebaseError(error, fallback) {
+  if (
+    error.code === "auth/invalid-credential" ||
+    error.code === "auth/wrong-password" ||
+    error.code === "auth/user-not-found"
+  ) {
+    return getText("invalid");
+  }
+
+  if (error.code === "auth/network-request-failed") {
+    return getText("network");
+  }
+
+  return getText(fallback);
+}
+
+/* ============================
+   EMAIL / PASSWORD LOGIN
+============================ */
+
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!termsCheck.checked) {
+    showMessage(getText("required"));
+    return;
+  }
+
+  const email = document.getElementById("email").value.trim();
+  const password = passwordInput.value;
+
+  loginBtn.disabled = true;
+  googleBtn.disabled = true;
+  form.classList.add("loading");
+
+  try {
+    const credential = await signInWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+
+    await credential.user.reload();
+
+    if (!credential.user.emailVerified) {
+      showMessage(getText("unverified"));
+      return;
+    }
+
+    showMessage(
+      getLanguage() === "so" ? "Login waa lagu guulaystay." :
+      getLanguage() === "ar" ? "تم تسجيل الدخول بنجاح." :
+      "Login successful.",
+      "success"
+    );
+
+    window.location.href = "home.html";
+
+  } catch (error) {
+    showMessage(firebaseError(error, "failed"));
+
+  } finally {
+    form.classList.remove("loading");
+    loginBtn.disabled = !termsCheck.checked;
+    googleBtn.disabled = !termsCheck.checked;
+  }
+});
+
+/* ============================
+   GOOGLE LOGIN
+============================ */
+
+googleBtn.addEventListener("click", async () => {
+  if (!termsCheck.checked) {
+    showMessage(getText("required"));
+    return;
+  }
+
+  loginBtn.disabled = true;
+  googleBtn.disabled = true;
+  form.classList.add("loading");
+
+  try {
+    const provider = new GoogleAuthProvider();
+
+    const result = await signInWithPopup(auth, provider);
+
+    await result.user.reload();
+
+    if (!result.user.emailVerified) {
+      showMessage(getText("unverified"));
+      return;
+    }
+
+    showMessage(
+      getLanguage() === "so" ? "Login waa lagu guulaystay." :
+      getLanguage() === "ar" ? "تم تسجيل الدخول بنجاح." :
+      "Login successful.",
+      "success"
+    );
+
+    window.location.href = "home.html";
+
+  } catch (error) {
+    showMessage(firebaseError(error, "googleFailed"));
+
+  } finally {
+    form.classList.remove("loading");
+    loginBtn.disabled = !termsCheck.checked;
+    googleBtn.disabled = !termsCheck.checked;
+  }
+});
+
+</script>
+
+</body>
+</html>
