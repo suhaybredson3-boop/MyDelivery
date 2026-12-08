@@ -4,25 +4,16 @@
 
   <url>
     <loc>https://mydelivery-snowy.vercel.app/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-
-  <url>
-    <loc>https://mydelivery-snowy.vercel.app/index.html</loc>
-    <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
 
   <url>
     <loc>https://mydelivery-snowy.vercel.app/login.html</loc>
-    <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
 
   <url>
     <loc>https://mydelivery-snowy.vercel.app/signup.html</loc>
-    <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
 
