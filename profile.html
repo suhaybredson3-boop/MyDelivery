@@ -1,0 +1,1292 @@
+
+<!DOCTYPE html>
+<html lang="so" dir="ltr" data-theme="system">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#168b45">
+<title>My Profile — MY DELIVERY</title>
+
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js" defer></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ font-family:Arial,sans-serif;
+ background:var(--bg,#f4f8f5);
+ color:var(--text,#17251c);
+ padding-bottom:80px
+}
+button,input,textarea{font:inherit}
+button{cursor:pointer;border:0}
+.hidden{display:none!important}
+svg{
+ width:21px;height:21px;fill:none;stroke:currentColor;
+ stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round
+}
+.container{max-width:850px;margin:auto}
+
+/* TOPBAR */
+.topbar{
+ height:65px;background:var(--card);
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 17px;position:sticky;top:0;z-index:20;
+ border-bottom:1px solid var(--border)
+}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800}
+.brand span{color:var(--green)}
+.brand-mark{
+ width:43px;height:43px;border-radius:13px;
+ background:var(--green);color:white;
+ display:grid;place-items:center;font-size:20px
+}
+.icon-btn,.side-close,.close-modal{
+ width:43px;height:43px;border-radius:13px;
+ background:var(--soft);color:var(--text);
+ display:grid;place-items:center
+}
+
+/* SIDEBAR */
+.shade{
+ position:fixed;inset:0;background:#0007;z-index:40
+}
+.sidebar{
+ position:fixed;z-index:41;top:0;left:0;bottom:0;
+ width:290px;max-width:86%;background:var(--card);
+ color:var(--text);padding:20px 15px;
+ transform:translateX(-105%);
+ transition:transform .28s ease;
+ overflow-y:auto;box-shadow:10px 0 30px #0001
+}
+.sidebar.open{transform:translateX(0)}
+.side-head{
+ display:flex;justify-content:space-between;align-items:center;
+ padding:5px 3px 18px;border-bottom:1px solid var(--border)
+}
+.side-title{font-size:17px;font-weight:800}
+.side-title span{color:var(--green)}
+.side-close{width:35px;height:35px}
+.side-label{
+ color:var(--muted);font-size:10px;font-weight:800;
+ letter-spacing:1px;margin:22px 10px 9px
+}
+.menu-btn{
+ display:flex;align-items:center;gap:13px;width:100%;
+ padding:12px 11px;border-radius:11px;
+ background:transparent;color:var(--text);
+ text-align:left;font-size:13px;font-weight:600;
+ margin:3px 0;transition:.2s ease
+}
+.menu-btn svg{color:var(--muted);flex-shrink:0}
+.menu-btn:hover,.menu-btn.active{
+ background:var(--soft);color:var(--green);
+ transform:translateX(3px)
+}
+.menu-btn.active svg,.menu-btn:hover svg{color:var(--green)}
+.menu-btn.danger,.menu-btn.danger svg{color:var(--danger)}
+.menu-btn.coming{
+ border:1px solid var(--border);
+ background:var(--bg)
+}
+.soon-tag{
+ margin-left:auto;font-size:9px;font-weight:800;
+ color:var(--green);background:var(--soft);
+ padding:5px 7px;border-radius:20px;
+ white-space:nowrap
+}
+
+/* PROFILE */
+.profile-card{
+ background:var(--card);margin:17px 12px 12px;
+ border-radius:19px;overflow:hidden;border:1px solid var(--border)
+}
+.cover{
+ height:190px;background:#168b45;
+ position:relative;overflow:hidden
+}
+.cover img{
+ width:100%;height:100%;object-fit:cover;
+ display:block;transform-origin:center
+}
+.profile-main{padding:0 20px 19px;position:relative}
+.avatar-wrap{
+ width:112px;height:112px;border-radius:50%;
+ border:5px solid var(--card);background:var(--soft);
+ margin-top:-57px;position:relative;overflow:hidden
+}
+.avatar{
+ width:100%;height:100%;border-radius:50%;
+ object-fit:cover;display:block;transform-origin:center
+}
+.profile-heading{margin-top:13px}
+.name-area h1{font-size:21px;overflow-wrap:anywhere}
+.email{
+ font-size:12px;color:var(--muted);margin-top:6px;
+ overflow-wrap:anywhere
+}
+.role-tag{
+ display:inline-block;background:var(--soft);
+ color:var(--green);font-size:11px;font-weight:700;
+ padding:6px 11px;border-radius:20px;margin-top:9px
+}
+.bio{
+ margin-top:15px;font-size:13px;line-height:1.6;
+ color:var(--muted);overflow-wrap:anywhere
+}
+.info-row{
+ display:flex;flex-wrap:wrap;gap:15px;
+ margin-top:14px;color:var(--muted);font-size:12px
+}
+.info-item{display:flex;align-items:center;gap:6px}
+.info-item svg{width:16px;color:var(--green)}
+.stats{
+ display:flex;flex-wrap:wrap;gap:22px;margin-top:19px;
+ padding-top:16px;border-top:1px solid var(--border)
+}
+.stat{font-size:12px;color:var(--muted)}
+.stat strong{
+ color:var(--text);font-size:15px;margin-right:3px
+}
+
+/* CONTENT */
+.content{padding:0 12px}
+.section-head{margin:22px 2px 13px}
+.section-head h2{font-size:18px}
+.products-grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px
+}
+.product-card{
+ background:var(--card);border:1px solid var(--border);
+ border-radius:14px;overflow:hidden;min-width:0
+}
+.product-image{
+ width:100%;height:145px;object-fit:cover;
+ background:var(--soft);display:block
+}
+.product-info{padding:11px}
+.product-name{
+ font-size:13px;font-weight:700;white-space:nowrap;
+ overflow:hidden;text-overflow:ellipsis
+}
+.product-price{
+ color:var(--green);font-size:13px;
+ font-weight:800;margin-top:7px
+}
+.product-meta{font-size:10px;color:var(--muted);margin-top:5px}
+.empty{
+ background:var(--card);border:1px dashed var(--border);
+ border-radius:15px;padding:30px 15px;text-align:center;
+ color:var(--muted);font-size:13px;grid-column:1/-1;
+ overflow-wrap:anywhere
+}
+.empty h3{font-size:15px;color:var(--text);margin-bottom:7px}
+.empty p{line-height:1.5}
+.list-card{
+ background:var(--card);border:1px solid var(--border);
+ border-radius:13px;padding:13px;margin-bottom:9px;
+ display:flex;align-items:center;gap:11px
+}
+.list-info{flex:1;min-width:0}
+.list-info strong{font-size:13px;display:block}
+.list-info small{font-size:11px;color:var(--muted)}
+.order-total{font-size:12px;font-weight:800;color:var(--green)}
+.loading{text-align:center;padding:35px;color:var(--muted);font-size:13px}
+
+/* COMING SOON MESSAGE */
+.toast{
+ position:fixed;left:50%;bottom:85px;
+ transform:translate(-50%,20px);
+ width:max-content;max-width:calc(100% - 30px);
+ background:#17251c;color:white;
+ padding:13px 18px;border-radius:13px;
+ display:flex;align-items:center;gap:10px;
+ font-size:12px;font-weight:700;
+ opacity:0;visibility:hidden;
+ transition:.25s;z-index:100;
+ box-shadow:0 8px 25px #0003
+}
+.toast.show{
+ opacity:1;visibility:visible;
+ transform:translate(-50%,0)
+}
+.toast svg{color:#65d891;width:19px}
+
+/* EDIT MODAL */
+.overlay{
+ position:fixed;inset:0;background:#0008;z-index:60;
+ display:none;align-items:center;justify-content:center;padding:12px
+}
+.overlay.show{display:flex}
+.modal{
+ width:100%;max-width:490px;max-height:92vh;overflow-y:auto;
+ background:var(--card);color:var(--text);
+ border-radius:18px;padding:19px
+}
+.modal-head{
+ display:flex;justify-content:space-between;
+ align-items:center;margin-bottom:8px
+}
+.modal-head h2{font-size:19px}
+.modal-subtitle{
+ font-size:12px;color:var(--muted);
+ line-height:1.5;margin-bottom:17px
+}
+.close-modal{width:35px;height:35px}
+.media-tools{
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:10px;margin-bottom:19px
+}
+.media-tool-btn{
+ display:flex;align-items:center;justify-content:center;gap:8px;
+ padding:12px 8px;border:1px solid var(--border);
+ border-radius:11px;background:var(--soft);
+ color:var(--text);font-size:11px;font-weight:700
+}
+.media-tool-btn svg{width:18px;color:var(--green)}
+.edit-section-title{
+ font-size:12px;font-weight:800;color:var(--green);
+ margin:20px 0 12px;padding-bottom:9px;
+ border-bottom:1px solid var(--border)
+}
+.field{margin-bottom:14px}
+.field label{
+ display:block;font-size:12px;font-weight:700;margin-bottom:7px
+}
+.field input,.field textarea{
+ width:100%;border:1px solid var(--border);
+ color:var(--text);border-radius:10px;
+ padding:13px;font-size:13px;outline:none;background:var(--bg)
+}
+.field input:focus,.field textarea:focus{
+ border-color:var(--green);box-shadow:0 0 0 3px #168b4515
+}
+.field textarea{resize:vertical;min-height:85px}
+.field small{
+ display:block;font-size:10px;color:var(--muted);margin-top:5px
+}
+.zoom-value{
+ display:flex;justify-content:space-between;
+ font-size:11px;color:var(--muted);margin-bottom:7px
+}
+.field input[type=range]{
+ padding:0;border:0;accent-color:var(--green);
+ box-shadow:none;background:transparent
+}
+.modal-actions{
+ display:flex;gap:9px;margin-top:20px;
+ position:sticky;bottom:-19px;background:var(--card);
+ padding:13px 0 2px
+}
+.modal-actions button{
+ flex:1;padding:13px;border-radius:11px;font-weight:700
+}
+.cancel-btn{background:var(--soft);color:var(--text)}
+.save-btn{background:var(--green);color:white}
+.save-btn:disabled{opacity:.6;cursor:not-allowed}
+.message{
+ font-size:12px;margin-top:10px;color:var(--green);
+ overflow-wrap:anywhere
+}
+
+/* BOTTOM NAV */
+.bottom-nav{
+ position:fixed;bottom:0;left:0;right:0;height:67px;
+ background:var(--card);border-top:1px solid var(--border);
+ display:flex;justify-content:space-around;align-items:center;z-index:25
+}
+.bottom-nav a{
+ text-decoration:none;color:var(--muted);
+ display:flex;flex-direction:column;align-items:center;
+ gap:4px;font-size:10px;font-weight:600
+}
+.bottom-nav a.current{color:var(--green)}
+
+@media(min-width:650px){
+ .products-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .cover{height:210px}
+}
+@media(max-width:380px){
+ .stats{gap:13px}
+ .media-tool-btn{font-size:10px}
+}
+html[data-theme="dark"] .avatar-wrap{border-color:var(--card)}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+ <button class="icon-btn" id="menuBtn" aria-label="Open menu">
+  <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+ </button>
+ <div class="brand">
+  <div class="brand-mark">M</div>MY <span>DELIVERY</span>
+ </div>
+</header>
+
+<div class="shade hidden" id="shade"></div>
+
+<aside class="sidebar" id="side">
+ <div class="side-head">
+  <div class="side-title">MY <span>DELIVERY</span></div>
+  <button class="side-close" id="sideClose" aria-label="Close menu">
+   <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>
+  </button>
+ </div>
+
+ <div class="side-label">MY ACCOUNT</div>
+
+ <button class="menu-btn active" id="menuProfile">
+  <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg>
+  <span>Profile</span>
+ </button>
+
+ <button class="menu-btn" id="menuProducts">
+  <svg viewBox="0 0 24 24"><path d="M3 8h18l-2 13H5L3 8zM8 8V5a4 4 0 0 1 8 0v3"/></svg>
+  <span>My Products</span>
+ </button>
+
+ <button class="menu-btn coming" id="menuFollowing">
+  <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M20 8v6m-3-3h6"/></svg>
+  <span>Following</span>
+  <span class="soon-tag">SOON</span>
+ </button>
+
+ <button class="menu-btn coming" id="menuFollowers">
+  <svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 8v6m-3-3h6"/></svg>
+  <span>Followers</span>
+  <span class="soon-tag">SOON</span>
+ </button>
+
+<button class="menu-btn coming" id="menuAddress">
+  <svg viewBox="0 0 24 24">
+    <path d="M21 11.5a8.5 8.5 0 0 1-12.2 7.6L3 21l1.9-5.8A8.5 8.5 0 1 1 21 11.5z"/>
+  </svg>
+  <span>Chat</span>
+  <span class="soon-tag">SOON</span>
+</button>
+
+ <button class="menu-btn" id="menuOrders">
+  <svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/></svg>
+  <span>Orders</span>
+ </button>
+
+ <button class="menu-btn" id="menuNotifs">
+  <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+  <span>Notifications</span>
+ </button>
+
+ <div class="side-label">PROFILE MANAGEMENT</div>
+
+ <button class="menu-btn" id="menuEdit">
+  <svg viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 15z"/></svg>
+  <span>Edit Profile</span>
+ </button>
+
+ <button class="menu-btn" id="menuPhoto">
+  <svg viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="4"/></svg>
+  <span>Change Profile Photo</span>
+ </button>
+
+ <button class="menu-btn" id="menuCover">
+  <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>
+  <span>Change Cover Photo</span>
+ </button>
+
+ <div class="side-label">ACCOUNT</div>
+
+ <button class="menu-btn" id="menuSettings">
+  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a8 8 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1 0 1.8z"/></svg>
+  <span>Settings</span>
+ </button>
+
+ <button class="menu-btn danger" id="menuLogout">
+  <svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg>
+  <span>Logout</span>
+ </button>
+</aside>
+
+<main class="container">
+
+ <section class="profile-card" id="profileSec">
+  <div class="cover">
+   <img id="coverImage" alt="Cover photo">
+  </div>
+
+  <div class="profile-main">
+   <div class="avatar-wrap">
+    <img class="avatar" id="profileImage" alt="Profile photo">
+   </div>
+
+   <div class="profile-heading">
+    <div class="name-area">
+     <h1 id="displayName">Loading profile...</h1>
+     <div class="email" id="displayEmail"></div>
+     <span class="role-tag" id="roleTag">Account</span>
+    </div>
+   </div>
+
+   <p class="bio" id="displayBio"></p>
+
+   <div class="info-row">
+    <div class="info-item">
+     <svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-3 2a15 15 0 0 0 6 6l2-3 5 2v4c0 1-1 2-2 2A17 17 0 0 1 3 5c0-1 1-2 2-2z"/></svg>
+     <span id="displayPhone">Phone not added</span>
+    </div>
+   </div>
+
+   <div class="stats">
+    <div class="stat"><strong id="productCount">0</strong> Products</div>
+    <div class="stat"><strong id="orderCount">0</strong> Orders</div>
+   </div>
+  </div>
+ </section>
+
+ <div class="content">
+
+  <section id="productsSec" class="hidden">
+   <div class="section-head"><h2>My Products</h2></div>
+   <div class="products-grid" id="myProducts">
+    <div class="loading">Loading products...</div>
+   </div>
+  </section>
+
+  <section id="ordersSec" class="hidden">
+   <div class="section-head"><h2>My Orders</h2></div>
+   <div id="ordersList"></div>
+  </section>
+
+  <section id="notifsSec" class="hidden">
+   <div class="section-head"><h2>Notifications</h2></div>
+   <div id="notificationsList"></div>
+  </section>
+
+ </div>
+</main>
+
+<!-- COMING SOON TOAST -->
+<div class="toast" id="comingToast">
+ <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+ <span id="toastText">Coming Soon</span>
+</div>
+
+<!-- EDIT PROFILE -->
+<div class="overlay" id="editOverlay">
+ <div class="modal">
+
+  <div class="modal-head">
+   <h2>Edit Profile</h2>
+   <button class="close-modal" id="closeEdit">
+    <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>
+   </button>
+  </div>
+
+  <p class="modal-subtitle">
+   Halkan waxaad ka beddeli kartaa sawirrada iyo xogta account-kaaga.
+  </p>
+
+  <div class="media-tools">
+   <button type="button" class="media-tool-btn" id="editPhotoBtn">
+    <svg viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="4"/></svg>
+    Change Profile Photo
+   </button>
+
+   <button type="button" class="media-tool-btn" id="editCoverBtn">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>
+    Change Cover
+   </button>
+  </div>
+
+  <form id="editForm">
+
+   <div class="edit-section-title">PROFILE PHOTO SIZE</div>
+
+   <div class="field">
+    <div class="zoom-value">
+     <label for="photoZoom">Profile Photo Zoom</label>
+     <span id="photoZoomValue">100%</span>
+    </div>
+    <input id="photoZoom" type="range" min="100" max="220" value="100">
+   </div>
+
+   <div class="edit-section-title">COVER PHOTO SIZE</div>
+
+   <div class="field">
+    <div class="zoom-value">
+     <label for="coverZoom">Cover Photo Zoom</label>
+     <span id="coverZoomValue">100%</span>
+    </div>
+    <input id="coverZoom" type="range" min="100" max="250" value="100">
+   </div>
+
+   <div class="edit-section-title">PERSONAL INFORMATION</div>
+
+   <div class="field">
+    <label for="editName">Full name</label>
+    <input id="editName" maxlength="60" placeholder="Enter your full name">
+   </div>
+
+   <div class="field">
+    <label for="editBio">Bio / About</label>
+    <textarea id="editBio" maxlength="250" placeholder="Tell people about yourself or your store"></textarea>
+    <small>Maximum 250 characters.</small>
+   </div>
+
+   <div class="edit-section-title">BUSINESS INFORMATION</div>
+
+   <div class="field">
+    <label for="editCompany">Business / Store name</label>
+    <input id="editCompany" maxlength="70" placeholder="Enter business name">
+   </div>
+
+   <div class="field">
+    <label for="editCategory">Business category</label>
+    <input id="editCategory" maxlength="60" placeholder="Food, Electronics, Clothing...">
+   </div>
+
+   <div class="edit-section-title">CONTACT INFORMATION</div>
+
+   <div class="field">
+    <label for="editPhone">Phone number</label>
+    <input id="editPhone" type="tel" maxlength="25" placeholder="Enter phone number">
+   </div>
+
+   <div class="modal-actions">
+    <button type="button" class="cancel-btn" id="cancelEdit">Cancel</button>
+    <button type="submit" class="save-btn" id="saveBtn">Save Changes</button>
+   </div>
+
+   <p class="message" id="editMessage"></p>
+  </form>
+ </div>
+</div>
+
+<input type="file" id="photoInput" accept="image/*" hidden>
+<input type="file" id="coverInput" accept="image/*" hidden>
+
+<nav class="bottom-nav">
+ <a href="home.html">
+  <svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg>
+  Home
+ </a>
+
+ <a href="cart.html">
+  <svg viewBox="0 0 24 24"><path d="M3 3h2l2.5 12h11L21 7H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+  Cart
+ </a>
+
+ <a href="orders.html">
+  <svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/></svg>
+  Orders
+ </a>
+
+ <a href="profile.html" class="current">
+  <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg>
+  Profile
+ </a>
+</nav>
+
+<script type="module">
+import {auth,db} from "./firebase.js";
+
+import {
+ onAuthStateChanged,signOut
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+
+import {
+ doc,getDoc,setDoc,collection,getDocs,query,where,
+ serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+const ADMIN_EMAIL = "suhaybredson3@gmail.com";
+
+let me = null;
+let userData = {};
+let isSeller = false;
+let isAdmin = false;
+let canManageStore = false;
+let toastTimer = null;
+
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g,char=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+ })[char]);
+}
+
+/* COMING SOON */
+function showComingSoon(){
+
+ const toast = $("comingToast");
+ toast.classList.add("show");
+
+ clearTimeout(toastTimer);
+ toastTimer = setTimeout(()=>{
+  toast.classList.remove("show");
+ },2600);
+}
+
+$("menuFollowing").onclick = ()=>{
+ closeSide();
+ showComingSoon();
+};
+
+$("menuFollowers").onclick = ()=>{
+ closeSide();
+ showComingSoon();
+};
+
+$("menuAddress").onclick = ()=>{
+ closeSide();
+ showComingSoon();
+};
+
+/* SECTIONS */
+const sections = ["productsSec","ordersSec","notifsSec"];
+
+function showSection(id){
+
+ $("profileSec").classList.toggle("hidden",id !== "profileSec");
+
+ sections.forEach(section=>{
+  $(section).classList.toggle("hidden",section !== id);
+ });
+
+ document.querySelectorAll(".menu-btn").forEach(btn=>{
+  btn.classList.remove("active");
+ });
+
+ const active = {
+  profileSec:"menuProfile",
+  productsSec:"menuProducts",
+  ordersSec:"menuOrders",
+  notifsSec:"menuNotifs"
+ }[id];
+
+ if(active && $(active)) $(active).classList.add("active");
+
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* SIDEBAR */
+function toggleSide(open){
+ $("side").classList.toggle("open",open);
+ $("shade").classList.toggle("hidden",!open);
+}
+
+function closeSide(){toggleSide(false)}
+
+/* PROFILE */
+function getPhoto(){
+ return userData.photo || userData.photoURL || userData.photoUrl || "";
+}
+
+function paintProfile(){
+
+ const name =
+  userData.companyName ||
+  userData.fullName ||
+  me.displayName ||
+  "MY DELIVERY User";
+
+ $("displayName").textContent = name;
+ $("displayEmail").textContent = me.email || "";
+ $("displayPhone").textContent = userData.phone || "Phone not added";
+
+ $("displayBio").textContent =
+  userData.description || userData.bio || "Welcome to my profile.";
+
+ $("roleTag").textContent =
+  isAdmin ? "Super Admin" : isSeller ? "Seller" : "Buyer";
+
+ const fallback = "data:image/svg+xml," + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150"><rect width="100%" height="100%" fill="#e5f4e9"/><text x="50%" y="55%" text-anchor="middle" font-size="55" fill="#168b45">M</text></svg>'
+ );
+
+ const photoZoom = Math.max(100,Math.min(220,Number(userData.photoZoom)||100));
+ const coverZoom = Math.max(100,Math.min(250,Number(userData.coverZoom)||100));
+
+ $("profileImage").src = getPhoto() || fallback;
+ $("profileImage").style.transform = `scale(${photoZoom/100})`;
+
+ $("coverImage").src = userData.coverPhoto || "";
+ $("coverImage").style.transform = `scale(${coverZoom/100})`;
+ $("coverImage").style.display = userData.coverPhoto ? "block" : "none";
+
+ $("productCount").textContent = "0";
+ $("orderCount").textContent = "0";
+
+ $("menuProducts").classList.toggle("hidden",!canManageStore);
+
+ $("menuOrders").classList.toggle("hidden",isAdmin);
+ $("menuNotifs").classList.toggle("hidden",isAdmin);
+
+ loadCounts();
+ showSection("profileSec");
+}
+
+/* IMAGE COMPRESSION */
+function compressImage(file,maxWidth=700,quality=.68,maxChars=220000){
+
+ return new Promise((resolve,reject)=>{
+
+  const reader = new FileReader();
+
+  reader.onload = event=>{
+
+   const image = new Image();
+
+   image.onload = ()=>{
+
+    const canvas = document.createElement("canvas");
+    let width = image.width;
+    let height = image.height;
+
+    if(width > maxWidth){
+     height = Math.round(height * maxWidth / width);
+     width = maxWidth;
+    }
+
+    canvas.width = width;
+    canvas.height = height;
+
+    const context = canvas.getContext("2d");
+    context.drawImage(image,0,0,width,height);
+
+    let q = quality;
+    let result = canvas.toDataURL("image/jpeg",q);
+
+    while(result.length > maxChars && q > .25){
+     q -= .08;
+     result = canvas.toDataURL("image/jpeg",q);
+    }
+
+    if(result.length > maxChars){
+     reject(new Error("Sawirku aad buu u weyn yahay. Dooro sawir ka yar."));
+     return;
+    }
+
+    resolve(result);
+   };
+
+   image.onerror = ()=>reject(new Error("Sawirka lama akhrin karin."));
+   image.src = event.target.result;
+  };
+
+  reader.onerror = ()=>reject(new Error("File-ka lama akhrin karin."));
+  reader.readAsDataURL(file);
+ });
+}
+
+/* CHANGE PHOTO */
+async function handlePhoto(file){
+
+ if(!file || !me) return;
+
+ if(!file.type.startsWith("image/")){
+  alert("Fadlan dooro sawir sax ah.");
+  return;
+ }
+
+ try{
+
+  const imageData = await compressImage(file,600,.65,220000);
+
+  await setDoc(doc(db,"users",me.uid),{
+   photo:imageData,
+   photoURL:imageData,
+   updatedAt:serverTimestamp()
+  },{merge:true});
+
+  userData.photo = imageData;
+  userData.photoURL = imageData;
+
+  paintProfile();
+  $("editMessage").textContent = "Profile photo waa la beddelay.";
+
+ }catch(error){
+  console.error(error);
+  alert(error.message);
+ }
+}
+
+/* CHANGE COVER */
+async function handleCover(file){
+
+ if(!file || !me) return;
+
+ if(!file.type.startsWith("image/")){
+  alert("Fadlan dooro sawir sax ah.");
+  return;
+ }
+
+ try{
+
+  const imageData = await compressImage(file,1000,.60,220000);
+
+  await setDoc(doc(db,"users",me.uid),{
+   coverPhoto:imageData,
+   updatedAt:serverTimestamp()
+  },{merge:true});
+
+  userData.coverPhoto = imageData;
+  paintProfile();
+
+  $("editMessage").textContent = "Cover photo waa la beddelay.";
+
+ }catch(error){
+  console.error(error);
+  alert(error.message);
+ }
+}
+
+/* EDIT PROFILE */
+function openEdit(){
+
+ $("editName").value = userData.fullName || "";
+ $("editCompany").value = userData.companyName || "";
+ $("editBio").value = userData.description || userData.bio || "";
+ $("editPhone").value = userData.phone || "";
+ $("editCategory").value = userData.companyType || userData.category || "";
+
+ const pz = Math.max(100,Math.min(220,Number(userData.photoZoom)||100));
+ const cz = Math.max(100,Math.min(250,Number(userData.coverZoom)||100));
+
+ $("photoZoom").value = pz;
+ $("coverZoom").value = cz;
+ $("photoZoomValue").textContent = pz + "%";
+ $("coverZoomValue").textContent = cz + "%";
+
+ $("editMessage").textContent = "";
+ $("editOverlay").classList.add("show");
+}
+
+function closeEdit(){
+ $("editOverlay").classList.remove("show");
+}
+
+/* LIVE ZOOM */
+$("photoZoom").addEventListener("input",()=>{
+ const value = Number($("photoZoom").value);
+ $("photoZoomValue").textContent = value + "%";
+ $("profileImage").style.transform = `scale(${value/100})`;
+});
+
+$("coverZoom").addEventListener("input",()=>{
+ const value = Number($("coverZoom").value);
+ $("coverZoomValue").textContent = value + "%";
+ $("coverImage").style.transform = `scale(${value/100})`;
+});
+
+/* SAVE PROFILE */
+$("editForm").addEventListener("submit",async event=>{
+
+ event.preventDefault();
+
+ if(!me) return;
+
+ const saveBtn = $("saveBtn");
+ saveBtn.disabled = true;
+ saveBtn.textContent = "Saving...";
+ $("editMessage").textContent = "";
+
+ try{
+
+  const updates = {
+   fullName:$("editName").value.trim(),
+   companyName:$("editCompany").value.trim(),
+   description:$("editBio").value.trim(),
+   phone:$("editPhone").value.trim(),
+   companyType:$("editCategory").value.trim(),
+   photoZoom:Number($("photoZoom").value),
+   coverZoom:Number($("coverZoom").value),
+   updatedAt:serverTimestamp()
+  };
+
+  await setDoc(doc(db,"users",me.uid),updates,{merge:true});
+
+  userData = {...userData,...updates};
+
+  paintProfile();
+  closeEdit();
+
+  alert("Profile-kaaga waa la cusboonaysiiyey.");
+
+ }catch(error){
+
+  console.error("Profile update error:",error);
+  $("editMessage").textContent = "Save failed: " + error.message;
+
+ }finally{
+
+  saveBtn.disabled = false;
+  saveBtn.textContent = "Save Changes";
+ }
+});
+
+/* LOAD PRODUCTS */
+async function loadMyProducts(){
+
+ const container = $("myProducts");
+ container.innerHTML = '<div class="loading">Loading your products...</div>';
+
+ if(!me || !canManageStore) return;
+
+ try{
+
+  const productsQuery = query(
+   collection(db,"products"),
+   where("sellerId","==",me.uid)
+  );
+
+  const snap = await getDocs(productsQuery);
+  $("productCount").textContent = snap.size;
+
+  if(snap.empty){
+   container.innerHTML = `
+    <div class="empty">
+     <h3>No products yet</h3>
+     <p>Alaab aad soo gelisay weli lagama helin account-kan.</p>
+    </div>`;
+   return;
+  }
+
+  container.innerHTML = "";
+
+  snap.forEach(item=>{
+
+   const p = item.data();
+   const image = p.imageUrl || p.image || p.photoURL || "";
+   const name = p.name || p.title || "Unnamed product";
+
+   const card = document.createElement("article");
+   card.className = "product-card";
+
+   const img = document.createElement("img");
+   img.className = "product-image";
+   img.alt = name;
+   img.loading = "lazy";
+   img.src = image;
+
+   const info = document.createElement("div");
+   info.className = "product-info";
+
+   const title = document.createElement("div");
+   title.className = "product-name";
+   title.textContent = name;
+
+   const price = document.createElement("div");
+   price.className = "product-price";
+   price.textContent = `${p.price ?? ""} ${p.currency || ""}`;
+
+   const meta = document.createElement("div");
+   meta.className = "product-meta";
+   meta.textContent = `${p.category || "Product"} · ${p.status || "Available"}`;
+
+   info.append(title,price,meta);
+   card.append(img,info);
+   container.appendChild(card);
+  });
+
+ }catch(error){
+
+  console.error(error);
+
+  container.innerHTML = `
+   <div class="empty">
+    <h3>Products could not load</h3>
+    <p>${escapeHTML(error.message)}</p>
+   </div>`;
+ }
+}
+
+/* ORDERS */
+async function loadOrders(){
+
+ const container = $("ordersList");
+ container.innerHTML = '<div class="loading">Loading orders...</div>';
+
+ try{
+
+  const q = query(
+   collection(db,"orders"),
+   where("buyerId","==",me.uid)
+  );
+
+  const snap = await getDocs(q);
+  $("orderCount").textContent = snap.size;
+
+  if(snap.empty){
+   container.innerHTML = '<div class="empty">You have no orders yet.</div>';
+   return;
+  }
+
+  container.innerHTML = "";
+
+  snap.forEach(item=>{
+
+   const order = item.data();
+   const card = document.createElement("div");
+   card.className = "list-card";
+
+   const info = document.createElement("div");
+   info.className = "list-info";
+
+   const title = document.createElement("strong");
+   title.textContent = "Order #" + item.id.slice(0,8);
+
+   const small = document.createElement("small");
+   small.textContent = order.status || "Pending";
+
+   const total = document.createElement("div");
+   total.className = "order-total";
+   total.textContent = order.total ?? "";
+
+   info.append(title,small);
+   card.append(info,total);
+   container.appendChild(card);
+  });
+
+ }catch(error){
+
+  console.error(error);
+  container.innerHTML = `<div class="empty">Orders could not load: ${escapeHTML(error.message)}</div>`;
+ }
+}
+
+/* NOTIFICATIONS */
+async function loadNotifications(){
+
+ const container = $("notificationsList");
+ container.innerHTML = '<div class="loading">Loading notifications...</div>';
+
+ try{
+
+  const snap = await getDocs(
+   collection(db,"users",me.uid,"notifications")
+  );
+
+  if(snap.empty){
+   container.innerHTML = '<div class="empty">No notifications yet.</div>';
+   return;
+  }
+
+  container.innerHTML = "";
+
+  snap.forEach(item=>{
+
+   const data = item.data();
+   const card = document.createElement("div");
+   card.className = "list-card";
+
+   const info = document.createElement("div");
+   info.className = "list-info";
+
+   const title = document.createElement("strong");
+   title.textContent = data.title || "Notification";
+
+   const small = document.createElement("small");
+   small.textContent = data.message || "";
+
+   info.append(title,small);
+   card.appendChild(info);
+   container.appendChild(card);
+  });
+
+ }catch(error){
+
+  console.error(error);
+  container.innerHTML = `<div class="empty">Notifications could not load: ${escapeHTML(error.message)}</div>`;
+ }
+}
+
+/* COUNTS */
+async function loadCounts(){
+
+ if(!me) return;
+
+ if(canManageStore){
+
+  try{
+
+   const snap = await getDocs(query(
+    collection(db,"products"),
+    where("sellerId","==",me.uid)
+   ));
+
+   $("productCount").textContent = snap.size;
+
+  }catch(error){
+   console.log("Product count:",error.message);
+  }
+ }
+
+ if(!isAdmin){
+
+  try{
+
+   const snap = await getDocs(query(
+    collection(db,"orders"),
+    where("buyerId","==",me.uid)
+   ));
+
+   $("orderCount").textContent = snap.size;
+
+  }catch(error){
+   console.log("Order count:",error.message);
+  }
+ }
+}
+
+/* NAVIGATION */
+$("menuBtn").onclick = ()=>toggleSide(true);
+$("sideClose").onclick = closeSide;
+$("shade").onclick = closeSide;
+
+$("menuProfile").onclick = ()=>{
+ closeSide();
+ showSection("profileSec");
+};
+
+$("menuProducts").onclick = ()=>{
+ closeSide();
+ if(!canManageStore) return;
+ showSection("productsSec");
+ loadMyProducts();
+};
+
+$("menuOrders").onclick = ()=>{
+ closeSide();
+ if(isAdmin) return;
+ showSection("ordersSec");
+ loadOrders();
+};
+
+$("menuNotifs").onclick = ()=>{
+ closeSide();
+ if(isAdmin) return;
+ showSection("notifsSec");
+ loadNotifications();
+};
+
+$("menuSettings").onclick = ()=>{
+ location.href = "settings.html";
+};
+
+$("menuEdit").onclick = ()=>{
+ closeSide();
+ openEdit();
+};
+
+/* MODAL */
+$("closeEdit").onclick = closeEdit;
+$("cancelEdit").onclick = closeEdit;
+
+$("editOverlay").addEventListener("click",event=>{
+ if(event.target === $("editOverlay")) closeEdit();
+});
+
+/* PHOTO AND COVER */
+$("editPhotoBtn").onclick = ()=>$("photoInput").click();
+$("editCoverBtn").onclick = ()=>$("coverInput").click();
+
+$("menuPhoto").onclick = ()=>{
+ closeSide();
+ $("photoInput").click();
+};
+
+$("menuCover").onclick = ()=>{
+ closeSide();
+ $("coverInput").click();
+};
+
+$("photoInput").addEventListener("change",event=>{
+ const file = event.target.files[0];
+ if(file) handlePhoto(file);
+ event.target.value = "";
+});
+
+$("coverInput").addEventListener("change",event=>{
+ const file = event.target.files[0];
+ if(file) handleCover(file);
+ event.target.value = "";
+});
+
+/* LOGOUT */
+async function logoutUser(){
+
+ if(!confirm("Ma hubtaa inaad ka baxdo account-ka?")) return;
+
+ try{
+
+  await signOut(auth);
+  location.replace("login.html");
+
+ }catch(error){
+  alert("Logout error: " + error.message);
+ }
+}
+
+$("menuLogout").onclick = logoutUser;
+
+/* AUTHENTICATION */
+onAuthStateChanged(auth,async user=>{
+
+ if(!user){
+  location.replace("login.html");
+  return;
+ }
+
+ me = user;
+
+ $("displayName").textContent = "Loading profile...";
+ $("displayBio").textContent = "Please wait...";
+
+ try{
+
+  const userSnap = await getDoc(doc(db,"users",user.uid));
+
+  if(!userSnap.exists()){
+
+   $("displayName").textContent = "Profile not found";
+   $("displayBio").textContent = "Xogta account-ka lagama helin Firebase. Fadlan hubi users document-ka.";
+   $("displayEmail").textContent = user.email || "";
+   return;
+  }
+
+  userData = userSnap.data();
+
+  isAdmin =
+   user.emailVerified === true &&
+   user.email?.toLowerCase() === ADMIN_EMAIL;
+
+  isSeller =
+   !isAdmin &&
+   (
+    userData.role === "seller" ||
+    userData.accountType === "seller"
+   );
+
+  canManageStore = isAdmin || isSeller;
+
+  paintProfile();
+
+ }catch(error){
+
+  console.error("Profile loading error:",error);
+
+  $("displayName").textContent = "Profile could not load";
+  $("displayEmail").textContent = user.email || "";
+  $("displayBio").textContent = "Firebase error: " + error.message;
+
+  $("productCount").textContent = "—";
+  $("orderCount").textContent = "—";
+ }
+});
+</script>
+
+<script type="module" src="maintenance.js"></script>
+
+</body>
+</html>
