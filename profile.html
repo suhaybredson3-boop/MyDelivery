@@ -779,6 +779,36 @@ function compressImage(file,maxWidth=700,quality=.68,maxChars=220000){
  });
 }
 
+/* PUBLIC COMPANY PROFILE (companies/{uid}) - public fields only */
+async function syncCompanyProfile(){
+ try{
+  if(!me || !userData) return;
+  if(!(userData.role === "seller" || userData.accountType === "seller")) return;
+  if(userData.blocked === true) return;
+  if(!(userData.approved === true || userData.approvalStatus === "approved")) return;
+
+  const name =
+   userData.companyName || userData.businessName ||
+   userData.company || userData.name || userData.fullName || "";
+  if(!name) return;
+
+  const payload = {
+   name,
+   type:userData.companyType || userData.businessCategory || userData.businessType || userData.business || "",
+   description:userData.description || userData.bio || "",
+   photoURL:userData.photoURL || userData.photo || "",
+   coverPhoto:userData.coverPhoto || "",
+   ownerId:me.uid,
+   updatedAt:serverTimestamp()
+  };
+  if(userData.createdAt) payload.createdAt = userData.createdAt;
+
+  await setDoc(doc(db,"companies",me.uid),payload,{merge:true});
+ }catch(error){
+  console.warn("Company profile sync:",error);
+ }
+}
+
 /* CHANGE PHOTO */
 async function handlePhoto(file){
 
@@ -803,6 +833,7 @@ async function handlePhoto(file){
   userData.photoURL = imageData;
 
   paintProfile();
+  syncCompanyProfile();
   $("editMessage").textContent = "Profile photo waa la beddelay.";
 
  }catch(error){
@@ -832,6 +863,7 @@ async function handleCover(file){
 
   userData.coverPhoto = imageData;
   paintProfile();
+  syncCompanyProfile();
 
   $("editMessage").textContent = "Cover photo waa la beddelay.";
 
@@ -907,6 +939,7 @@ $("editForm").addEventListener("submit",async event=>{
   await setDoc(doc(db,"users",me.uid),updates,{merge:true});
 
   userData = {...userData,...updates};
+  syncCompanyProfile();
 
   paintProfile();
   closeEdit();

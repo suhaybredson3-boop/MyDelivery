@@ -297,7 +297,55 @@ export function watchSession(callback) {
 
     session = { user, role, data };
     callback(session);
+    syncOwnCompany();
   });
+}
+
+/* ---------- PUBLIC COMPANY PROFILE (companies/{uid}) ---------- */
+/* users/{uid} is private (Firestore Rules), so each approved seller keeps a
+   public copy of ONLY the public fields in companies/{uid}. */
+function hashString(text) {
+  let h = 5381;
+  for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
+  return String(h);
+}
+
+export async function syncOwnCompany() {
+  const { user, role, data } = session;
+
+  if (!user || role !== "seller" || !data) return;
+  if (data.blocked === true) return;
+  if (!(data.approved === true || data.approvalStatus === "approved")) return;
+
+  const name = companyNameOfUser(data);
+  if (!name) return;
+
+  const payload = {
+    name,
+    type: data.companyType || data.businessCategory || data.businessType || data.business || "",
+    description: data.description || data.bio || "",
+    photoURL: data.photoURL || data.photo || "",
+    coverPhoto: data.coverPhoto || "",
+    ownerId: user.uid
+  };
+
+  const key = `myDeliveryCompanySync_${user.uid}`;
+  const signature = hashString(JSON.stringify(payload));
+
+  try {
+    if (localStorage.getItem(key) === signature) return;
+  } catch (e) {}
+
+  try {
+    const full = { ...payload, updatedAt: serverTimestamp() };
+    if (data.createdAt) full.createdAt = data.createdAt;
+
+    await setDoc(doc(db, "companies", user.uid), full, { merge: true });
+
+    try { localStorage.setItem(key, signature); } catch (e) {}
+  } catch (error) {
+    console.warn("Company sync:", error);
+  }
 }
 
 /* ---------- CART (same storage format as home.html) ---------- */

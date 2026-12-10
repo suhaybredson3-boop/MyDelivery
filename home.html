@@ -983,19 +983,51 @@ function categoryOf(p){
 let sellerCompanies=[];
 
 function companyNameOfUser(u){
+ /* works for users/{uid} data and for companies/{uid} data (name + ownerId) */
  return u.companyName||u.businessName||u.company||u.name||u.fullName||"";
 }
 
 async function loadSellerCompanies(){
  try{
-  const s=await getDocs(query(collection(db,"users"),where("role","==","seller"),limit(200)));
-  sellerCompanies=s.docs.map(d=>({id:d.id,...d.data()})).filter(u=>
-   u.blocked!==true&&(u.approved===true||u.approvalStatus==="approved")
-  );
+  const s=await getDocs(query(collection(db,"companies"),limit(200)));
+  sellerCompanies=s.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.name);
   renderProducts();
  }catch(e){
-  /* Rules may not allow listing users: companies are then built from products */
+  /* companies collection not readable yet: companies are built from products */
   console.warn("Companies:",e);
+ }
+}
+
+/* Each approved seller keeps a PUBLIC copy of public fields only */
+async function syncOwnCompany(){
+ try{
+  if(!currentUser||currentRole!=="seller"||!userData)return;
+  if(userData.blocked===true)return;
+  if(!(userData.approved===true||userData.approvalStatus==="approved"))return;
+
+  const name=companyNameOfUser(userData);
+  if(!name)return;
+
+  const payload={
+   name,
+   type:userData.companyType||userData.businessCategory||userData.businessType||userData.business||"",
+   description:userData.description||userData.bio||"",
+   photoURL:userData.photoURL||userData.photo||"",
+   coverPhoto:userData.coverPhoto||"",
+   ownerId:currentUser.uid
+  };
+
+  const key="myDeliveryCompanySync_"+currentUser.uid;
+  const signature=JSON.stringify(payload).length+":"+payload.name+":"+payload.photoURL.length+":"+payload.coverPhoto.length+":"+payload.description;
+  if(localStorage.getItem(key)===signature)return;
+
+  const full={...payload,updatedAt:serverTimestamp()};
+  if(userData.createdAt)full.createdAt=userData.createdAt;
+
+  await setDoc(doc(db,"companies",currentUser.uid),full,{merge:true});
+  localStorage.setItem(key,signature);
+ }catch(e){
+  console.warn("Company sync:",e);
  }
 }
 
@@ -1007,8 +1039,8 @@ function collectCompanies(){
   if(!name)return;
   map.set(u.id,{
    id:u.id,name,
-   type:u.companyType||u.businessCategory||u.businessType||u.business||"",
-   photo:u.photoURL||u.photo||u.photoUrl||""
+   type:u.type||"",
+   photo:u.photoURL||""
   });
  });
 
@@ -1534,6 +1566,7 @@ onAuthStateChanged(auth,async user=>{
  await loadUserProfile(user);
  updateCartBadges();
  loadSellerCompanies();
+ syncOwnCompany();
 });
 
 $("logoutBtn").onclick=async()=>{

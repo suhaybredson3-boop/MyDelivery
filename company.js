@@ -143,25 +143,23 @@ function showNotFound() {
 
 async function loadProfile() {
   try {
-    const snap = await getDoc(doc(db, "users", sellerId));
+    /* users/{id} is private; the public copy lives in companies/{id} */
+    const snap = await getDoc(doc(db, "companies", sellerId));
 
     if (snap.exists()) {
       const data = snap.data();
 
-      /* Only seller (or admin-owned) profiles are public company pages */
-      if (data.blocked === true) {
-        profile = null;
-        $("unavailable").classList.remove("hidden");
-        $("unavailable").textContent = tr("unavailable");
-        $("productsSection").classList.add("hidden");
-        $("companyHero").classList.add("hidden");
-        return;
-      }
-
-      profile = data;
+      profile = {
+        companyName: data.name || "",
+        companyType: data.type || "",
+        description: data.description || "",
+        photoURL: data.photoURL || "",
+        coverPhoto: data.coverPhoto || "",
+        createdAt: data.createdAt || null
+      };
     }
   } catch (error) {
-    /* Rules may not allow reading other users: fall back to product data */
+    /* Company document missing or rules not published yet: use product data */
     console.warn("Company profile:", error);
     profile = null;
   }
