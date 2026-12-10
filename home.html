@@ -1571,6 +1571,7 @@ onAuthStateChanged(auth,async user=>{
 
 $("logoutBtn").onclick=async()=>{
  try{
+  try{localStorage.removeItem("myDeliveryLanguage")}catch(e){}
   await signOut(auth);
   location.href="index.html";
  }catch(e){
@@ -1825,5 +1826,6 @@ listenAds();
 updateCartBadges();
 loadSellerCompanies();
 </script>
+<script type="module" src="language-gate.js"></script>
 </body>
 </html>

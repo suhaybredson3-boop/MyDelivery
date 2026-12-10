@@ -1253,6 +1253,7 @@ async function logoutUser(){
 
  try{
 
+  try{localStorage.removeItem("myDeliveryLanguage")}catch(e){}
   await signOut(auth);
   location.replace("login.html");
 
