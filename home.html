@@ -189,6 +189,43 @@ html[data-theme="dark"] .businessType{background:#203d2b;color:#a9e5bb}
  color:var(--muted);background:var(--card);
  border:1px dashed var(--border);border-radius:15px
 }
+.catSection{margin-bottom:28px}
+.seeMoreWrap{text-align:center;margin-top:16px}
+.seeMoreBtn{
+ display:inline-block;border:0;border-radius:24px;padding:12px 30px;
+ font-weight:800;font-size:13px;color:#fff;
+ background:linear-gradient(135deg,var(--green),var(--green2));
+ box-shadow:0 5px 15px #168b4530
+}
+.seeMoreBtn:active{transform:scale(.97)}
+.sellerLink{
+ display:inline-flex;align-items:center;gap:6px;max-width:100%;
+ background:#eaf5ed;color:#176b38;border-radius:20px;
+ padding:6px 10px;font-size:11px;font-weight:700;margin-bottom:7px;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
+a.sellerLink:hover{background:var(--green);color:#fff}
+html[data-theme="dark"] .sellerLink{background:#203d2b;color:#a9e5bb}
+html[data-theme="dark"] a.sellerLink:hover{background:var(--green);color:#fff}
+.sellerLink svg{width:14px;height:14px;flex-shrink:0}
+.sellerLink span{overflow:hidden;text-overflow:ellipsis}
+.companyList{display:grid;gap:10px;margin-bottom:24px}
+.companyCard{
+ display:flex;align-items:center;gap:12px;background:var(--card);
+ border:1px solid var(--border);border-radius:16px;padding:12px;
+ box-shadow:var(--shadow);min-width:0
+}
+.companyCard:hover{border-color:#168b4560}
+.companyCard .cAvatar{
+ width:50px;height:50px;border-radius:50%;flex-shrink:0;overflow:hidden;
+ background:var(--galaxy);color:var(--green);display:grid;place-items:center
+}
+.companyCard .cAvatar img{width:100%;height:100%;object-fit:cover}
+.companyCard .cInfo{min-width:0}
+.companyCard .cInfo strong{
+ display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
+.companyCard .cInfo small{color:var(--muted);font-size:11px}
 .side{
  position:fixed;top:0;left:0;width:285px;height:100dvh;
  background:var(--card);z-index:100;transform:translateX(-105%);
@@ -424,7 +461,7 @@ html[dir="rtl"] .sellerLine{justify-content:flex-start}
 
 <section class="searchArea hidden" id="searchArea">
  <div class="searchWrap">
-  <input id="searchInput" type="search" placeholder="Raadi alaab...">
+  <input id="searchInput" type="search" placeholder="Raadi alaab ama shirkad...">
   <button id="searchClear" type="button">Nadiifi</button>
  </div>
 </section>
@@ -443,11 +480,13 @@ html[dir="rtl"] .sellerLine{justify-content:flex-start}
 <nav class="categories" id="categories"></nav>
 
 <main class="main">
+ <section id="companyResults" class="hidden"></section>
+
  <div class="sectionHead">
   <h2 id="productsHeading">Alaabaha</h2>
   <span id="productCount"></span>
  </div>
- <div class="productGrid" id="productGrid">
+ <div id="productGrid">
   <div class="loading"><div class="spinner"></div>Loading...</div>
  </div>
 </main>
@@ -650,7 +689,8 @@ const ICONS={
  house:'<path d="m3 11 9-8 9 8v10h-6v-6H9v6H3z"/>',
  briefcase:'<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 12h18M10 12v2h4v-2"/>',
  pencil:'<path d="m4 16-1 5 5-1L20 8l-4-4zM14 6l4 4"/>',
- package:'<path d="m12 3 9 5-9 5-9-5zM3 8v9l9 5 9-5V8M12 13v9"/>'
+ package:'<path d="m12 3 9 5-9 5-9-5zM3 8v9l9 5 9-5V8M12 13v9"/>',
+ store:'<path d="M4 9 5.5 4h13L20 9M4 9a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0M5 12v8h14v-8M10 20v-5h4v5"/>'
 };
 
 const T={
@@ -659,7 +699,7 @@ const T={
   noProducts:"Alaab lama helin.",login:"Fadlan marka hore gal.",
   added:"Alaabta waxaa lagu daray gaadhiga.",failed:"Khalad ayaa dhacay.",
   business:"Nooca ganacsiga",products:"Alaabaha",
-  search:"Raadi alaab...",ownProduct:"Ma dalban kartid alaabtaada.",
+  search:"Raadi alaab ama shirkad...",ownProduct:"Ma dalban kartid alaabtaada.",
   noBusiness:"Ganacsi",favorite:"Waxaa lagu daray Favorites.",
   loadingError:"Alaabta lama soo rari karin. Hubi Firestore Rules.",
   profile:"Profile",feed:"Feed",accounts:"Accounts",settings:"Settings",
@@ -672,14 +712,15 @@ const T={
   saveProduct:"Kaydi alaabta",clear:"Nadiifi",ad:"XAYEYSIIS",
   yourProduct:"Alaabtaada",noPermission:"Koontadaadu ma laha oggolaanshaha iibinta.",
   comingSoon:"Follow wuxuu iman doonaa update mustaqbalka.",
-  cartCount:"Alaabaha gaadhiga"
+  cartCount:"Alaabaha gaadhiga",
+  seeMore:"Eeg wax badan",companies:"Shirkadaha",noCompanies:"Shirkad lama helin.",productsCount:"alaab"
  },
  en:{
   follow:"Follow",order:"Cart +",view:"Details",
   noProducts:"No products found.",login:"Please login first.",
   added:"Product added to cart.",failed:"Something went wrong.",
   business:"Business type",products:"Products",
-  search:"Search products...",ownProduct:"You cannot order your own product.",
+  search:"Search products or companies...",ownProduct:"You cannot order your own product.",
   noBusiness:"Business",favorite:"Added to Favorites.",
   loadingError:"Products could not load. Check Firestore Rules.",
   profile:"Profile",feed:"Feed",accounts:"Accounts",settings:"Settings",
@@ -692,14 +733,15 @@ const T={
   saveProduct:"Save Product",clear:"Clear",ad:"ADVERTISEMENT",
   yourProduct:"Your product",noPermission:"This account is not allowed to publish products.",
   comingSoon:"Follow will be available in a future update.",
-  cartCount:"Items in cart"
+  cartCount:"Items in cart",
+  seeMore:"See More",companies:"Companies",noCompanies:"No companies found.",productsCount:"products"
  },
  ar:{
   follow:"متابعة",order:"السلة +",view:"التفاصيل",
   noProducts:"لا توجد منتجات.",login:"يرجى تسجيل الدخول أولاً.",
   added:"تمت إضافة المنتج إلى السلة.",failed:"حدث خطأ.",
   business:"نوع النشاط",products:"المنتجات",
-  search:"ابحث عن المنتجات...",ownProduct:"لا يمكنك طلب منتجك الخاص.",
+  search:"ابحث عن منتج أو شركة...",ownProduct:"لا يمكنك طلب منتجك الخاص.",
   noBusiness:"نشاط تجاري",favorite:"تمت الإضافة إلى المفضلة.",
   loadingError:"تعذر تحميل المنتجات. تحقق من قواعد Firestore.",
   profile:"الملف الشخصي",feed:"المنشورات",accounts:"الحسابات",
@@ -712,7 +754,8 @@ const T={
   category:"القسم",saveProduct:"حفظ المنتج",clear:"مسح",ad:"إعلان",
   yourProduct:"منتجك",noPermission:"هذا الحساب غير مسموح له بإضافة المنتجات.",
   comingSoon:"ميزة المتابعة ستتوفر في تحديث قادم.",
-  cartCount:"عدد المنتجات في السلة"
+  cartCount:"عدد المنتجات في السلة",
+  seeMore:"عرض المزيد",companies:"الشركات",noCompanies:"لا توجد شركات.",productsCount:"منتج"
  }
 };
 
@@ -921,12 +964,182 @@ function followComingSoon(){
  showNotice(tr("comingSoon"));
 }
 
+/* CATEGORY PAGES (See More) */
+const CATEGORY_FILES={
+ food:"food.html",grocery:"grocery.html",electronics:"electronics.html",
+ clothing:"clothing.html",cosmetics:"cosmetics.html",furniture:"furniture.html",
+ construction:"construction.html",pharmacy:"pharmacy.html",automotive:"automotive.html",
+ books:"books.html",agriculture:"agriculture.html",household:"household.html",
+ furniture_service:"services.html",stationery:"stationery.html",other:"other.html"
+};
+const PER_CATEGORY=20;
+
+function categoryOf(p){
+ const key=normalizeCategory(p.category||"");
+ return CATEGORY_FILES[key]?key:"other";
+}
+
+/* COMPANIES (sellers) */
+let sellerCompanies=[];
+
+function companyNameOfUser(u){
+ return u.companyName||u.businessName||u.company||u.name||u.fullName||"";
+}
+
+async function loadSellerCompanies(){
+ try{
+  const s=await getDocs(query(collection(db,"users"),where("role","==","seller"),limit(200)));
+  sellerCompanies=s.docs.map(d=>({id:d.id,...d.data()})).filter(u=>
+   u.blocked!==true&&(u.approved===true||u.approvalStatus==="approved")
+  );
+  renderProducts();
+ }catch(e){
+  /* Rules may not allow listing users: companies are then built from products */
+  console.warn("Companies:",e);
+ }
+}
+
+function collectCompanies(){
+ const map=new Map();
+
+ sellerCompanies.forEach(u=>{
+  const name=companyNameOfUser(u);
+  if(!name)return;
+  map.set(u.id,{
+   id:u.id,name,
+   type:u.companyType||u.businessCategory||u.businessType||u.business||"",
+   photo:u.photoURL||u.photo||u.photoUrl||""
+  });
+ });
+
+ allProducts.forEach(p=>{
+  const id=p.sellerId||p.userId||"";
+  if(!id||!p.sellerName||map.has(id))return;
+  map.set(id,{id,name:p.sellerName,type:"",photo:""});
+ });
+
+ return [...map.values()];
+}
+
+function renderCompanyResults(search){
+ const box=$("companyResults");
+
+ if(!search){
+  box.classList.add("hidden");
+  box.innerHTML="";
+  return;
+ }
+
+ const list=collectCompanies().filter(c=>
+  (c.name+" "+c.type).toLowerCase().includes(search)
+ );
+
+ box.classList.remove("hidden");
+ box.innerHTML=`<div class="sectionHead"><h2>${escapeHTML(tr("companies"))}</h2><span>${list.length}</span></div>`;
+
+ if(!list.length){
+  box.innerHTML+=`<div class="empty" style="margin-bottom:22px">${escapeHTML(tr("noCompanies"))}</div>`;
+  return;
+ }
+
+ const wrap=document.createElement("div");
+ wrap.className="companyList";
+
+ list.slice(0,12).forEach(c=>{
+  const count=allProducts.filter(p=>(p.sellerId||p.userId)===c.id).length;
+  const photo=safeImage(c.photo);
+  const key=normalizeCategory(c.type);
+  const cat=CATEGORIES.find(x=>x.id===key);
+  const typeLabel=cat?(cat[language()]||cat.so):String(c.type||"").replace(/[_-]/g," ");
+
+  const a=document.createElement("a");
+  a.className="companyCard";
+  a.href="company.html?id="+encodeURIComponent(c.id);
+  a.innerHTML=`
+   <div class="cAvatar">${photo?`<img src="${escapeHTML(photo)}" alt="" loading="lazy">`:svgIcon("store")}</div>
+   <div class="cInfo">
+    <strong>${escapeHTML(c.name)}</strong>
+    <small>${escapeHTML([typeLabel,count?count+" "+tr("productsCount"):""].filter(Boolean).join(" · "))}</small>
+   </div>`;
+  wrap.appendChild(a);
+ });
+
+ box.appendChild(wrap);
+}
+
+function buildProductCard(p){
+ const sellerId=p.sellerId||p.userId||"";
+ const image=safeImage(p.image||p.imageUrl);
+ const name=p.name||p.title||"Product";
+ const business=businessLabel(p);
+ const isOwnProduct=!!currentUser&&sellerId===currentUser.uid;
+ const canFollow=!!currentUser&&
+  ["buyer","seller"].includes(currentRole)&&
+  sellerId&&sellerId!==currentUser.uid;
+
+ const companyName=p.sellerName||"";
+ const companyHTML=companyName
+  ?(sellerId
+   ?`<a class="sellerLink" href="company.html?id=${encodeURIComponent(sellerId)}">${svgIcon("store")}<span>${escapeHTML(companyName)}</span></a>`
+   :`<span class="sellerLink">${svgIcon("store")}<span>${escapeHTML(companyName)}</span></span>`)
+  :"";
+
+ const card=document.createElement("article");
+ card.className="productCard";
+
+ card.innerHTML=`
+  <div class="productImage">
+   ${image
+    ?`<img src="${escapeHTML(image)}" alt="${escapeHTML(name)}" loading="lazy">`
+    :`<span class="imagePlaceholder">MY DELIVERY</span>`}
+   <button class="favBtn" type="button" aria-label="Favorite">
+    <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/></svg>
+   </button>
+  </div>
+  <div class="productInfo">
+   <div class="productName">${escapeHTML(name)}</div>
+   <div class="productPrice">${escapeHTML(formatPrice(p.price))}</div>
+   ${companyHTML}
+   <div class="businessType">${svgIcon("briefcase")}<span>${escapeHTML(business)}</span></div>
+   <div class="sellerLine">
+    ${canFollow?`
+     <button class="followBtn" type="button">${tr("follow")}</button>`:""}
+   </div>
+   <div class="cardActions">
+    <button class="cartBtn" type="button">${tr("order")}</button>
+    <button class="viewBtn" type="button">${tr("view")}</button>
+   </div>
+  </div>`;
+
+ const followButton=card.querySelector(".followBtn");
+ if(followButton)followButton.onclick=followComingSoon;
+
+ card.querySelector(".cartBtn").onclick=()=>addToCart(p);
+ card.querySelector(".viewBtn").onclick=()=>{
+  const description=p.description||"";
+  showNotice(description?`${name}: ${description}`:name);
+ };
+ card.querySelector(".favBtn").onclick=()=>addFavorite(p);
+
+ if(isOwnProduct){
+  const btn=card.querySelector(".cartBtn");
+  btn.disabled=true;
+  btn.textContent=tr("yourProduct");
+  btn.style.opacity=".55";
+ }
+
+ return card;
+}
+
 function renderProducts(){
  const grid=$("productGrid");
- const search=$("searchInput").value.trim().toLowerCase();
+ const rawSearch=$("searchInput").value.trim();
+ const search=rawSearch.toLowerCase();
+
+ renderCompanyResults(search);
 
  const list=allProducts.filter(p=>{
-  const category=normalizeCategory(p.category||"");
+  const category=categoryOf(p);
   const matchesCategory=activeCategory==="all"||category===activeCategory;
   const words=[
    p.name,p.title,p.description,p.business,p.businessType,
@@ -943,60 +1156,38 @@ function renderProducts(){
   return;
  }
 
- list.forEach(p=>{
-  const sellerId=p.sellerId||p.userId||"";
-  const image=safeImage(p.image||p.imageUrl);
-  const name=p.name||p.title||"Product";
-  const business=businessLabel(p);
-  const isOwnProduct=!!currentUser&&sellerId===currentUser.uid;
-  const canFollow=!!currentUser&&
-   ["buyer","seller"].includes(currentRole)&&
-   sellerId&&sellerId!==currentUser.uid;
+ /* Each category shows at most 20 products, then "See More" */
+ CATEGORIES.filter(c=>c.id!=="all"&&c.id!=="otherToggle").forEach(cat=>{
+  const items=list.filter(p=>categoryOf(p)===cat.id);
+  if(!items.length)return;
 
-  const card=document.createElement("article");
-  card.className="productCard";
+  const section=document.createElement("section");
+  section.className="catSection";
 
-  card.innerHTML=`
-   <div class="productImage">
-    ${image
-     ?`<img src="${escapeHTML(image)}" alt="${escapeHTML(name)}" loading="lazy">`
-     :`<span class="imagePlaceholder">MY DELIVERY</span>`}
-    <button class="favBtn" type="button" aria-label="Favorite">
-     <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/></svg>
-    </button>
-   </div>
-   <div class="productInfo">
-    <div class="productName">${escapeHTML(name)}</div>
-    <div class="productPrice">${escapeHTML(formatPrice(p.price))}</div>
-    <div class="businessType">${svgIcon("briefcase")}<span>${escapeHTML(business)}</span></div>
-    <div class="sellerLine">
-     ${canFollow?`
-      <button class="followBtn" type="button">${tr("follow")}</button>`:""}
-    </div>
-    <div class="cardActions">
-     <button class="cartBtn" type="button">${tr("order")}</button>
-     <button class="viewBtn" type="button">${tr("view")}</button>
-    </div>
-   </div>`;
+  const head=document.createElement("div");
+  head.className="sectionHead";
+  head.innerHTML=`<h2>${escapeHTML(cat[language()]||cat.so)}</h2><span>${items.length}</span>`;
+  section.appendChild(head);
 
-  const followButton=card.querySelector(".followBtn");
-  if(followButton)followButton.onclick=followComingSoon;
+  const cards=document.createElement("div");
+  cards.className="productGrid";
+  items.slice(0,PER_CATEGORY).forEach(p=>cards.appendChild(buildProductCard(p)));
+  section.appendChild(cards);
 
-  card.querySelector(".cartBtn").onclick=()=>addToCart(p);
-  card.querySelector(".viewBtn").onclick=()=>{
-   const description=p.description||"";
-   showNotice(description?`${name}: ${description}`:name);
-  };
-  card.querySelector(".favBtn").onclick=()=>addFavorite(p);
+  if(items.length>PER_CATEGORY){
+   const wrap=document.createElement("div");
+   wrap.className="seeMoreWrap";
 
-  if(isOwnProduct){
-   const btn=card.querySelector(".cartBtn");
-   btn.disabled=true;
-   btn.textContent=tr("yourProduct");
-   btn.style.opacity=".55";
+   const link=document.createElement("a");
+   link.className="seeMoreBtn";
+   link.href=CATEGORY_FILES[cat.id]+(rawSearch?"?q="+encodeURIComponent(rawSearch):"");
+   link.textContent=tr("seeMore");
+
+   wrap.appendChild(link);
+   section.appendChild(wrap);
   }
 
-  grid.appendChild(card);
+  grid.appendChild(section);
  });
 }
 
@@ -1129,7 +1320,7 @@ function setRoleNavigation(){
 function listenProducts(){
  if(unsubscribeProducts){unsubscribeProducts();unsubscribeProducts=null;}
 
- const q=query(collection(db,"products"),orderBy("createdAt","desc"),limit(100));
+ const q=query(collection(db,"products"),orderBy("createdAt","desc"),limit(300));
 
  unsubscribeProducts=onSnapshot(q,s=>{
   allProducts=s.docs.map(d=>({id:d.id,...d.data()}));
@@ -1342,6 +1533,7 @@ onAuthStateChanged(auth,async user=>{
 
  await loadUserProfile(user);
  updateCartBadges();
+ loadSellerCompanies();
 });
 
 $("logoutBtn").onclick=async()=>{
@@ -1598,6 +1790,7 @@ setRoleNavigation();
 listenProducts();
 listenAds();
 updateCartBadges();
+loadSellerCompanies();
 </script>
 </body>
 </html>
