@@ -1,0 +1,63 @@
+/* MY DELIVERY — shared interaction feedback (animations + Coming Soon)
+   Timing: 120ms press, 180ms hover/focus, 420ms feedback pops. Brand green #168B45 */
+:root{--md-green:#168B45;--md-ease:cubic-bezier(.2,.7,.2,1)}
+
+/* Buttons: hover / focus / pressed */
+button,[role="button"],.btn,a.btn,input[type="submit"]{
+  transition:transform 120ms var(--md-ease),filter 180ms ease,box-shadow 180ms ease,background-color 180ms ease;
+  -webkit-tap-highlight-color:rgba(22,139,69,.15);
+  touch-action:manipulation;
+}
+button:not(:disabled):hover,.btn:hover{filter:brightness(1.04)}
+button:not(:disabled):active,[role="button"]:active,.btn:active,input[type="submit"]:active{transform:scale(.96);filter:brightness(.96)}
+button:focus-visible,[role="button"]:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{
+  outline:3px solid rgba(22,139,69,.45);outline-offset:2px}
+button:disabled{cursor:not-allowed}
+
+/* Search / inputs: smooth focus */
+input[type="search"],input[type="text"],input[type="email"],input[type="password"],input[type="tel"],input[type="number"],textarea,select{
+  transition:box-shadow 180ms ease,border-color 180ms ease}
+input:focus,textarea:focus,select:focus{box-shadow:0 0 0 3px rgba(22,139,69,.18)}
+
+/* Favorite: heart pop */
+.favBtn.md-pop svg{animation:md-heart 420ms var(--md-ease)}
+@keyframes md-heart{0%{transform:scale(1)}35%{transform:scale(1.35)}65%{transform:scale(.92)}100%{transform:scale(1)}}
+
+/* Add to cart / order button: quick confirm pulse */
+.cartBtn.md-added{animation:md-added 420ms var(--md-ease)}
+@keyframes md-added{0%{box-shadow:0 0 0 0 rgba(22,139,69,.5)}100%{box-shadow:0 0 0 12px rgba(22,139,69,0)}}
+
+/* Cart badge bump when the number changes */
+.cartBadge.md-bump,.badgeCount.md-bump{animation:md-bump 380ms var(--md-ease)}
+@keyframes md-bump{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+
+/* Unread notification indicator: gentle pulse (3 cycles only) */
+.badgeCount:not(.hidden){animation:md-unread 1.6s ease-in-out 3}
+@keyframes md-unread{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.45)}50%{box-shadow:0 0 0 6px rgba(220,38,38,0)}}
+
+/* Navigation active state + See More */
+nav a,.bottomNav a,.bottomNav button,.navItem{transition:color 180ms ease,transform 120ms var(--md-ease)}
+.seeMore,a.seeMore{transition:transform 180ms var(--md-ease),filter 180ms ease}
+.seeMore:hover{transform:translateX(3px)}
+[dir="rtl"] .seeMore:hover{transform:translateX(-3px)}
+
+/* Loading state for any button: add class md-loading */
+button.md-loading{position:relative;color:transparent!important;pointer-events:none}
+button.md-loading::after{content:"";position:absolute;inset:0;margin:auto;width:18px;height:18px;border:2px solid rgba(255,255,255,.5);border-top-color:#fff;border-radius:50%;animation:md-spin 700ms linear infinite}
+@keyframes md-spin{to{transform:rotate(360deg)}}
+
+/* ON/OFF switch (admin + anywhere with .switch) */
+.switch,.toggle{transition:background-color 220ms ease}
+.switch::after,.toggle::after,.switch .knob,.toggle .knob{transition:transform 220ms var(--md-ease),left 220ms var(--md-ease)}
+
+/* Coming Soon */
+.soon-badge,.soon-tag{display:inline-block;margin-inline-start:8px;padding:2px 8px;border-radius:999px;background:#fff4d6;color:#8a5a00;font-size:11px;font-weight:700;line-height:1.5;vertical-align:middle}
+[data-coming-soon]{cursor:pointer}
+#mdToast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,16px);max-width:min(92vw,380px);padding:12px 18px;border-radius:12px;background:#1f2a24;color:#fff;font:600 14px/1.5 Arial,sans-serif;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;z-index:2147483000;transition:opacity 220ms ease,transform 220ms var(--md-ease)}
+#mdToast.show{opacity:1;transform:translate(-50%,0)}
+
+/* Accessibility: respect reduced motion */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  button:not(:disabled):active,.btn:active{transform:none}
+}

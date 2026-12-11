@@ -372,6 +372,7 @@ main{
  transition:background .2s,transform .2s;
 }
 
+.reject-btn{background:#fff!important;color:#b42318!important;border:1.5px solid #b42318!important;margin-top:8px!important}
 .confirm-btn:active{
  transform:scale(.98);
 }
@@ -537,6 +538,7 @@ main{
  }
 }
 </style>
+<link rel="stylesheet" href="ui.css">
 </head>
 
 <body>
@@ -918,6 +920,10 @@ function safe(value){
  .replaceAll("'","&#039;");
 }
 
+const REJECT_LABELS={so:"Diid dalabka",en:"Reject order",ar:"رفض الطلب",tr:"Siparişi reddet",fr:"Refuser la commande",es:"Rechazar pedido",sw:"Kataa agizo"};
+const REJECT_QUESTION={so:"Ma diidaysaa dalabkan?",en:"Do you want to reject this order?",ar:"هل تريد رفض هذا الطلب؟",tr:"Bu siparişi reddetmek istiyor musunuz?",fr:"Voulez-vous refuser cette commande ?",es:"¿Quieres rechazar este pedido?",sw:"Unataka kukataa agizo hili?"};
+function rejectLabel(){return REJECT_LABELS[language]||REJECT_LABELS.en;}
+
 function getText(key){
  return translations[language][key] || key;
 }
@@ -931,6 +937,10 @@ function statusInfo(status){
 
  if(value === "pending"){
   return {text:getText("pending"),className:""};
+ }
+ if(value === "rejected"){
+  const L={so:"La diiday",en:"Rejected",ar:"مرفوض",tr:"Reddedildi",fr:"Refusée",es:"Rechazado",sw:"Imekataliwa"};
+  return {text:L[language]||L.en,className:"other"};
  }
 
  return {text:getText("other"),className:"other"};
@@ -1022,6 +1032,9 @@ function renderOrders(orders){
     <button class="confirm-btn" data-order-id="${safe(order.id)}">
      ${getText("confirm")}
     </button>
+    <button class="confirm-btn reject-btn" data-order-id="${safe(order.id)}">
+     ${rejectLabel()}
+    </button>
    ` : ""}
   `;
 
@@ -1029,14 +1042,16 @@ function renderOrders(orders){
  });
 
  list.querySelectorAll(".confirm-btn").forEach(button=>{
-  button.addEventListener("click",()=>confirmOrder(button.dataset.orderId,button));
+  const reject=button.classList.contains("reject-btn");
+  button.addEventListener("click",()=>confirmOrder(button.dataset.orderId,button,reject?"rejected":"confirmed"));
  });
 }
 
-async function confirmOrder(orderId,button){
+async function confirmOrder(orderId,button,newStatus="confirmed"){
  if(!orderId || !me) return;
 
- if(!confirm(getText("confirmQuestion"))) return;
+ const rejecting=newStatus==="rejected";
+ if(!confirm(rejecting?(REJECT_QUESTION[language]||REJECT_QUESTION.en):getText("confirmQuestion"))) return;
 
  button.disabled = true;
  button.textContent = "...";
@@ -1049,14 +1064,15 @@ async function confirmOrder(orderId,button){
 
   const order = snap.data();
 
-  const belongsToSeller = (order.items || []).some(item=>
-   item && item.sellerId === me.uid
-  );
+  const belongsToSeller = Array.isArray(order.sellerIds)
+   ? order.sellerIds.includes(me.uid)
+   : (order.items || []).some(item=>item && item.sellerId === me.uid);
 
   if(!belongsToSeller) throw new Error("Not your order");
 
+  // Only THIS seller order (one document) changes; other companies' orders stay untouched.
   await updateDoc(ref,{
-   status:"confirmed",
+   status:newStatus,
    updatedAt:serverTimestamp()
   });
 
@@ -1066,7 +1082,7 @@ async function confirmOrder(orderId,button){
   console.error(error);
   toast(getText("error"));
   button.disabled = false;
-  button.textContent = getText("confirm");
+  button.textContent = rejecting?rejectLabel():getText("confirm");
  }
 }
 
@@ -1175,5 +1191,6 @@ window.addEventListener("beforeunload",()=>{
 </script>
 
 <script type="module" src="maintenance.js"></script>
+<script src="ui.js" defer></script>
 </body>
 </html>

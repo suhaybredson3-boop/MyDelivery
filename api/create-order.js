@@ -202,34 +202,68 @@ module.exports = async function createOrder(req, res) {
         }
       }
 
-      const subtotal = Math.round(
-        verifiedItems.reduce((sum, item) => sum + item.price * item.qty, 0) * 100
-      ) / 100;
-      const deliveryFee = 0;
-      const total = Math.round((subtotal + deliveryFee) * 100) / 100;
-
-      transaction.create(orderRef, {
-        buyerId: identity.uid,
-        userId: identity.uid,
-        customerRole: role,
-        fullName,
-        customer: fullName,
-        phone,
-        address,
-        city,
-        notes,
-        paymentMethod,
-        items: verifiedItems,
-        sellerIds: [...sellerIds],
-        subtotal,
-        deliveryFee,
-        total,
-        status: "pending",
-        statusHistory: [{ status: "pending", at: Timestamp.now() }],
-        createdAt: FieldValue.serverTimestamp()
+      const sellerNames = new Map();
+      ownerSnaps.forEach((snap, index) => {
+        const o = snap.exists ? (snap.data() || {}) : {};
+        sellerNames.set(
+          ownerRefs[index].id,
+          String(o.companyName || o.businessName || o.company || o.name || "").slice(0, 120)
+        );
       });
 
-      return { orderId: orderRef.id, total };
+      const round2 = value => Math.round(value * 100) / 100;
+      const deliveryFee = 0;
+
+      // One checkout can contain several companies. The checkout is split into
+      // independent seller orders that share one groupId, so every company
+      // confirms or rejects ONLY its own order.
+      const groupId = orderRef.id;
+      const bySeller = new Map();
+      for (const item of verifiedItems) {
+        if (!bySeller.has(item.sellerId)) bySeller.set(item.sellerId, []);
+        bySeller.get(item.sellerId).push(item);
+      }
+
+      const grandSubtotal = round2(verifiedItems.reduce((sum, item) => sum + item.price * item.qty, 0));
+      const grandTotal = round2(grandSubtotal + deliveryFee);
+      const orderIds = [];
+      const sellerOrders = [];
+
+      for (const [sellerId, items] of bySeller) {
+        const childRef = db.collection("orders").doc();
+        const subtotal = round2(items.reduce((sum, item) => sum + item.price * item.qty, 0));
+        orderIds.push(childRef.id);
+        sellerOrders.push({ orderId: childRef.id, sellerId, subtotal });
+
+        transaction.create(childRef, {
+          groupId,
+          parentOrderId: groupId,
+          sellerOrderCount: bySeller.size,
+          buyerId: identity.uid,
+          userId: identity.uid,
+          customerRole: role,
+          fullName,
+          customer: fullName,
+          phone,
+          address,
+          city,
+          notes,
+          paymentMethod,
+          items,
+          sellerId,
+          sellerName: sellerNames.get(sellerId) || "",
+          sellerIds: [sellerId],
+          subtotal,
+          deliveryFee,
+          total: round2(subtotal + deliveryFee),
+          checkoutTotal: grandTotal,
+          status: "pending",
+          statusHistory: [{ status: "pending", at: Timestamp.now() }],
+          createdAt: FieldValue.serverTimestamp()
+        });
+      }
+
+      return { orderId: groupId, groupId, orderIds, sellerOrders, total: grandTotal };
     });
 
     return respond(res, 201, { success: true, ...result });
