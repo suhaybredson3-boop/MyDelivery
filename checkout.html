@@ -1531,56 +1531,14 @@ async function verifyProducts(cart){
 
   }
 
-  /* SELLER ACCOUNT CHECK */
+  /*
+   Do not read users/{sellerId} from a buyer checkout.
+   Firestore Rules intentionally keep seller user profiles private.
+   Seller approval, blocked status, and subscription are enforced
+   again on the order write by validSingleProductOrderItem().
+  */
 
-  let sellerName = "";
-
-  try{
-
-   const sellerSnap = await getDoc(
-    doc(db,"users",sellerId)
-   );
-
-   if(!sellerSnap.exists() || sellerSnap.data().blocked === true){
-
-    problems.push(
-     label + ": " + t("sellerBlocked")
-    );
-
-    continue;
-
-   }
-
-   const sellerData = sellerSnap.data();
-   sellerName = sellerData.companyName || sellerData.businessName || sellerData.company || sellerData.name || "";
-
-   const sellerRole = sellerData.role || sellerData.accountType;
-   const approved = sellerData.approved === true || sellerData.approvalStatus === "approved";
-   const subscriptionEnd = sellerData.subscriptionEnd?.toDate
-    ? sellerData.subscriptionEnd.toDate()
-    : (sellerData.subscriptionEnd ? new Date(sellerData.subscriptionEnd) : null);
-
-   if(sellerRole !== "seller" || !approved || !subscriptionEnd || subscriptionEnd.getTime() <= Date.now()){
-
-    problems.push(
-     label + ": " + t("unavailableProduct")
-    );
-
-    continue;
-
-   }
-
-  }catch(error){
-
-   console.error("Seller check:",error);
-
-   problems.push(
-    label + ": " + t("sellerNotFound")
-   );
-
-   continue;
-
-  }
+  const sellerName = product.sellerName || product.companyName || "";
 
   sellerIds.add(sellerId);
 
