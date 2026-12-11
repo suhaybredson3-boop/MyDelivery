@@ -533,7 +533,7 @@ function showToast(message){
 
 function applyLanguage(){
  const saved = String(localStorage.getItem("myDeliveryLanguage") || "so").toUpperCase();
- language = ["SO","EN","AR","FR","TR","ES"].includes(saved) ? saved : "SO";
+ language = ["SO","EN","AR","TR"].includes(saved) ? saved : "SO";
 
  document.documentElement.lang = language.toLowerCase();
  document.documentElement.dir = language === "AR" ? "rtl" : "ltr";
