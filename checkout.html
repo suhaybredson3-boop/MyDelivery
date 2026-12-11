@@ -426,6 +426,20 @@ html[dir="rtl"] .btn{direction:rtl}
  .heading h1{font-size:19px}
 }
 </style>
+
+  <!-- MY DELIVERY link preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MY DELIVERY">
+  <meta property="og:title" content="Checkout — MY DELIVERY">
+  <meta property="og:description" content="Checkout — MY DELIVERY — MY DELIVERY. Delivery Made Easy.">
+  <meta property="og:url" content="https://mydelivery-snowy.vercel.app/checkout.html">
+  <meta property="og:image" content="https://mydelivery-snowy.vercel.app/logo.png">
+  <meta property="og:image:alt" content="MY DELIVERY logo">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Checkout — MY DELIVERY">
+  <meta name="twitter:description" content="Checkout — MY DELIVERY — MY DELIVERY. Delivery Made Easy.">
+  <meta name="twitter:image" content="https://mydelivery-snowy.vercel.app/logo.png">
+<link rel="stylesheet" href="ui.css">
 </head>
 
 <body>
@@ -1266,24 +1280,12 @@ function validateForm(){
 
 function getCart(){
  try{
-  if(!auth.currentUser)return [];
-  const key=`myDeliveryCart_${auth.currentUser.uid}`;
-  let raw=localStorage.getItem(key);
-  if(raw===null){
-   const legacy=localStorage.getItem("cart");
-   if(legacy!==null){
-    raw=legacy;
-    localStorage.setItem(key,legacy);
-    localStorage.removeItem("cart");
-   }
-  }
-  const cart=JSON.parse(raw||"[]");
+  const key=me ? `myDeliveryCart_${me.uid}` : "";
+  if(!key)return [];
+  const cart=JSON.parse(localStorage.getItem(key)||"[]");
   if(!Array.isArray(cart))return [];
   return cart.map(item=>({...item,qty:Number(item.qty ?? item.quantity ?? 1)}));
- }catch(error){
-  console.error("Checkout cart read failed:",error);
-  return [];
- }
+ }catch{return [];}
 }
 
 function getProductId(item){
@@ -1627,66 +1629,36 @@ $("placeOrderBtn").addEventListener("click",async()=>{
 
   setButtonText("sendingOrder");
 
-  /* ORDER DATA */
-
-  const orderData = {
-
-   buyerId:me.uid,
-
-   userId:me.uid,
-
-   customerRole:myRole,
-
-   fullName,
-
-   customer:fullName,
-
-   phone,
-
-   address,
-
-   city,
-
-   notes,
-
-   paymentMethod,
-
-   items:verifiedItems,
-
-   sellerIds,
-
-   subtotal,
-
-   deliveryFee:DELIVERY_FEE,
-
-   total,
-
-   status:"pending",
-
-   statusHistory:[{
-    status:"pending",
-    at:new Date().toISOString()
-   }],
-
-   createdAt:serverTimestamp()
-
-  };
-
-  /* SAVE ORDER */
-
-  const orderRef = await addDoc(
-   collection(db,"orders"),
-   orderData
-  );
+  /* SERVER-SIDE ORDER VALIDATION + SAVE */
+  const token = await me.getIdToken();
+  const response = await fetch("/api/create-order", {
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json",
+    "Authorization":"Bearer " + token
+   },
+   body:JSON.stringify({
+    fullName, phone, address, city, notes, paymentMethod,
+    items:cart.map(item=>({
+     productId:getProductId(item),
+     qty:Number(item.qty)
+    }))
+   })
+  });
+  const result = await response.json().catch(()=>({}));
+  if(!response.ok || !result.success || !result.orderId){
+   throw new Error(result.error || t("orderError"));
+  }
+  const orderId = result.orderId;
 
   /* CLEAR CART AFTER SUCCESS */
 
-  if(auth.currentUser) localStorage.removeItem(`myDeliveryCart_${auth.currentUser.uid}`);
+  const cartKey=me ? `myDeliveryCart_${me.uid}` : ""; if(cartKey)localStorage.removeItem(cartKey);
 
   render();
 
   show(
-   t("orderSent") + orderRef.id,
+   t("orderSent") + orderId,
    "success"
   );
 
@@ -1870,5 +1842,6 @@ window.addEventListener("beforeunload",()=>{
 
 <script type="module" src="maintenance.js"></script>
 
+<script src="ui.js" defer></script>
 </body>
 </html>
