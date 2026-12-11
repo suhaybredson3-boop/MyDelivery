@@ -70,35 +70,45 @@ const money = n => "$" + (Math.round(Number(n || 0) * 100) / 100).toFixed(2).rep
 const ms = o => (o.createdAt && typeof o.createdAt.toMillis === "function") ? o.createdAt.toMillis() : 0;
 
 function render(docs) {
-  const groups = new Map();
-  docs.forEach(d => {
-    const o = d.data();
-    const key = o.groupId || d.id;           // old orders without groupId stay as their own group
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push({ id: d.id, ...o });
-  });
-  const list = [...groups.entries()].sort((a, b) => Math.max(...b[1].map(ms)) - Math.max(...a[1].map(ms)));
+  const list = [...docs].sort((a,b) => ms(b.data()) - ms(a.data()));
   if (!list.length) {
     $("list").innerHTML = `<div class="state">${esc(t.empty)}<br><a class="btn" href="home.html">${esc(t.browse)}</a></div>`;
     return;
   }
-  $("list").innerHTML = list.map(([gid, orders]) => {
-    const when = ms(orders[0]) ? new Date(Math.max(...orders.map(ms))).toLocaleString(lang) : "";
-    const grand = orders.reduce((s, o) => s + Number(o.total || 0), 0);
-    const sellers = orders.map(o => {
-      const status = String(o.status || "pending");
-      const label = t.status[status] || status;
-      const items = (o.items || []).map(i => `<li><span>${esc(i.name)} × ${esc(i.qty)}</span><span>${esc(money(Number(i.price) * Number(i.qty)))}</span></li>`).join("");
-      return `<div class="seller">
-        <div class="srow"><span class="sname">${esc(o.sellerName || t.unknown)}</span><span class="badge ${esc(status)}">${esc(label)}</span></div>
-        <ul>${items}</ul>
-        <div class="srow"><span>${esc(t.subtotal)}</span><strong>${esc(money(o.total))}</strong></div>
-      </div>`;
-    }).join("");
+
+  $("list").innerHTML = list.map(d => {
+    const o = d.data();
+    const status = String(o.status || "pending");
+    const label = t.status[status] || status;
+    const when = ms(o) ? new Date(ms(o)).toLocaleString(lang) : "";
+    const item = Array.isArray(o.items) ? o.items[0] : null;
+    const itemName = item ? item.name : t.unknown;
+    const qty = item ? Number(item.qty || 1) : 1;
+    const price = item ? Number(item.price || 0) : Number(o.total || 0);
+    const company = o.sellerName || t.unknown;
+
     return `<section class="group">
-      <div class="ghead"><span class="gid">${esc(t.order)} #${esc(gid.slice(0, 8))}</span><span class="gdate">${esc(when)}</span></div>
-      ${sellers}
-      <div class="tot"><span>${esc(t.total)}</span><span>${esc(money(grand))}</span></div>
+      <div class="ghead">
+        <span class="gid">${esc(t.order)} #${esc(d.id.slice(0,8))}</span>
+        <span class="gdate">${esc(when)}</span>
+      </div>
+      <div class="seller">
+        <div class="srow">
+          <span class="sname">${esc(company)}</span>
+          <span class="badge ${esc(status)}">${esc(label)}</span>
+        </div>
+        <ul>
+          <li><span>${esc(itemName)} × ${esc(qty)}</span><span>${esc(money(price * qty))}</span></li>
+        </ul>
+        <div class="srow">
+          <span>${esc(t.subtotal)}</span>
+          <strong>${esc(money(o.total))}</strong>
+        </div>
+      </div>
+      <div class="tot">
+        <span>${esc(t.total)}</span>
+        <span>${esc(money(o.total))}</span>
+      </div>
     </section>`;
   }).join("");
 }
