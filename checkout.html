@@ -752,6 +752,7 @@ so:{
  checkingProducts:"Hubinta alaabta...",
  sendingOrder:"Dirista dalabka...",
  orderSent:"Dalabkaaga waa la diiwaangeliyey. Lambarka dalabka: ",
+ ordersSent:"Dalab kasta oo alaab ah si gaar ah ayaa loo diiwaangeliyey. Tirada dalabyada: ",
  orderSuccess:"Dalabka waa la diray",
  invalidProductId:"Product ID sax ah lama helin.",
  productNotFound:"Alaab lama helin. Ka saar Cart-ka oo dib uga dooro Home.",
@@ -823,6 +824,7 @@ en:{
  checkingProducts:"Checking products...",
  sendingOrder:"Submitting your order...",
  orderSent:"Your order has been registered. Order number: ",
+ ordersSent:"Separate orders were created for each product. Number of orders: ",
  orderSuccess:"Order submitted",
  invalidProductId:"A product in your cart has an invalid Product ID.",
  productNotFound:"Product not found. Remove it from your cart and add it again.",
@@ -893,6 +895,7 @@ en:{
  checkingProducts: "Vérification des produits...",
  sendingOrder: "Envoi de votre commande...",
  orderSent: "Votre commande a été enregistrée. Numéro de commande : ",
+ ordersSent: "Une commande distincte a été créée pour chaque produit. Nombre de commandes : ",
  orderSuccess: "Commande envoyée",
  invalidProductId: "Un produit de votre panier a un identifiant de produit invalide.",
  productNotFound: "Produit introuvable. Retirez-le de votre panier et ajoutez-le à nouveau.",
@@ -963,6 +966,7 @@ en:{
  checkingProducts: "Ürünler kontrol ediliyor...",
  sendingOrder: "Siparişiniz gönderiliyor...",
  orderSent: "Siparişiniz kaydedildi. Sipariş numarası: ",
+ ordersSent: "Her ürün için ayrı sipariş oluşturuldu. Sipariş sayısı: ",
  orderSuccess: "Sipariş gönderildi",
  invalidProductId: "Sepetinizdeki bir ürünün ürün kimliği geçersiz.",
  productNotFound: "Ürün bulunamadı. Sepetinizden kaldırıp tekrar ekleyin.",
@@ -1033,6 +1037,7 @@ en:{
  checkingProducts: "Comprobando productos...",
  sendingOrder: "Enviando tu pedido...",
  orderSent: "Tu pedido ha sido registrado. Número de pedido: ",
+ ordersSent: "Se creó un pedido separado para cada producto. Número de pedidos: ",
  orderSuccess: "Pedido enviado",
  invalidProductId: "Un producto de tu carrito tiene un ID de producto no válido.",
  productNotFound: "Producto no encontrado. Quítalo del carrito y vuelve a añadirlo.",
@@ -1104,6 +1109,7 @@ ar:{
  checkingProducts:"جارٍ التحقق من المنتجات...",
  sendingOrder:"جارٍ إرسال طلبك...",
  orderSent:"تم تسجيل طلبك. رقم الطلب: ",
+ ordersSent:"تم إنشاء طلب مستقل لكل منتج. عدد الطلبات: ",
  orderSuccess:"تم إرسال الطلب",
  invalidProductId:"معرّف أحد المنتجات غير صالح.",
  productNotFound:"لم يتم العثور على المنتج. أزله من السلة واختره مرة أخرى.",
@@ -1702,7 +1708,7 @@ $("placeOrderBtn").addEventListener("click",async()=>{
   render();
 
   show(
-   t("orderSent") + orderIds.length + " order(s).",
+   t("ordersSent") + orderIds.length,
    "success"
   );
 
@@ -1712,7 +1718,7 @@ $("placeOrderBtn").addEventListener("click",async()=>{
 
   redirectTimer = setTimeout(()=>{
 
-   location.href = "home.html";
+   location.href = "orders.html";
 
   },3000);
 
