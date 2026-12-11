@@ -228,7 +228,7 @@ service cloud.firestore {
 
       allow update: if isAdmin()
         || (
-          signedIn()
+          isActiveSeller()
           && request.auth.uid == uid
           && !request.resource.data.diff(resource.data)
             .affectedKeys().hasAny([
