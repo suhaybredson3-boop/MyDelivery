@@ -795,7 +795,7 @@ async function syncCompanyProfile(){
   if(!me || !userData) return;
   if(!(userData.role === "seller" || userData.accountType === "seller")) return;
   if(userData.blocked === true) return;
-  if(!(userData.approved === true || userData.approvalStatus === "approved")) return;
+  if(!hasActiveSellerSubscription(userData)) return;
 
   const name =
    userData.companyName || userData.businessName ||
@@ -1305,12 +1305,9 @@ onAuthStateChanged(auth,async user=>{
    user.emailVerified === true &&
    user.email?.toLowerCase() === ADMIN_EMAIL;
 
-  isSeller =
-   !isAdmin &&
-   (
-    userData.role === "seller" ||
-    userData.accountType === "seller"
-   );
+  isSeller = !isAdmin &&
+   (userData.role === "seller" || userData.accountType === "seller") &&
+   hasActiveSellerSubscription(userData);
 
   canManageStore = isAdmin || isSeller;
 
