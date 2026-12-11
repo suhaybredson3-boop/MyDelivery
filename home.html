@@ -948,9 +948,20 @@ function getCartKey(){
 function readCart(){
  if(!currentUser)return [];
  try{
-  const value=JSON.parse(localStorage.getItem(getCartKey())||"[]");
+  const key=getCartKey();
+  let raw=localStorage.getItem(key);
+  if(raw===null){
+   const legacy=localStorage.getItem("cart");
+   if(legacy!==null){
+    raw=legacy;
+    localStorage.setItem(key,legacy);
+    localStorage.removeItem("cart");
+   }
+  }
+  const value=JSON.parse(raw||"[]");
   return Array.isArray(value)?value:[];
  }catch(e){
+  console.error("Cart read failed:",e);
   return [];
  }
 }
