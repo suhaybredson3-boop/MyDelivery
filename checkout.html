@@ -1658,7 +1658,7 @@ $("placeOrderBtn").addEventListener("click",async()=>{
    const item = verifiedItems[index];
    const itemSubtotal = Math.round(item.price * item.qty * 100) / 100;
    const safeProductId = encodeURIComponent(item.productId).replace(/%/g,"_");
-   const orderRef = doc(db,"orders",`co_${checkoutId}_${safeProductId}`);
+   const orderRef = doc(db,"orders",`${me.uid}_co_${checkoutId}_${safeProductId}`);
    const orderData = {
     checkoutId,
     buyerId:me.uid,
