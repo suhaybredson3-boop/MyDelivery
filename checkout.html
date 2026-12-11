@@ -681,7 +681,7 @@ import {
 
 import {
  collection,
- addDoc,
+ setDoc,
  serverTimestamp,
  doc,
  getDoc
@@ -1621,6 +1621,7 @@ $("placeOrderBtn").addEventListener("click",async()=>{
  const btn = $("placeOrderBtn");
  const completedIndexes = [];
  const orderIds = [];
+ const checkoutStateKey = `myDeliveryCheckout_${me.uid}`;
 
  sending = true;
  btn.disabled = true;
@@ -1644,16 +1645,21 @@ $("placeOrderBtn").addEventListener("click",async()=>{
 
   setButtonText("sendingOrder");
 
-  // ONE PRODUCT = ONE ORDER DOCUMENT.
-  // Each write is independent so large carts do not hit batch rule-call limits.
-  const checkoutId = doc(collection(db,"orders")).id;
+  // Reuse one checkout ID on retries so an uncertain network response
+  // cannot create a duplicate order for the same product.
+  let checkoutId = localStorage.getItem(checkoutStateKey);
+  if(!checkoutId){
+   checkoutId = doc(collection(db,"orders")).id;
+   localStorage.setItem(checkoutStateKey,checkoutId);
+  }
 
   for(let index=0; index<verifiedItems.length; index++){
 
    const item = verifiedItems[index];
    const itemSubtotal = Math.round(item.price * item.qty * 100) / 100;
-
-   const orderRef = await addDoc(collection(db,"orders"),{
+   const safeProductId = encodeURIComponent(item.productId).replace(/%/g,"_");
+   const orderRef = doc(db,"orders",`co_${checkoutId}_${safeProductId}`);
+   const orderData = {
     checkoutId,
     buyerId:me.uid,
     userId:me.uid,
@@ -1683,15 +1689,46 @@ $("placeOrderBtn").addEventListener("click",async()=>{
     status:"pending",
     createdAt:serverTimestamp(),
     updatedAt:serverTimestamp()
-   });
+   };
+
+   const existing = await getDoc(orderRef);
+   if(existing.exists()){
+    const saved = existing.data();
+    const savedItem = Array.isArray(saved.items) ? saved.items[0] : null;
+    if(saved.checkoutId !== checkoutId || saved.buyerId !== me.uid
+       || !savedItem || savedItem.productId !== item.productId
+       || savedItem.qty !== item.qty || Number(savedItem.price) !== item.price){
+     throw new Error("Dalab hore ayuu u jiray laakiin xogtiisu way ka duwan tahay. Fadlan la xiriir Admin-ka ka hor intaadan mar kale dirin.");
+    }
+    orderIds.push(orderRef.id);
+    completedIndexes.push(index);
+    continue;
+   }
+
+   try{
+    await setDoc(orderRef,orderData);
+   }catch(writeError){
+    // If the write reached Firestore but its acknowledgement was lost,
+    // verify the saved order before deciding whether this item failed.
+    const afterWrite = await getDoc(orderRef);
+    if(!afterWrite.exists())throw writeError;
+    const saved = afterWrite.data();
+    const savedItem = Array.isArray(saved.items) ? saved.items[0] : null;
+    if(saved.checkoutId !== checkoutId || saved.buyerId !== me.uid
+       || !savedItem || savedItem.productId !== item.productId
+       || savedItem.qty !== item.qty || Number(savedItem.price) !== item.price){
+     throw writeError;
+    }
+   }
 
    orderIds.push(orderRef.id);
    completedIndexes.push(index);
   }
 
-  /* CLEAR CART AFTER SUCCESS */
-
-  const cartKey=me ? `myDeliveryCart_${me.uid}` : ""; if(cartKey)localStorage.removeItem(cartKey);
+  // Clear cart and retry token only after every product is confirmed saved.
+  const cartKey = `myDeliveryCart_${me.uid}`;
+  localStorage.removeItem(cartKey);
+  localStorage.removeItem(checkoutStateKey);
 
   render();
 
