@@ -1265,19 +1265,25 @@ function validateForm(){
 ================================== */
 
 function getCart(){
-
  try{
-
-  const cart = JSON.parse(
-   (auth.currentUser ? localStorage.getItem(`myDeliveryCart_${auth.currentUser.uid}`) : null) || "[]"
-  );
-
-  return Array.isArray(cart) ? cart : [];
-
- }catch{
+  if(!auth.currentUser)return [];
+  const key=`myDeliveryCart_${auth.currentUser.uid}`;
+  let raw=localStorage.getItem(key);
+  if(raw===null){
+   const legacy=localStorage.getItem("cart");
+   if(legacy!==null){
+    raw=legacy;
+    localStorage.setItem(key,legacy);
+    localStorage.removeItem("cart");
+   }
+  }
+  const cart=JSON.parse(raw||"[]");
+  if(!Array.isArray(cart))return [];
+  return cart.map(item=>({...item,qty:Number(item.qty ?? item.quantity ?? 1)}));
+ }catch(error){
+  console.error("Checkout cart read failed:",error);
   return [];
  }
-
 }
 
 function getProductId(item){
