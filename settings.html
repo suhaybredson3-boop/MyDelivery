@@ -219,7 +219,7 @@ svg{
 
 .language-options{
  display:grid;
- grid-template-columns:repeat(3,1fr);
+ grid-template-columns:repeat(4,1fr);
  gap:10px;
 }
 
@@ -726,34 +726,12 @@ html[dir="rtl"] .language-check{
       </svg>
      </button>
 
-     <button class="language-btn" type="button" data-language="fr">
-      <svg viewBox="0 0 24 24">
-       <path d="M4 5h16M12 3v2m-6 0c0 7 5 11 12 13"/>
-       <path d="M5 19 12 7l7 12M8 14h8"/>
-      </svg>
-      <span>FR</span>
-      <svg class="language-check" viewBox="0 0 24 24">
-       <path d="m5 12 4 4L19 6"/>
-      </svg>
-     </button>
-
      <button class="language-btn" type="button" data-language="tr">
       <svg viewBox="0 0 24 24">
        <path d="M4 5h16M12 3v2m-6 0c0 7 5 11 12 13"/>
        <path d="M5 19 12 7l7 12M8 14h8"/>
       </svg>
       <span>TR</span>
-      <svg class="language-check" viewBox="0 0 24 24">
-       <path d="m5 12 4 4L19 6"/>
-      </svg>
-     </button>
-
-     <button class="language-btn" type="button" data-language="es">
-      <svg viewBox="0 0 24 24">
-       <path d="M4 5h16M12 3v2m-6 0c0 7 5 11 12 13"/>
-       <path d="M5 19 12 7l7 12M8 14h8"/>
-      </svg>
-      <span>ES</span>
       <svg class="language-check" viewBox="0 0 24 24">
        <path d="m5 12 4 4L19 6"/>
       </svg>
@@ -1315,7 +1293,7 @@ function t(key){
 function applyLanguage(){
  language = localStorage.getItem("myDeliveryLanguage") || "so";
 
- if(!["so","en","ar","fr","tr","es"].includes(language)){
+ if(!["so","en","ar","tr"].includes(language)){
   language = "so";
  }
 
@@ -1363,7 +1341,7 @@ document.querySelectorAll(".language-btn").forEach(btn=>{
  btn.addEventListener("click",()=>{
   const selected = btn.dataset.language;
 
-  if(!["so","en","ar","fr","tr","es"].includes(selected)) return;
+  if(!["so","en","ar","tr"].includes(selected)) return;
 
   localStorage.setItem("myDeliveryLanguage",selected);
 
