@@ -883,7 +883,7 @@ function renderCategories(){
 
  CATEGORIES.filter(c=>{
   if(c.id==="otherToggle")return true;
-  if(["all","food","grocery","electronics","clothing","cosmetics","furniture"].includes(c.id))return true;
+  if(["all","food","grocery","electronics","clothing","cosmetics","furniture","carRental"].includes(c.id))return true;
   return showExtraCategories;
  }).forEach(c=>{
   const b=document.createElement("button");
@@ -1685,7 +1685,7 @@ function fillProductCategories(){
  const oldValue=select.value;
  select.innerHTML="";
 
- CATEGORIES.filter(c=>c.id!=="all"&&c.id!=="otherToggle").forEach(c=>{
+ CATEGORIES.filter(c=>c.id!=="all"&&c.id!=="otherToggle"&&c.id!=="carRental").forEach(c=>{
   const op=document.createElement("option");
   op.value=c.id;
   op.textContent=c[language()]||c.so;
@@ -1901,5 +1901,7 @@ updateCartBadges();
 loadSellerCompanies();
 </script>
 <script type="module" src="language-gate.js"></script>
+<footer style="padding:22px 14px;text-align:center;color:#718077;font-size:12px">MY DELIVERY · V:0.0.1 · Updated: 11 Dec 2026</footer>
+<script type="module" src="maintenance.js"></script>
 </body>
 </html>
