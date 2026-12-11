@@ -1306,10 +1306,9 @@ onAuthStateChanged(auth,async user=>{
    user.email?.toLowerCase() === ADMIN_EMAIL;
 
   isSeller = !isAdmin &&
-   (userData.role === "seller" || userData.accountType === "seller") &&
-   hasActiveSellerSubscription(userData);
+   (userData.role === "seller" || userData.accountType === "seller");
 
-  canManageStore = isAdmin || isSeller;
+  canManageStore = isAdmin || (isSeller && hasActiveSellerSubscription(userData));
 
   paintProfile();
 
