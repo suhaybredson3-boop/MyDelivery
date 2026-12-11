@@ -243,6 +243,13 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Resolve ownership for both current and legacy product documents.
+    function productOwnerId(productData) {
+      return productData.get("sellerId", "") != ""
+        ? productData.get("sellerId", "")
+        : productData.get("userId", "");
+    }
+
     // =========================================
     // 5. PRODUCTS
     // =========================================
@@ -260,14 +267,18 @@ service cloud.firestore {
       allow update: if isAdmin()
         || (
           isActiveSeller()
-          && resource.data.sellerId == request.auth.uid
+          && productOwnerId(resource.data) == request.auth.uid
           && request.resource.data.sellerId == request.auth.uid
+          && (
+            !request.resource.data.keys().hasAny(["userId"])
+            || request.resource.data.userId == request.auth.uid
+          )
         );
 
       allow delete: if isAdmin()
         || (
           isActiveSeller()
-          && resource.data.sellerId == request.auth.uid
+          && productOwnerId(resource.data) == request.auth.uid
         );
     }
 
@@ -297,7 +308,7 @@ service cloud.firestore {
         && item.price is number
         && item.price > 0
         && exists(/databases/$(database)/documents/products/$(item.productId))
-        && (get(/databases/$(database)/documents/products/$(item.productId)).data.get("sellerId", "") != "" ? get(/databases/$(database)/documents/products/$(item.productId)).data.get("sellerId", "") : get(/databases/$(database)/documents/products/$(item.productId)).data.get("userId", "")) == item.sellerId
+        && productOwnerId(get(/databases/$(database)/documents/products/$(item.productId)).data) == item.sellerId
         && get(/databases/$(database)/documents/products/$(item.productId)).data.price == item.price
         && get(/databases/$(database)/documents/products/$(item.productId)).data.get("blocked", false) != true
         && get(/databases/$(database)/documents/products/$(item.productId)).data.get("active", true) != false
