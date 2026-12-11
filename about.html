@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="so" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#168b45">
+<title>About MY DELIVERY</title>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;font-family:Arial,sans-serif;background:radial-gradient(circle at 10% 5%,#168b4510,transparent 32%),var(--bg);color:var(--text);padding-bottom:28px}
+.topbar{height:65px;background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:13px;position:sticky;top:0;z-index:10}
+.back{width:39px;height:39px;border:0;border-radius:12px;background:var(--soft);color:var(--green);display:grid;place-items:center;text-decoration:none}
+.back svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.logo{font-size:19px;font-weight:900;color:var(--green)}.logo span{color:var(--text)}
+.container{max-width:680px;width:100%;margin:auto;padding:24px 16px}
+.hero{background:linear-gradient(135deg,#168b45,#106b35);color:#fff;border-radius:20px;padding:27px 22px;margin-bottom:18px;box-shadow:0 10px 28px #168b4526}
+.brand-mark{width:64px;height:64px;border-radius:18px;background:#fff;border:1px solid #ffffff45;display:grid;place-items:center;overflow:hidden;margin-bottom:17px;box-shadow:0 4px 14px #0002}
+.brand-mark img{width:100%;height:100%;object-fit:contain;display:block}
+.hero h1{font-size:25px;margin:0 0 8px;letter-spacing:.3px}.hero p{font-size:13px;line-height:1.65;margin:0;color:#effff3}
+.info-card{background:var(--card);border:1px solid var(--border);border-radius:17px;overflow:hidden;box-shadow:var(--shadow)}
+.info-row{display:flex;align-items:center;gap:13px;padding:17px 16px;border-bottom:1px solid var(--border)}
+.info-row:last-child{border-bottom:0}
+.info-icon{width:40px;height:40px;border-radius:12px;background:var(--soft);color:var(--green);display:grid;place-items:center;flex-shrink:0}
+.info-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.info-text{min-width:0;flex:1}.info-text small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}.info-text strong{display:block;font-size:14px;overflow-wrap:anywhere}
+.section-title{font-size:12px;color:var(--green);font-weight:900;letter-spacing:.8px;text-transform:uppercase;margin:24px 4px 10px}
+.about-copy{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:17px;box-shadow:var(--shadow);font-size:13px;line-height:1.8;color:var(--muted)}
+.footer{text-align:center;padding:24px 0 8px;font-size:11px;color:var(--muted)}
+html[dir="rtl"] .back svg{transform:scaleX(-1)}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:10px 0;font-size:13px;line-height:1.6;color:var(--text)}
+.steps li+li{border-top:1px solid var(--border)}
+.steps li::before{content:counter(s);flex:0 0 26px;height:26px;border-radius:50%;background:var(--soft);color:var(--green);font-weight:900;font-size:12px;display:grid;place-items:center}
+.how-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:6px 16px;box-shadow:var(--shadow);margin-bottom:12px}
+.how-card h3{margin:12px 0 2px;font-size:14px;color:var(--green)}
+.link-card{background:var(--card);border:1px solid var(--border);border-radius:17px;overflow:hidden;box-shadow:var(--shadow)}
+.link-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 16px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none;font-size:14px;font-weight:700;min-height:48px}
+.link-row:last-child{border-bottom:0}.link-row:active{background:var(--soft)}
+.link-row svg{width:18px;height:18px;fill:none;stroke:var(--green);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+html[dir="rtl"] .link-row svg{transform:scaleX(-1)}
+.history{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:15px 16px;box-shadow:var(--shadow);font-size:13px;line-height:1.7}
+.history b{color:var(--green)}.history span{display:block;color:var(--muted);font-size:11px;margin-bottom:3px}
+a:focus-visible,.back:focus-visible{outline:3px solid #168b4566;outline-offset:2px}
+@media(min-width:600px){.container{padding-top:32px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <a class="back" href="settings.html" aria-label="Back to settings"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></a>
+ <div class="logo">MY <span>DELIVERY</span></div>
+</header>
+<main class="container">
+ <section class="hero">
+  <div class="brand-mark"><img src="logo.png" alt="MY DELIVERY logo" width="54" height="54"></div>
+  <h1>MY DELIVERY</h1>
+  <p data-i18n="tagline">Delivery Made Easy.</p>
+ </section>
+
+ <h2 class="section-title" data-i18n="websiteInfo">Website Information</h2>
+ <section class="info-card">
+  <div class="info-row">
+   <div class="info-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+   <div class="info-text"><small data-i18n="launchDate">Launch date</small><strong data-i18n="launchValue">4 December 2026</strong></div>
+  </div>
+  <div class="info-row">
+   <div class="info-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg></div>
+   <div class="info-text"><small data-i18n="lastUpdate">Latest update</small><strong data-i18n="updateValue">4 December 2026</strong></div>
+  </div>
+  <div class="info-row">
+   <div class="info-icon"><svg viewBox="0 0 24 24"><path d="M12 3 4 7v10l8 4 8-4V7l-8-4Z"/><path d="m8 12 2.5 2.5L16 9"/></svg></div>
+   <div class="info-text"><small data-i18n="version">Version</small><strong>0.0.1</strong></div>
+  </div>
+ </section>
+
+ <h2 class="section-title" data-i18n="aboutTitle">About</h2>
+ <section class="about-copy" data-i18n="description">
+  MY DELIVERY is an online marketplace designed to connect customers with different sellers and businesses in one place. Customers can explore available products and place orders through the website.
+ </section>
+
+ <h2 class="section-title" data-i18n="howTitle">How it works</h2>
+ <section class="how-card">
+  <h3 data-i18n="forCustomers">Customers</h3>
+  <ol class="steps"><li data-i18n="c1">Browse available products</li><li data-i18n="c2">Add to cart and place an order</li><li data-i18n="c3">Follow your orders</li></ol>
+  <h3 data-i18n="forSellers">Sellers</h3>
+  <ol class="steps"><li data-i18n="s1">Register as a seller</li><li data-i18n="s2">Wait for admin approval</li><li data-i18n="s3">Add products and manage orders</li></ol>
+ </section>
+
+ <h2 class="section-title" data-i18n="helpTitle">Help and policies</h2>
+ <nav class="link-card">
+  <a class="link-row" href="help.html"><span data-i18n="helpLink">Help Center</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></a>
+  <a class="link-row" href="privacy.html"><span data-i18n="privacyLink">Privacy Policy</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></a>
+  <a class="link-row" href="terms.html"><span data-i18n="termsLink">Terms and Conditions</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></a>
+ </nav>
+
+ <h2 class="section-title" data-i18n="historyTitle">Version history</h2>
+ <section class="history"><span data-i18n="launchValue">4 December 2026</span><b>0.0.1</b> — <span style="display:inline" data-i18n="historyEntry">First release of MY DELIVERY.</span></section>
+ <div class="footer">MY DELIVERY · Delivery Made Easy · V:0.0.1</div>
+</main>
+
+<script>
+(function(){
+ const translations={
+  so:{tagline:"Gaarsiinta oo Fudud.",websiteInfo:"Xogta Website-ka",launchDate:"Taariikhda la bilaabay",lastUpdate:"Cusboonaysiintii ugu dambaysay",version:"Nooca",aboutTitle:"Ku Saabsan",description:"MY DELIVERY waa suuq online ah oo loogu talagalay in uu macaamiisha ku xiro iibiyeyaal iyo ganacsiyo kala duwan hal meel. Macaamiishu waxay sahamin karaan alaabta la heli karo, kadibna waxay dalab ku samayn karaan website-ka.",pageTitle:"Ku Saabsan MY DELIVERY",launchValue:"4 Diseembar 2026",updateValue:"4 Diseembar 2026",howTitle:"Sida uu u shaqeeyo",forCustomers:"Macaamiisha",c1:"Baadh alaabta la heli karo",c2:"Ku dar gaadhiga (cart) oo dalab samee",c3:"La soco dalabyadaada",forSellers:"Iibiyeyaasha",s1:"Is-diiwaangeli iibiye",s2:"Sug ansixinta Admin-ka",s3:"Ku dar alaabta oo maaree dalabyada",helpTitle:"Caawimo iyo xeerar",helpLink:"Xarunta Caawimada",privacyLink:"Siyaasadda Sirta",termsLink:"Shuruudaha iyo Xeerarka",historyTitle:"Taariikhda noocyada",historyEntry:"Bilowga ugu horreeya ee MY DELIVERY."},
+  en:{tagline:"Delivery Made Easy.",websiteInfo:"Website Information",launchDate:"Launch date",lastUpdate:"Latest update",version:"Version",aboutTitle:"About",description:"MY DELIVERY is an online marketplace designed to connect customers with different sellers and businesses in one place. Customers can explore available products and place orders through the website.",pageTitle:"About MY DELIVERY",launchValue:"4 December 2026",updateValue:"4 December 2026",howTitle:"How it works",forCustomers:"Customers",c1:"Browse available products",c2:"Add to cart and place an order",c3:"Follow your orders",forSellers:"Sellers",s1:"Register as a seller",s2:"Wait for admin approval",s3:"Add products and manage orders",helpTitle:"Help and policies",helpLink:"Help Center",privacyLink:"Privacy Policy",termsLink:"Terms and Conditions",historyTitle:"Version history",historyEntry:"First release of MY DELIVERY."},
+  fr:{tagline:"La livraison en toute simplicité.",websiteInfo:"Informations du site",launchDate:"Date de lancement",lastUpdate:"Dernière mise à jour",version:"Version",aboutTitle:"À propos",description:"MY DELIVERY est une place de marché en ligne qui met les clients en relation avec différents vendeurs et entreprises. Les clients peuvent découvrir les produits disponibles et passer commande sur le site.",pageTitle:"À propos de MY DELIVERY",launchValue:"4 décembre 2026",updateValue:"4 décembre 2026",howTitle:"Comment ça marche",forCustomers:"Clients",c1:"Parcourez les produits disponibles",c2:"Ajoutez au panier et passez commande",c3:"Suivez vos commandes",forSellers:"Vendeurs",s1:"Inscrivez-vous comme vendeur",s2:"Attendez l'approbation de l'administrateur",s3:"Ajoutez des produits et gérez les commandes",helpTitle:"Aide et politiques",helpLink:"Centre d'aide",privacyLink:"Politique de confidentialité",termsLink:"Conditions générales",historyTitle:"Historique des versions",historyEntry:"Première version de MY DELIVERY."},
+  tr:{tagline:"Teslimat Artık Çok Kolay.",websiteInfo:"Web Sitesi Bilgileri",launchDate:"Açılış tarihi",lastUpdate:"Son güncelleme",version:"Sürüm",aboutTitle:"Hakkında",description:"MY DELIVERY, müşterileri farklı satıcılar ve işletmelerle tek bir yerde buluşturmak için tasarlanmış çevrimiçi bir pazaryeridir. Müşteriler ürünleri inceleyebilir ve web sitesi üzerinden sipariş verebilir.",pageTitle:"MY DELIVERY Hakkında",launchValue:"4 Aralık 2026",updateValue:"4 Aralık 2026",howTitle:"Nasıl çalışır",forCustomers:"Müşteriler",c1:"Mevcut ürünlere göz atın",c2:"Sepete ekleyin ve sipariş verin",c3:"Siparişlerinizi takip edin",forSellers:"Satıcılar",s1:"Satıcı olarak kaydolun",s2:"Yönetici onayını bekleyin",s3:"Ürün ekleyin ve siparişleri yönetin",helpTitle:"Yardım ve politikalar",helpLink:"Yardım Merkezi",privacyLink:"Gizlilik Politikası",termsLink:"Şartlar ve Koşullar",historyTitle:"Sürüm geçmişi",historyEntry:"MY DELIVERY'nin ilk sürümü."},
+  es:{tagline:"Entrega fácil.",websiteInfo:"Información del sitio",launchDate:"Fecha de lanzamiento",lastUpdate:"Última actualización",version:"Versión",aboutTitle:"Acerca de",description:"MY DELIVERY es un mercado en línea diseñado para conectar a los clientes con diferentes vendedores y negocios en un solo lugar. Los clientes pueden explorar los productos disponibles y realizar pedidos a través del sitio web.",pageTitle:"Acerca de MY DELIVERY",launchValue:"4 de diciembre de 2026",updateValue:"4 de diciembre de 2026",howTitle:"Cómo funciona",forCustomers:"Clientes",c1:"Explora los productos disponibles",c2:"Añade al carrito y haz tu pedido",c3:"Sigue tus pedidos",forSellers:"Vendedores",s1:"Regístrate como vendedor",s2:"Espera la aprobación del administrador",s3:"Añade productos y gestiona pedidos",helpTitle:"Ayuda y políticas",helpLink:"Centro de ayuda",privacyLink:"Política de privacidad",termsLink:"Términos y condiciones",historyTitle:"Historial de versiones",historyEntry:"Primera versión de MY DELIVERY."},
+  ar:{tagline:"التوصيل أصبح سهلاً.",websiteInfo:"معلومات الموقع",launchDate:"تاريخ الإطلاق",lastUpdate:"آخر تحديث",version:"الإصدار",aboutTitle:"حول الموقع",description:"MY DELIVERY هو سوق إلكتروني يهدف إلى ربط العملاء بمختلف البائعين والشركات في مكان واحد. يمكن للعملاء استكشاف المنتجات المتاحة وإرسال الطلبات عبر الموقع.",pageTitle:"حول MY DELIVERY",launchValue:"4 ديسمبر 2026",updateValue:"4 ديسمبر 2026",howTitle:"كيف يعمل",forCustomers:"العملاء",c1:"تصفّح المنتجات المتاحة",c2:"أضف إلى السلة وأرسل الطلب",c3:"تابع طلباتك",forSellers:"البائعون",s1:"سجّل كبائع",s2:"انتظر موافقة المسؤول",s3:"أضف المنتجات وأدر الطلبات",helpTitle:"المساعدة والسياسات",helpLink:"مركز المساعدة",privacyLink:"سياسة الخصوصية",termsLink:"الشروط والأحكام",historyTitle:"سجل الإصدارات",historyEntry:"الإصدار الأول من MY DELIVERY."},
+  sw:{tagline:"Uwasilishaji Umerahisishwa.",websiteInfo:"Taarifa za Tovuti",launchDate:"Tarehe ya kuzinduliwa",lastUpdate:"Sasisho la mwisho",version:"Toleo",aboutTitle:"Kuhusu",description:"MY DELIVERY ni soko la mtandaoni lililoundwa kuunganisha wateja na wauzaji na biashara mbalimbali mahali pamoja. Wateja wanaweza kuchunguza bidhaa zilizopo na kuweka maagizo kupitia tovuti.",pageTitle:"Kuhusu MY DELIVERY",launchValue:"4 Desemba 2026",updateValue:"4 Desemba 2026",howTitle:"Jinsi inavyofanya kazi",forCustomers:"Wateja",c1:"Vinjari bidhaa zilizopo",c2:"Weka kwenye kikapu na uweke agizo",c3:"Fuatilia maagizo yako",forSellers:"Wauzaji",s1:"Jisajili kama muuzaji",s2:"Subiri idhini ya msimamizi",s3:"Ongeza bidhaa na simamia maagizo",helpTitle:"Msaada na sera",helpLink:"Kituo cha Msaada",privacyLink:"Sera ya Faragha",termsLink:"Masharti na Vigezo",historyTitle:"Historia ya matoleo",historyEntry:"Toleo la kwanza la MY DELIVERY."}
+ };
+ let saved="so";
+ try{saved=(localStorage.getItem("myDeliveryLanguage")||"so").toLowerCase()}catch(e){}
+ const lang=translations[saved]?saved:"so";
+ const dict=Object.assign({},translations.en,translations[lang]);
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ document.querySelectorAll("[data-i18n]").forEach(el=>{
+  const key=el.dataset.i18n;
+  if(dict[key])el.textContent=dict[key];
+ });
+ if(dict.pageTitle)document.title=dict.pageTitle;
+})();
+</script>
+<script type="module" src="maintenance.js"></script>
+</body>
+</html>

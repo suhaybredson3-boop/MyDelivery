@@ -200,6 +200,17 @@ svg{
 .page-link:active{background:var(--soft)}
 .page-link .setting{cursor:pointer}
 
+.about-setting{position:relative;padding-right:58px}
+.new-badge{
+ position:absolute;top:7px;right:43px;
+ padding:3px 7px;border-radius:20px;
+ background:#e54848;color:#fff;
+ font-size:9px;font-weight:900;letter-spacing:.5px;
+ box-shadow:0 2px 7px #e5484840;
+}
+html[dir="rtl"] .new-badge{right:auto;left:43px}
+
+
 .select{
  max-width:145px;
  padding:9px 10px;
@@ -611,6 +622,15 @@ html[dir="rtl"] .language-check{
 
     
 
+    <a class="page-link" href="about.html" aria-label="About MY DELIVERY">
+     <div class="setting about-setting">
+      <div class="setting-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v5m0-8h.01"/></svg></div>
+      <div class="setting-info"><strong data-i18n="aboutMyDelivery">About MY DELIVERY</strong><small data-i18n="aboutDetails">Website information, launch date and version</small></div>
+      <span class="new-badge" id="aboutNewBadge">NEW</span>
+      <span class="arrow"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
+     </div>
+    </a>
+
    </div>
   </section>
 
@@ -910,6 +930,7 @@ let language = localStorage.getItem("myDeliveryLanguage") || "so";
 
 const translations = {
  so:{
+  aboutMyDelivery:"Ku Saabsan MY DELIVERY",aboutDetails:"Xogta website-ka, taariikhda la bilaabay iyo nooca",
   settings:"Dejinta",manage:"Maamul akoonkaaga iyo doorashooyinkaaga.",
   loading:"Dejinta waa la soo rarayaa...",accountSettings:"Dejinta Akoonka",
   personalInfo:"Macluumaadka Qofka",changeName:"Beddel magacaaga iyo telefoonkaaga",
@@ -966,6 +987,7 @@ const translations = {
  },
 
  en:{
+  aboutMyDelivery:"About MY DELIVERY",aboutDetails:"Website information, launch date and version",
   settings:"Settings",manage:"Manage your account and preferences.",
   loading:"Loading settings...",accountSettings:"Account Settings",
   personalInfo:"Personal Information",changeName:"Change your name and phone number",
@@ -1020,6 +1042,7 @@ const translations = {
   passwordUpdated:"Password updated successfully."
  },
   fr: {
+  aboutMyDelivery:"À propos de MY DELIVERY",aboutDetails:"Informations, date de lancement et version",
   settings: "Paramètres",manage: "Gérez votre compte et vos préférences.",
   loading: "Chargement des paramètres...",accountSettings: "Paramètres du compte",
   personalInfo: "Informations personnelles",changeName: "Modifier votre nom et votre numéro de téléphone",
@@ -1074,6 +1097,7 @@ const translations = {
   passwordUpdated: "Mot de passe mis à jour avec succès."
  },
   tr: {
+  aboutMyDelivery:"MY DELIVERY Hakkında",aboutDetails:"Web sitesi bilgileri, açılış tarihi ve sürüm",
   settings: "Ayarlar",manage: "Hesabınızı ve tercihlerinizi yönetin.",
   loading: "Ayarlar yükleniyor...",accountSettings: "Hesap Ayarları",
   personalInfo: "Kişisel Bilgiler",changeName: "Adınızı ve telefon numaranızı değiştirin",
@@ -1128,6 +1152,7 @@ const translations = {
   passwordUpdated: "Şifre başarıyla güncellendi."
  },
   es: {
+  aboutMyDelivery:"Acerca de MY DELIVERY",aboutDetails:"Información, fecha de lanzamiento y versión",
   settings: "Ajustes",manage: "Gestiona tu cuenta y tus preferencias.",
   loading: "Cargando ajustes...",accountSettings: "Ajustes de la cuenta",
   personalInfo: "Información personal",changeName: "Cambia tu nombre y tu número de teléfono",
@@ -1183,6 +1208,7 @@ const translations = {
  },
 
  ar:{
+  aboutMyDelivery:"حول MY DELIVERY",aboutDetails:"معلومات الموقع وتاريخ الإطلاق والإصدار",
   settings:"الإعدادات",
   manage:"إدارة حسابك وتفضيلاتك.",
   loading:"جارٍ تحميل الإعدادات...",
@@ -1648,6 +1674,19 @@ onAuthStateChanged(auth,async user=>{
 
 /* INITIAL LANGUAGE */
 applyLanguage();
+</script>
+
+<script>
+/* Show the NEW label only during the first four calendar days after launch. */
+(function(){
+ const badge=document.getElementById("aboutNewBadge");
+ if(!badge)return;
+ const launchDate=new Date(2026,11,4); // 4 December 2026
+ const today=new Date();
+ today.setHours(0,0,0,0);
+ const daysSinceLaunch=Math.floor((today-launchDate)/86400000);
+ badge.hidden=!(daysSinceLaunch>=0 && daysSinceLaunch<4);
+})();
 </script>
 
 <script type="module" src="maintenance.js"></script>
