@@ -54,7 +54,6 @@ onSnapshot(settingsRef, (snapshot) => {
     hideMaintenance();
   }
 }, (error) => {
-  // A network or Firestore read error must not falsely lock every page.
   console.error("Maintenance status could not be checked:", error);
   hideMaintenance();
 });
