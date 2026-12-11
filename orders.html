@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="so" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#168B45">
+<title>My Orders — MY DELIVERY</title>
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js" defer></script>
+<style>
+:root{--green:#168B45;--bg:#f4f8f5;--card:#fff;--text:#16241b;--muted:#5d6d63;--line:#e1ebe4}
+html[data-theme="dark"]{--bg:#0f1712;--card:#18241d;--text:#eaf5ee;--muted:#9db0a3;--line:#2a3b31}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--green);color:#fff}
+header a{color:#fff;text-decoration:none;font-size:22px;line-height:1}
+header h1{margin:0;font-size:19px}
+main{max-width:760px;margin:0 auto;padding:16px 16px 40px}
+.sub{margin:0 0 14px;color:var(--muted);font-size:14px}
+.group{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+.ghead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline;margin-bottom:10px}
+.gid{font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.gdate{color:var(--muted);font-size:12px}
+.seller{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.sname{font-weight:700}
+.badge{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#fff4d6;color:#8a5a00}
+.badge.confirmed,.badge.preparing,.badge.delivered{background:#e3f5ea;color:#116b37}
+.badge.cancelled,.badge.rejected{background:#fde6e6;color:#a11a1a}
+ul{margin:8px 0 4px;padding:0;list-style:none;color:var(--muted);font-size:14px}
+li{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+.tot{display:flex;justify-content:space-between;font-weight:700;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.state{text-align:center;color:var(--muted);padding:40px 10px}
+.btn{display:inline-block;margin-top:12px;padding:12px 18px;border-radius:12px;background:var(--green);color:#fff;text-decoration:none;font-weight:700}
+</style>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<header>
+  <a id="back" href="home.html" aria-label="Back">←</a>
+  <h1 id="title">My Orders</h1>
+</header>
+<main>
+  <p class="sub" id="sub"></p>
+  <div id="list"><div class="state" id="loading"></div></div>
+</main>
+
+<script type="module">
+import { auth, db } from "./firebase.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+import { collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+
+const T = {
+  so:{title:"Dalabyadayda",sub:"Dalab kasta wuxuu u kala qaybsamaa shirkad walba; mid walba xaaladdiisa gaar ah ayuu leeyahay.",loading:"Dalabyada ayaa soo dhacaya...",empty:"Weli dalab ma samayn.",browse:"Baadh alaabta",login:"Fadlan marka hore gal account-kaaga.",error:"Dalabyada lama soo qaadi karin. Hubi internet-ka.",order:"Dalab",company:"Shirkad",subtotal:"Wadarta shirkadda",total:"Wadarta guud",unknown:"Shirkad",status:{pending:"Sugitaan",confirmed:"La xaqiijiyay",preparing:"Waa la diyaarinayaa",delivered:"La gaarsiiyay",cancelled:"La joojiyay",rejected:"La diiday"}},
+  en:{title:"My Orders",sub:"Each checkout is split per company; every company has its own status.",loading:"Loading your orders...",empty:"You have not placed any orders yet.",browse:"Browse products",login:"Please log in first.",error:"Orders could not be loaded. Check your connection.",order:"Order",company:"Company",subtotal:"Company subtotal",total:"Order total",unknown:"Company",status:{pending:"Pending",confirmed:"Confirmed",preparing:"Preparing",delivered:"Delivered",cancelled:"Cancelled",rejected:"Rejected"}},
+  ar:{title:"طلباتي",sub:"يُقسَّم كل طلب حسب الشركة، ولكل شركة حالتها الخاصة.",loading:"جارٍ تحميل طلباتك...",empty:"لم تقم بأي طلب بعد.",browse:"تصفح المنتجات",login:"يرجى تسجيل الدخول أولاً.",error:"تعذر تحميل الطلبات. تحقق من الاتصال.",order:"طلب",company:"الشركة",subtotal:"مجموع الشركة",total:"الإجمالي",unknown:"شركة",status:{pending:"قيد الانتظار",confirmed:"تم التأكيد",preparing:"قيد التحضير",delivered:"تم التسليم",cancelled:"ملغى",rejected:"مرفوض"}},
+  tr:{title:"Siparişlerim",sub:"Her sipariş şirkete göre bölünür; her şirketin kendi durumu vardır.",loading:"Siparişleriniz yükleniyor...",empty:"Henüz sipariş vermediniz.",browse:"Ürünlere göz at",login:"Lütfen önce giriş yapın.",error:"Siparişler yüklenemedi. Bağlantınızı kontrol edin.",order:"Sipariş",company:"Şirket",subtotal:"Şirket ara toplamı",total:"Sipariş toplamı",unknown:"Şirket",status:{pending:"Beklemede",confirmed:"Onaylandı",preparing:"Hazırlanıyor",delivered:"Teslim edildi",cancelled:"İptal edildi",rejected:"Reddedildi"}}
+};
+const lang = (()=>{try{const l=(localStorage.getItem("myDeliveryLanguage")||"so").toLowerCase();return T[l]?l:"so"}catch(e){return "so"}})();
+const t = T[lang];
+document.documentElement.lang = lang;
+document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+const $ = id => document.getElementById(id);
+$("title").textContent = t.title; $("sub").textContent = t.sub; $("loading").textContent = t.loading;
+document.title = t.title + " — MY DELIVERY";
+
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+const money = n => "$" + (Math.round(Number(n || 0) * 100) / 100).toFixed(2).replace(/\.00$/, "");
+const ms = o => (o.createdAt && typeof o.createdAt.toMillis === "function") ? o.createdAt.toMillis() : 0;
+
+function render(docs) {
+  const groups = new Map();
+  docs.forEach(d => {
+    const o = d.data();
+    const key = o.groupId || d.id;           // old orders without groupId stay as their own group
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push({ id: d.id, ...o });
+  });
+  const list = [...groups.entries()].sort((a, b) => Math.max(...b[1].map(ms)) - Math.max(...a[1].map(ms)));
+  if (!list.length) {
+    $("list").innerHTML = `<div class="state">${esc(t.empty)}<br><a class="btn" href="home.html">${esc(t.browse)}</a></div>`;
+    return;
+  }
+  $("list").innerHTML = list.map(([gid, orders]) => {
+    const when = ms(orders[0]) ? new Date(Math.max(...orders.map(ms))).toLocaleString(lang) : "";
+    const grand = orders.reduce((s, o) => s + Number(o.total || 0), 0);
+    const sellers = orders.map(o => {
+      const status = String(o.status || "pending");
+      const label = t.status[status] || status;
+      const items = (o.items || []).map(i => `<li><span>${esc(i.name)} × ${esc(i.qty)}</span><span>${esc(money(Number(i.price) * Number(i.qty)))}</span></li>`).join("");
+      return `<div class="seller">
+        <div class="srow"><span class="sname">${esc(o.sellerName || t.unknown)}</span><span class="badge ${esc(status)}">${esc(label)}</span></div>
+        <ul>${items}</ul>
+        <div class="srow"><span>${esc(t.subtotal)}</span><strong>${esc(money(o.total))}</strong></div>
+      </div>`;
+    }).join("");
+    return `<section class="group">
+      <div class="ghead"><span class="gid">${esc(t.order)} #${esc(gid.slice(0, 8))}</span><span class="gdate">${esc(when)}</span></div>
+      ${sellers}
+      <div class="tot"><span>${esc(t.total)}</span><span>${esc(money(grand))}</span></div>
+    </section>`;
+  }).join("");
+}
+
+let unsub = null;
+onAuthStateChanged(auth, user => {
+  if (unsub) { unsub(); unsub = null; }
+  if (!user) {
+    $("list").innerHTML = `<div class="state">${esc(t.login)}<br><a class="btn" href="login.html">Login</a></div>`;
+    return;
+  }
+  // Only the signed-in buyer's own orders (Firestore rules also enforce this).
+  unsub = onSnapshot(query(collection(db, "orders"), where("buyerId", "==", user.uid)),
+    snap => render(snap.docs),
+    err => { console.error("Orders listener:", err); $("list").innerHTML = `<div class="state">${esc(t.error)}</div>`; });
+});
+</script>
+<script type="module" src="maintenance.js"></script>
+<script src="ui.js" defer></script>
+</body>
+</html>
