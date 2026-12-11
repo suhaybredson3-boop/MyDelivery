@@ -1436,8 +1436,7 @@ async function loadSettings(user){
   && subscriptionExpiry.getTime() > Date.now();
 
  isSeller = !isAdmin &&
-  (userData.role === "seller" || userData.accountType === "seller") &&
-  subscriptionActive;
+  (userData.role === "seller" || userData.accountType === "seller");
 
  const name =
   userData.fullName ||
