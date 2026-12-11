@@ -334,7 +334,23 @@ service cloud.firestore {
         && request.resource.data.sellerIds[0] != request.auth.uid
         && validSingleProductOrderItem(request.resource.data.items[0]);
 
-      allow read: if isAdmin()
+      // Buyers can read their own deterministic checkout document IDs,
+      // including before the document exists, so retry checks do not fail.
+      allow get: if isAdmin()
+        || (
+          signedIn()
+          && (
+            id.matches('^' + request.auth.uid + '_co_.*')
+            || resource.data.buyerId == request.auth.uid
+            || (
+              resource.data.sellerIds is list
+              && resource.data.sellerIds.hasAny([request.auth.uid])
+            )
+          )
+        );
+
+      // Collection queries remain limited to documents belonging to the caller.
+      allow list: if isAdmin()
         || (
           signedIn()
           && (
