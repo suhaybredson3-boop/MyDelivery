@@ -218,7 +218,7 @@ const T = {
 export function language() {
   try {
     const l = localStorage.getItem(LANG_KEY) || "so";
-    return ["so", "en", "ar", "fr", "tr", "es"].includes(l) ? l : "so";
+    return ["so", "en", "ar", "tr"].includes(l) ? l : "so";
   } catch (e) {
     return "so";
   }
