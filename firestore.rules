@@ -297,7 +297,7 @@ service cloud.firestore {
         && item.price is number
         && item.price > 0
         && exists(/databases/$(database)/documents/products/$(item.productId))
-        && get(/databases/$(database)/documents/products/$(item.productId)).data.sellerId == item.sellerId
+        && get(/databases/$(database)/documents/products/$(item.productId)).data.get("sellerId", get(/databases/$(database)/documents/products/$(item.productId)).data.get("userId", "")) == item.sellerId
         && get(/databases/$(database)/documents/products/$(item.productId)).data.price == item.price
         && get(/databases/$(database)/documents/products/$(item.productId)).data.get("blocked", false) != true
         && get(/databases/$(database)/documents/products/$(item.productId)).data.get("active", true) != false
