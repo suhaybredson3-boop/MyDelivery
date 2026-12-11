@@ -779,6 +779,16 @@ function compressImage(file,maxWidth=700,quality=.68,maxChars=220000){
  });
 }
 
+/* Seller management is available only while approval and subscription are active. */
+function hasActiveSellerSubscription(data){
+ const end=data?.subscriptionEnd;
+ const expiry=end?.toDate?end.toDate():new Date(end||0);
+ return data?.blocked!==true
+  && (data?.approved===true||data?.approvalStatus==="approved")
+  && Number.isFinite(expiry.getTime())
+  && expiry.getTime()>Date.now();
+}
+
 /* PUBLIC COMPANY PROFILE (companies/{uid}) - public fields only */
 async function syncCompanyProfile(){
  try{
