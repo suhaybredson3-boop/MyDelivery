@@ -36,7 +36,7 @@ module.exports = async function createRentalBooking(req, res) {
   try {
     const app = adminApp();
     const authHeader = String(req.headers.authorization || "");
-    const match = authHeader.match(/^Bearer\\s+(.+)$/i);
+    const match = authHeader.match(/^Bearer\s+(.+)$/i);
     if (!match) return fail(res, 401, "Fadlan marka hore gal account-kaaga.");
 
     const identity = await getAuth(app).verifyIdToken(match[1], true);
