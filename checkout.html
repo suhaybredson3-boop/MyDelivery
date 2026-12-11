@@ -1462,7 +1462,8 @@ async function verifyProducts(cart){
 
   const product = productSnap.data();
 
-  const sellerId = product.sellerId;
+  // Older product records may store the owner in userId; home.html writes both fields.
+  const sellerId = product.sellerId || product.userId;
 
   if(!sellerId || typeof sellerId !== "string"){
 
