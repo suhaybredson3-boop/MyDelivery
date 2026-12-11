@@ -985,7 +985,7 @@ function renderOrders(orders){
    `;
   }).join("");
 
-  const customerName = order.customerName || order.name || order.userName || getText("noInfo");
+  const customerName = order.fullName || order.customer || order.customerName || order.name || order.userName || getText("noInfo");
   const customerPhone = order.phone || order.customerPhone || getText("noInfo");
   const customerAddress = order.address || order.deliveryAddress || getText("noInfo");
 
