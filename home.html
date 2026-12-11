@@ -509,12 +509,6 @@ html[dir="rtl"] .sellerLine{justify-content:flex-start}
   <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 13.5a7 7 0 0 0 0-3l2-1.5-2-3.5-2.4 1a8 8 0 0 0-2.6-1.5L13.5 2h-4L9 5a8 8 0 0 0-2.6 1.5L4 5.5 2 9l2 1.5a7 7 0 0 0 0 3L2 15l2 3.5 2.4-1A8 8 0 0 0 9 19l.5 3h4l.5-3a8 8 0 0 0 2.6-1.5l2.4 1L21 15z"/></svg><span data-t="settings">Settings</span>
  </a>
 
- <a class="sideLink customerOnly hidden" href="cart.html">
-  <svg viewBox="0 0 24 24"><path d="M3 3h2l2.5 12h11L21 7H6M9 20h.01M18 20h.01"/></svg>
-  <span data-t="cart">Cart</span>
-  <span class="sideCartBadge hidden" id="sideCartBadge">0</span>
- </a>
-
  <a class="sideLink customerOnly hidden" href="favorites.html">
   <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/></svg><span data-t="favorites">Favorites</span>
  </a>
@@ -545,12 +539,6 @@ html[dir="rtl"] .sellerLine{justify-content:flex-start}
  <a class="active" href="home.html">
   <svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
   <span data-t="home">Home</span>
- </a>
-
- <a class="customerOnly hidden" href="cart.html">
-  <svg viewBox="0 0 24 24"><path d="M3 3h2l2.5 12h11L21 7H6M9 20h.01M18 20h.01"/></svg>
-  <span data-t="cart">Cart</span>
-  <span class="cartDot hidden" id="bottomCartBadge">0</span>
  </a>
 
  <a class="sellerOrdersOnly hidden" href="seller-orders.html">
@@ -972,7 +960,7 @@ function updateCartBadges(){
  const count=cart.reduce((sum,item)=>sum+(Number(item.quantity)||1),0);
  const display=count>99?"99+":String(count);
 
- ["topCartBadge","sideCartBadge","bottomCartBadge"].forEach(id=>{
+ ["topCartBadge"].forEach(id=>{
   const el=$(id);
   if(!el)return;
   el.textContent=display;
