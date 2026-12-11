@@ -673,10 +673,10 @@ import {
 
 import {
  collection,
+ addDoc,
  serverTimestamp,
  doc,
- getDoc,
- writeBatch
+ getDoc
 } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
 
 /* ==================================
@@ -753,6 +753,7 @@ so:{
  sendingOrder:"Dirista dalabka...",
  orderSent:"Dalabkaaga waa la diiwaangeliyey. Lambarka dalabka: ",
  ordersSent:"Dalab kasta oo alaab ah si gaar ah ayaa loo diiwaangeliyey. Tirada dalabyada: ",
+ partialOrdersSent:"Dalabyo qaar waa la diiwaangeliyey. Tirada la dhammeeyey: ",
  orderSuccess:"Dalabka waa la diray",
  invalidProductId:"Product ID sax ah lama helin.",
  productNotFound:"Alaab lama helin. Ka saar Cart-ka oo dib uga dooro Home.",
@@ -825,6 +826,7 @@ en:{
  sendingOrder:"Submitting your order...",
  orderSent:"Your order has been registered. Order number: ",
  ordersSent:"Separate orders were created for each product. Number of orders: ",
+ partialOrdersSent:"Some orders were saved. Number completed: ",
  orderSuccess:"Order submitted",
  invalidProductId:"A product in your cart has an invalid Product ID.",
  productNotFound:"Product not found. Remove it from your cart and add it again.",
@@ -896,6 +898,7 @@ en:{
  sendingOrder: "Envoi de votre commande...",
  orderSent: "Votre commande a été enregistrée. Numéro de commande : ",
  ordersSent: "Une commande distincte a été créée pour chaque produit. Nombre de commandes : ",
+ partialOrdersSent: "Certaines commandes ont été enregistrées. Nombre terminé : ",
  orderSuccess: "Commande envoyée",
  invalidProductId: "Un produit de votre panier a un identifiant de produit invalide.",
  productNotFound: "Produit introuvable. Retirez-le de votre panier et ajoutez-le à nouveau.",
@@ -967,6 +970,7 @@ en:{
  sendingOrder: "Siparişiniz gönderiliyor...",
  orderSent: "Siparişiniz kaydedildi. Sipariş numarası: ",
  ordersSent: "Her ürün için ayrı sipariş oluşturuldu. Sipariş sayısı: ",
+ partialOrdersSent: "Bazı siparişler kaydedildi. Tamamlanan sipariş sayısı: ",
  orderSuccess: "Sipariş gönderildi",
  invalidProductId: "Sepetinizdeki bir ürünün ürün kimliği geçersiz.",
  productNotFound: "Ürün bulunamadı. Sepetinizden kaldırıp tekrar ekleyin.",
@@ -1038,6 +1042,7 @@ en:{
  sendingOrder: "Enviando tu pedido...",
  orderSent: "Tu pedido ha sido registrado. Número de pedido: ",
  ordersSent: "Se creó un pedido separado para cada producto. Número de pedidos: ",
+ partialOrdersSent: "Se guardaron algunos pedidos. Número completado: ",
  orderSuccess: "Pedido enviado",
  invalidProductId: "Un producto de tu carrito tiene un ID de producto no válido.",
  productNotFound: "Producto no encontrado. Quítalo del carrito y vuelve a añadirlo.",
@@ -1110,6 +1115,7 @@ ar:{
  sendingOrder:"جارٍ إرسال طلبك...",
  orderSent:"تم تسجيل طلبك. رقم الطلب: ",
  ordersSent:"تم إنشاء طلب مستقل لكل منتج. عدد الطلبات: ",
+ partialOrdersSent:"تم حفظ بعض الطلبات. عدد الطلبات المكتملة: ",
  orderSuccess:"تم إرسال الطلب",
  invalidProductId:"معرّف أحد المنتجات غير صالح.",
  productNotFound:"لم يتم العثور على المنتج. أزله من السلة واختره مرة أخرى.",
@@ -1631,6 +1637,8 @@ $("placeOrderBtn").addEventListener("click",async()=>{
  }
 
  const btn = $("placeOrderBtn");
+ const completedIndexes = [];
+ const orderIds = [];
 
  sending = true;
  btn.disabled = true;
@@ -1654,18 +1662,16 @@ $("placeOrderBtn").addEventListener("click",async()=>{
 
   setButtonText("sendingOrder");
 
-  // ONE PRODUCT = ONE ORDER DOCUMENT. All documents commit atomically.
-  const batch = writeBatch(db);
+  // ONE PRODUCT = ONE ORDER DOCUMENT.
+  // Each write is independent so large carts do not hit batch rule-call limits.
   const checkoutId = doc(collection(db,"orders")).id;
-  const orderIds = [];
 
-  for(const item of verifiedItems){
+  for(let index=0; index<verifiedItems.length; index++){
 
-   const orderRef = doc(collection(db,"orders"));
-   orderIds.push(orderRef.id);
+   const item = verifiedItems[index];
    const itemSubtotal = Math.round(item.price * item.qty * 100) / 100;
 
-   batch.set(orderRef,{
+   const orderRef = await addDoc(collection(db,"orders"),{
     checkoutId,
     buyerId:me.uid,
     userId:me.uid,
@@ -1696,10 +1702,10 @@ $("placeOrderBtn").addEventListener("click",async()=>{
     createdAt:serverTimestamp(),
     updatedAt:serverTimestamp()
    });
-  }
 
-  await batch.commit();
-  const orderId = orderIds[0];
+   orderIds.push(orderRef.id);
+   completedIndexes.push(index);
+  }
 
   /* CLEAR CART AFTER SUCCESS */
 
@@ -1726,10 +1732,21 @@ $("placeOrderBtn").addEventListener("click",async()=>{
 
   console.error("Checkout error:",error);
 
-  show(
-   error.message || t("orderError"),
-   "error"
-  );
+  if(completedIndexes.length){
+   const remainingCart = cart.filter((item,index)=>!completedIndexes.includes(index));
+   const cartKey = `myDeliveryCart_${me.uid}`;
+   localStorage.setItem(cartKey,JSON.stringify(remainingCart));
+   render();
+   show(
+    t("partialOrdersSent") + completedIndexes.length,
+    "error"
+   );
+  }else{
+   show(
+    error.message || t("orderError"),
+    "error"
+   );
+  }
 
   sending = false;
 
