@@ -1,0 +1,21 @@
+{
+  "name": "MY DELIVERY",
+  "short_name": "MY DELIVERY",
+  "description": "Delivery Made Easy",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f3faf5",
+  "theme_color": "#168B45",
+  "lang": "so",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
