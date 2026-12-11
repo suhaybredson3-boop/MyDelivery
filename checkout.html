@@ -66,15 +66,21 @@ svg{
 }
 
 .brand-icon{
- width:32px;
- height:32px;
+ width:34px;
+ height:34px;
  background:#fff;
- color:var(--main);
  border-radius:9px;
  display:grid;
  place-items:center;
- font-size:13px;
- font-weight:bold
+ overflow:hidden;
+ flex-shrink:0;
+ padding:2px
+}
+.brand-icon img{
+ width:100%;
+ height:100%;
+ object-fit:contain;
+ display:block
 }
 
 .top button{
@@ -455,7 +461,9 @@ html[dir="rtl"] .btn{direction:rtl}
  </button>
 
  <div class="brand">
-  <div class="brand-icon">MD</div>
+  <div class="brand-icon">
+   <img src="logo.png" alt="MY DELIVERY">
+  </div>
   <span data-i18n="checkoutLabel">Checkout</span>
  </div>
 
@@ -1292,12 +1300,27 @@ function validateForm(){
 
 function getCart(){
  try{
-  const key=me ? `myDeliveryCart_${me.uid}` : "";
-  if(!key)return [];
-  const cart=JSON.parse(localStorage.getItem(key)||"[]");
+  if(!me)return [];
+  const key=`myDeliveryCart_${me.uid}`;
+  let raw=localStorage.getItem(key);
+
+  // Migrate the legacy cart only when this account has no saved cart.
+  if(raw===null){
+   const legacy=localStorage.getItem("cart");
+   if(legacy!==null){
+    raw=legacy;
+    localStorage.setItem(key,legacy);
+    localStorage.removeItem("cart");
+   }
+  }
+
+  const cart=JSON.parse(raw||"[]");
   if(!Array.isArray(cart))return [];
   return cart.map(item=>({...item,qty:Number(item.qty ?? item.quantity ?? 1)}));
- }catch{return [];}
+ }catch(error){
+  console.error("Checkout cart read failed:",error);
+  return [];
+ }
 }
 
 function getProductId(item){
@@ -1822,6 +1845,10 @@ onAuthStateChanged(auth,async user=>{
     : t("buyerRole");
 
   $("placeOrderBtn").disabled = false;
+
+  // The cart is account-specific, so render only after Firebase identifies
+  // the signed-in user. This prevents a false "cart is empty" screen.
+  render();
 
   /* PREFILL NAME */
 
