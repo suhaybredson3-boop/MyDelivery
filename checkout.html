@@ -1265,19 +1265,13 @@ function validateForm(){
 ================================== */
 
 function getCart(){
-
  try{
-
-  const cart = JSON.parse(
-   localStorage.getItem("cart") || "[]"
-  );
-
-  return Array.isArray(cart) ? cart : [];
-
- }catch{
-  return [];
- }
-
+  const key=me ? `myDeliveryCart_${me.uid}` : "";
+  if(!key)return [];
+  const cart=JSON.parse(localStorage.getItem(key)||"[]");
+  if(!Array.isArray(cart))return [];
+  return cart.map(item=>({...item,qty:Number(item.qty ?? item.quantity ?? 1)}));
+ }catch{return [];}
 }
 
 function getProductId(item){
@@ -1645,7 +1639,7 @@ $("placeOrderBtn").addEventListener("click",async()=>{
 
   /* CLEAR CART AFTER SUCCESS */
 
-  localStorage.removeItem("cart");
+  const cartKey=me ? `myDeliveryCart_${me.uid}` : ""; if(cartKey)localStorage.removeItem(cartKey);
 
   render();
 
