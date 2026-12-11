@@ -245,7 +245,8 @@ service cloud.firestore {
 
     // Resolve ownership for both current and legacy product documents.
     function productOwnerId(productData) {
-      return productData.get("sellerId", "") != ""
+      return productData.get("sellerId", "") is string
+        && productData.get("sellerId", "") != ""
         ? productData.get("sellerId", "")
         : productData.get("userId", "");
     }
