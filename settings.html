@@ -1420,8 +1420,16 @@ async function loadSettings(user){
   user.email?.toLowerCase() === "suhaybredson3@gmail.com" &&
   user.emailVerified === true;
 
+ const subscriptionEnd = userData.subscriptionEnd;
+ const subscriptionExpiry = subscriptionEnd?.toDate ? subscriptionEnd.toDate() : new Date(subscriptionEnd || 0);
+ const subscriptionActive = userData.blocked !== true
+  && (userData.approved === true || userData.approvalStatus === "approved")
+  && Number.isFinite(subscriptionExpiry.getTime())
+  && subscriptionExpiry.getTime() > Date.now();
+
  isSeller = !isAdmin &&
-  (userData.role === "seller" || userData.accountType === "seller");
+  (userData.role === "seller" || userData.accountType === "seller") &&
+  subscriptionActive;
 
  const name =
   userData.fullName ||
