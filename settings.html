@@ -1469,7 +1469,7 @@ async function loadSettings(user){
  $("verificationBadge").textContent =
   user.emailVerified ? t("yesVerified") : t("noVerified");
 
- if(isSeller){
+ if(isSeller && subscriptionActive){
   $("sellerPages").classList.remove("hidden");
  }
 
