@@ -465,10 +465,7 @@ html[dir="rtl"] .role:hover .role-arrow{
  }
 }
 </style>
-  <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#168B45">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="MY DELIVERY">
+  <meta name="theme-color" content="#168B45">
 </head>
 
 <body>
@@ -800,15 +797,6 @@ onAuthStateChanged(auth,async user=>{
 
 });
 
-</script>
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/service-worker.js")
-      .then(() => console.log("MY DELIVERY PWA ready"))
-      .catch(error => console.error("PWA error:", error));
-  });
-}
 </script>
 <script type="module" src="language-gate.js"></script>
 <script type="module" src="maintenance.js"></script>
