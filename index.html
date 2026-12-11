@@ -85,36 +85,17 @@ button{cursor:pointer}
 }
 
 .language-box{
- display:flex;
- gap:4px;
- padding:5px;
- background:var(--card);
- border:1px solid var(--border);
- border-radius:14px;
- box-shadow:var(--shadow);
+ display:flex;align-items:center;gap:9px;padding:5px 10px;
+ background:var(--card);border:1px solid var(--border);
+ border-radius:14px;box-shadow:var(--shadow);
 }
-
-.language-btn{
- min-width:39px;
- padding:9px 10px;
- border:0;
- border-radius:10px;
- background:transparent;
- color:var(--muted);
- font-size:12px;
- font-weight:800;
- transition:background .25s,color .25s,transform .25s;
+.language-icon{width:21px;height:21px;flex:0 0 21px;color:var(--green)}
+.language-select{
+ min-width:145px;padding:9px 24px 9px 3px;border:0;
+ background:transparent;color:var(--text);font-size:13px;
+ font-weight:800;outline:none;cursor:pointer;
 }
-
-.language-btn.active{
- background:var(--green);
- color:white;
- box-shadow:0 3px 10px rgba(22,139,69,.2);
-}
-
-.language-btn:active{
- transform:scale(.9);
-}
+.language-select option{background:var(--card);color:var(--text)}
 
 /* BRAND */
 
@@ -496,6 +477,10 @@ html[dir="rtl"] .role:hover .role-arrow{
 
  <div class="top-controls">
   <div class="language-box">
+   <svg class="language-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Language">
+    <circle cx="12" cy="12" r="9.5"/>
+    <path d="M2.8 9h18.4M2.8 15h18.4M12 2.5c2.5 2.6 3.7 5.8 3.7 9.5s-1.2 6.9-3.7 9.5c-2.5-2.6-3.7-5.8-3.7-9.5S9.5 5.1 12 2.5z"/>
+   </svg>
    <select id="languageSelect" class="language-select" aria-label="Choose language">
     <option value="so">🇸🇴 Soomaali</option>
     <option value="en">🇬🇧 English</option>
@@ -826,5 +811,6 @@ if ("serviceWorker" in navigator) {
 }
 </script>
 <script type="module" src="language-gate.js"></script>
+<script type="module" src="maintenance.js"></script>
 </body>
 </html>
