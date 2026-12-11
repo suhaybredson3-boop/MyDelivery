@@ -13,7 +13,10 @@ const LANGUAGE_KEY = "myDeliveryLanguage";
 const LANGUAGES = [
   { code: "so", label: "Soomaali", dir: "ltr" },
   { code: "en", label: "English", dir: "ltr" },
-  { code: "ar", label: "العربية", dir: "rtl" }
+  { code: "ar", label: "العربية", dir: "rtl" },
+  { code: "fr", label: "Français", dir: "ltr" },
+  { code: "tr", label: "Türkçe", dir: "ltr" },
+  { code: "es", label: "Español", dir: "ltr" }
 ];
 
 function savedLanguage() {
@@ -67,7 +70,7 @@ function showPicker() {
     <div class="lgCard">
       <img src="logo.png" alt="MY DELIVERY">
       <h2>MY DELIVERY</h2>
-      <p>Dooro luqadda &middot; Choose your language &middot; اختر لغتك</p>
+      <p>Dooro luqadda &middot; Choose your language &middot; اختر لغتك<br>Choisissez votre langue &middot; Dilinizi seçin &middot; Elige tu idioma</p>
     </div>
   `;
 

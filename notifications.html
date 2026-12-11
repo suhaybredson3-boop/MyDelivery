@@ -380,6 +380,96 @@ const translations = {
   alerts:"Alerts",profile:"Profile",
   back:"Go back"
  },
+ FR:{
+  title:"Notifications",
+  subtitle:"Vos dernières mises à jour et messages",
+  unread:"Non lues",
+  all:"Toutes",unreadFilter:"Non lues",read:"Lues",
+  select:"Tout sélectionner",
+  markAll:"Tout marquer comme lu",
+  deleteSelected:"Supprimer la sélection",
+  loading:"Chargement des notifications...",
+  emptyTitle:"Aucune notification",
+  emptyMessage:"Les nouvelles notifications apparaîtront ici.",
+  emptyUnread:"Il n'y a aucune notification non lue.",
+  emptyRead:"Il n'y a aucune notification lue.",
+  markRead:"Marquer comme lue",
+  delete:"Supprimer",
+  readStatus:"Lue",
+  unreadStatus:"Nouvelle",
+  confirmDelete:"Voulez-vous vraiment supprimer cette notification ?",
+  confirmBulk:"Voulez-vous vraiment supprimer les notifications sélectionnées ?",
+  confirmAll:"Voulez-vous marquer toutes les notifications comme lues ?",
+  successRead:"Notification marquée comme lue.",
+  successAll:"Toutes les notifications ont été marquées comme lues.",
+  successDelete:"Notification supprimée.",
+  successBulk:"Notifications sélectionnées supprimées.",
+  choose:"Veuillez d'abord sélectionner des notifications.",
+  error:"Une erreur s'est produite. Veuillez réessayer.",
+  home:"Accueil",cart:"Panier",
+  alerts:"Alertes",profile:"Profil",
+  back:"Retour"
+ },
+ TR:{
+  title:"Bildirimler",
+  subtitle:"Son güncellemeleriniz ve mesajlarınız",
+  unread:"Okunmamış",
+  all:"Tümü",unreadFilter:"Okunmamış",read:"Okunmuş",
+  select:"Tümünü seç",
+  markAll:"Tümünü okundu yap",
+  deleteSelected:"Seçilenleri sil",
+  loading:"Bildirimler yükleniyor...",
+  emptyTitle:"Bildirim yok",
+  emptyMessage:"Yeni bildirimler burada görünecek.",
+  emptyUnread:"Okunmamış bildirim yok.",
+  emptyRead:"Okunmuş bildirim yok.",
+  markRead:"Okundu işaretle",
+  delete:"Sil",
+  readStatus:"Okundu",
+  unreadStatus:"Yeni",
+  confirmDelete:"Bu bildirimi silmek istediğinizden emin misiniz?",
+  confirmBulk:"Seçilen bildirimleri silmek istediğinizden emin misiniz?",
+  confirmAll:"Tüm bildirimleri okundu olarak işaretlemek istiyor musunuz?",
+  successRead:"Bildirim okundu olarak işaretlendi.",
+  successAll:"Tüm bildirimler okundu olarak işaretlendi.",
+  successDelete:"Bildirim silindi.",
+  successBulk:"Seçilen bildirimler silindi.",
+  choose:"Lütfen önce bildirimleri seçin.",
+  error:"Bir şeyler ters gitti. Lütfen tekrar deneyin.",
+  home:"Ana Sayfa",cart:"Sepet",
+  alerts:"Bildirimler",profile:"Profil",
+  back:"Geri dön"
+ },
+ ES:{
+  title:"Notificaciones",
+  subtitle:"Tus últimas novedades y mensajes",
+  unread:"Sin leer",
+  all:"Todas",unreadFilter:"Sin leer",read:"Leídas",
+  select:"Seleccionar todo",
+  markAll:"Marcar todo como leído",
+  deleteSelected:"Eliminar seleccionadas",
+  loading:"Cargando notificaciones...",
+  emptyTitle:"Sin notificaciones",
+  emptyMessage:"Las nuevas notificaciones aparecerán aquí.",
+  emptyUnread:"No hay notificaciones sin leer.",
+  emptyRead:"No hay notificaciones leídas.",
+  markRead:"Marcar como leída",
+  delete:"Eliminar",
+  readStatus:"Leída",
+  unreadStatus:"Nueva",
+  confirmDelete:"¿Seguro que quieres eliminar esta notificación?",
+  confirmBulk:"¿Seguro que quieres eliminar las notificaciones seleccionadas?",
+  confirmAll:"¿Quieres marcar todas las notificaciones como leídas?",
+  successRead:"Notificación marcada como leída.",
+  successAll:"Todas las notificaciones se marcaron como leídas.",
+  successDelete:"Notificación eliminada.",
+  successBulk:"Notificaciones seleccionadas eliminadas.",
+  choose:"Selecciona primero las notificaciones.",
+  error:"Algo salió mal. Inténtalo de nuevo.",
+  home:"Inicio",cart:"Carrito",
+  alerts:"Alertas",profile:"Perfil",
+  back:"Volver"
+ },
  AR:{
   title:"الإشعارات",
   subtitle:"آخر التحديثات والرسائل",
@@ -442,10 +532,10 @@ function showToast(message){
 }
 
 function applyLanguage(){
- const saved = localStorage.getItem("myDeliveryLanguage") || "SO";
- language = ["SO","EN","AR"].includes(saved) ? saved : "SO";
+ const saved = String(localStorage.getItem("myDeliveryLanguage") || "so").toUpperCase();
+ language = ["SO","EN","AR","FR","TR","ES"].includes(saved) ? saved : "SO";
 
- document.documentElement.lang = language === "AR" ? "ar" : language === "EN" ? "en" : "so";
+ document.documentElement.lang = language.toLowerCase();
  document.documentElement.dir = language === "AR" ? "rtl" : "ltr";
 
  $("pageTitle").textContent=t("title");

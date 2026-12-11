@@ -20,21 +20,21 @@ export const $ = id => document.getElementById(id);
 
 /* ---------- CATEGORIES (same ids as home.html) ---------- */
 export const CATEGORIES = [
-  { id: "food", file: "food.html", so: "Cunto", en: "Food", ar: "طعام", icon: "utensils" },
-  { id: "grocery", file: "grocery.html", so: "Raashin", en: "Grocery", ar: "بقالة", icon: "basket" },
-  { id: "electronics", file: "electronics.html", so: "Elektaroonig", en: "Electronics", ar: "إلكترونيات", icon: "monitor" },
-  { id: "clothing", file: "clothing.html", so: "Dharka", en: "Clothing", ar: "ملابس", icon: "shirt" },
-  { id: "cosmetics", file: "cosmetics.html", so: "Isqurxin", en: "Cosmetics", ar: "مستحضرات التجميل", icon: "sparkles" },
-  { id: "furniture", file: "furniture.html", so: "Alaabta guriga", en: "Furniture", ar: "أثاث", icon: "chair" },
-  { id: "construction", file: "construction.html", so: "Dhismaha", en: "Construction", ar: "البناء", icon: "building" },
-  { id: "pharmacy", file: "pharmacy.html", so: "Farmashiye", en: "Pharmacy", ar: "صيدلية", icon: "cross" },
-  { id: "automotive", file: "automotive.html", so: "Gaadiid", en: "Automotive", ar: "السيارات", icon: "car" },
-  { id: "books", file: "books.html", so: "Buugaag", en: "Books", ar: "كتب", icon: "book" },
-  { id: "agriculture", file: "agriculture.html", so: "Beeraha", en: "Agriculture", ar: "الزراعة", icon: "sprout" },
-  { id: "household", file: "household.html", so: "Qalabka guriga", en: "Household", ar: "مستلزمات المنزل", icon: "house" },
-  { id: "furniture_service", file: "services.html", so: "Adeegyo", en: "Services", ar: "خدمات", icon: "briefcase" },
-  { id: "stationery", file: "stationery.html", so: "Qalabka xafiiska", en: "Stationery", ar: "قرطاسية", icon: "pencil" },
-  { id: "other", file: "other.html", so: "Kale", en: "Other items", ar: "أخرى", icon: "package" }
+  { id: "food", file: "food.html", so: "Cunto", en: "Food", ar: "طعام", fr: "Alimentation", tr: "Yiyecek", es: "Comida", icon: "utensils" },
+  { id: "grocery", file: "grocery.html", so: "Raashin", en: "Grocery", ar: "بقالة", fr: "Épicerie", tr: "Market", es: "Supermercado", icon: "basket" },
+  { id: "electronics", file: "electronics.html", so: "Elektaroonig", en: "Electronics", ar: "إلكترونيات", fr: "Électronique", tr: "Elektronik", es: "Electrónica", icon: "monitor" },
+  { id: "clothing", file: "clothing.html", so: "Dharka", en: "Clothing", ar: "ملابس", fr: "Vêtements", tr: "Giyim", es: "Ropa", icon: "shirt" },
+  { id: "cosmetics", file: "cosmetics.html", so: "Isqurxin", en: "Cosmetics", ar: "مستحضرات التجميل", fr: "Cosmétiques", tr: "Kozmetik", es: "Cosmética", icon: "sparkles" },
+  { id: "furniture", file: "furniture.html", so: "Alaabta guriga", en: "Furniture", ar: "أثاث", fr: "Meubles", tr: "Mobilya", es: "Muebles", icon: "chair" },
+  { id: "construction", file: "construction.html", so: "Dhismaha", en: "Construction", ar: "البناء", fr: "Construction", tr: "İnşaat", es: "Construcción", icon: "building" },
+  { id: "pharmacy", file: "pharmacy.html", so: "Farmashiye", en: "Pharmacy", ar: "صيدلية", fr: "Pharmacie", tr: "Eczane", es: "Farmacia", icon: "cross" },
+  { id: "automotive", file: "automotive.html", so: "Gaadiid", en: "Automotive", ar: "السيارات", fr: "Automobile", tr: "Otomotiv", es: "Automoción", icon: "car" },
+  { id: "books", file: "books.html", so: "Buugaag", en: "Books", ar: "كتب", fr: "Livres", tr: "Kitaplar", es: "Libros", icon: "book" },
+  { id: "agriculture", file: "agriculture.html", so: "Beeraha", en: "Agriculture", ar: "الزراعة", fr: "Agriculture", tr: "Tarım", es: "Agricultura", icon: "sprout" },
+  { id: "household", file: "household.html", so: "Qalabka guriga", en: "Household", ar: "مستلزمات المنزل", fr: "Articles ménagers", tr: "Ev Ürünleri", es: "Hogar", icon: "house" },
+  { id: "furniture_service", file: "services.html", so: "Adeegyo", en: "Services", ar: "خدمات", fr: "Services", tr: "Hizmetler", es: "Servicios", icon: "briefcase" },
+  { id: "stationery", file: "stationery.html", so: "Qalabka xafiiska", en: "Stationery", ar: "قرطاسية", fr: "Papeterie", tr: "Kırtasiye", es: "Papelería", icon: "pencil" },
+  { id: "other", file: "other.html", so: "Kale", en: "Other items", ar: "أخرى", fr: "Autres", tr: "Diğer", es: "Otros", icon: "package" }
 ];
 
 export const ICONS = {
@@ -113,6 +113,81 @@ const T = {
     cart: "Cart", categoryNotFound: "This category was not found.",
     sellerOwn: "This is your company."
   },
+  fr: {
+    home: "Accueil", back: "Retour",
+    seeMore: "Voir plus", loadMore: "Charger plus",
+    products: "Produits", companies: "Entreprises",
+    noProducts: "Aucun produit trouvé.", noCompanies: "Aucune entreprise trouvée.",
+    searchCategory: "Rechercher dans cette catégorie...", searchCompany: "Rechercher dans les produits de cette entreprise...",
+    order: "Panier +", yourProduct: "Votre produit",
+    added: "Produit ajouté au panier.",
+    login: "Veuillez d'abord vous connecter.",
+    ownProduct: "Vous ne pouvez pas commander votre propre produit.",
+    noOrderRole: "Ce compte ne peut pas passer de commandes.",
+    failed: "Une erreur s'est produite.",
+    favorite: "Ajouté aux favoris.",
+    favFail: "Impossible d'enregistrer les favoris. Vérifiez les règles Firestore.",
+    loadingError: "Impossible de charger les données. Vérifiez les règles Firestore.",
+    company: "Entreprise", visitCompany: "Voir l'entreprise",
+    editProfile: "Gérer votre profil",
+    companyNotFound: "Cette entreprise est introuvable.",
+    unavailable: "Cette entreprise est actuellement indisponible.",
+    productsCount: "produits", memberSince: "Membre depuis",
+    about: "À propos", noDescription: "Aucune description ajoutée pour le moment.",
+    allCategories: "Toutes les catégories", language: "Langue", theme: "Thème",
+    cart: "Panier", categoryNotFound: "Cette catégorie est introuvable.",
+    sellerOwn: "Ceci est votre entreprise."
+  },
+  tr: {
+    home: "Ana Sayfa", back: "Geri",
+    seeMore: "Daha Fazla Gör", loadMore: "Daha fazla yükle",
+    products: "Ürünler", companies: "Şirketler",
+    noProducts: "Ürün bulunamadı.", noCompanies: "Şirket bulunamadı.",
+    searchCategory: "Bu kategoride ara...", searchCompany: "Bu şirketin ürünlerinde ara...",
+    order: "Sepet +", yourProduct: "Ürününüz",
+    added: "Ürün sepete eklendi.",
+    login: "Lütfen önce giriş yapın.",
+    ownProduct: "Kendi ürününüzü sipariş edemezsiniz.",
+    noOrderRole: "Bu hesap sipariş veremez.",
+    failed: "Bir şeyler ters gitti.",
+    favorite: "Favorilere eklendi.",
+    favFail: "Favoriler kaydedilemedi. Firestore Kurallarını kontrol edin.",
+    loadingError: "Veriler yüklenemedi. Firestore Kurallarını kontrol edin.",
+    company: "Şirket", visitCompany: "Şirketi ziyaret et",
+    editProfile: "Profilinizi yönetin",
+    companyNotFound: "Bu şirket bulunamadı.",
+    unavailable: "Bu şirket şu anda kullanılamıyor.",
+    productsCount: "ürün", memberSince: "Üyelik başlangıcı",
+    about: "Hakkında", noDescription: "Henüz açıklama eklenmedi.",
+    allCategories: "Tüm kategoriler", language: "Dil", theme: "Tema",
+    cart: "Sepet", categoryNotFound: "Bu kategori bulunamadı.",
+    sellerOwn: "Bu sizin şirketiniz."
+  },
+  es: {
+    home: "Inicio", back: "Atrás",
+    seeMore: "Ver más", loadMore: "Cargar más",
+    products: "Productos", companies: "Empresas",
+    noProducts: "No se encontraron productos.", noCompanies: "No se encontraron empresas.",
+    searchCategory: "Buscar en esta categoría...", searchCompany: "Buscar en los productos de esta empresa...",
+    order: "Carrito +", yourProduct: "Tu producto",
+    added: "Producto añadido al carrito.",
+    login: "Inicia sesión primero.",
+    ownProduct: "No puedes pedir tu propio producto.",
+    noOrderRole: "Esta cuenta no puede hacer pedidos.",
+    failed: "Algo salió mal.",
+    favorite: "Añadido a favoritos.",
+    favFail: "No se pudieron guardar los favoritos. Revisa las reglas de Firestore.",
+    loadingError: "No se pudieron cargar los datos. Revisa las reglas de Firestore.",
+    company: "Empresa", visitCompany: "Visitar empresa",
+    editProfile: "Gestiona tu perfil",
+    companyNotFound: "No se encontró esta empresa.",
+    unavailable: "Esta empresa no está disponible actualmente.",
+    productsCount: "productos", memberSince: "Miembro desde",
+    about: "Acerca de", noDescription: "Aún no se ha añadido ninguna descripción.",
+    allCategories: "Todas las categorías", language: "Idioma", theme: "Tema",
+    cart: "Carrito", categoryNotFound: "No se encontró esta categoría.",
+    sellerOwn: "Esta es tu empresa."
+  },
   ar: {
     home: "الرئيسية", back: "رجوع",
     seeMore: "عرض المزيد", loadMore: "تحميل المزيد",
@@ -143,7 +218,7 @@ const T = {
 export function language() {
   try {
     const l = localStorage.getItem(LANG_KEY) || "so";
-    return ["so", "en", "ar"].includes(l) ? l : "so";
+    return ["so", "en", "ar", "fr", "tr", "es"].includes(l) ? l : "so";
   } catch (e) {
     return "so";
   }

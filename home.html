@@ -653,23 +653,23 @@ let unsubscribeUserProfile=null;
 let noticeTimer=null;
 
 const CATEGORIES=[
- {id:"all",so:"Dhammaan",en:"All",ar:"الكل",icon:"grid"},
- {id:"food",so:"Cunto",en:"Food",ar:"طعام",icon:"utensils"},
- {id:"grocery",so:"Raashin",en:"Grocery",ar:"بقالة",icon:"basket"},
- {id:"electronics",so:"Elektaroonig",en:"Electronics",ar:"إلكترونيات",icon:"monitor"},
- {id:"clothing",so:"Dharka",en:"Clothing",ar:"ملابس",icon:"shirt"},
- {id:"cosmetics",so:"Isqurxin",en:"Cosmetics",ar:"مستحضرات التجميل",icon:"sparkles"},
- {id:"furniture",so:"Alaabta guriga",en:"Furniture",ar:"أثاث",icon:"chair"},
- {id:"otherToggle",so:"Qaybo kale",en:"More categories",ar:"المزيد",icon:"more"},
- {id:"construction",so:"Dhismaha",en:"Construction",ar:"البناء",icon:"building"},
- {id:"pharmacy",so:"Farmashiye",en:"Pharmacy",ar:"صيدلية",icon:"cross"},
- {id:"automotive",so:"Gaadiid",en:"Automotive",ar:"السيارات",icon:"car"},
- {id:"books",so:"Buugaag",en:"Books",ar:"كتب",icon:"book"},
- {id:"agriculture",so:"Beeraha",en:"Agriculture",ar:"الزراعة",icon:"sprout"},
- {id:"household",so:"Qalabka guriga",en:"Household",ar:"مستلزمات المنزل",icon:"house"},
- {id:"furniture_service",so:"Adeegyo",en:"Services",ar:"خدمات",icon:"briefcase"},
- {id:"stationery",so:"Qalabka xafiiska",en:"Stationery",ar:"قرطاسية",icon:"pencil"},
- {id:"other",so:"Kale",en:"Other items",ar:"أخرى",icon:"package"}
+ {id:"all",so:"Dhammaan",en:"All",ar:"الكل",fr:"Tout",tr:"Tümü",es:"Todos",icon:"grid"},
+ {id:"food",so:"Cunto",en:"Food",ar:"طعام",fr:"Alimentation",tr:"Yiyecek",es:"Comida",icon:"utensils"},
+ {id:"grocery",so:"Raashin",en:"Grocery",ar:"بقالة",fr:"Épicerie",tr:"Market",es:"Supermercado",icon:"basket"},
+ {id:"electronics",so:"Elektaroonig",en:"Electronics",ar:"إلكترونيات",fr:"Électronique",tr:"Elektronik",es:"Electrónica",icon:"monitor"},
+ {id:"clothing",so:"Dharka",en:"Clothing",ar:"ملابس",fr:"Vêtements",tr:"Giyim",es:"Ropa",icon:"shirt"},
+ {id:"cosmetics",so:"Isqurxin",en:"Cosmetics",ar:"مستحضرات التجميل",fr:"Cosmétiques",tr:"Kozmetik",es:"Cosmética",icon:"sparkles"},
+ {id:"furniture",so:"Alaabta guriga",en:"Furniture",ar:"أثاث",fr:"Meubles",tr:"Mobilya",es:"Muebles",icon:"chair"},
+ {id:"otherToggle",so:"Qaybo kale",en:"More categories",ar:"المزيد",fr:"Autres",tr:"Diğer",es:"Otros",icon:"more"},
+ {id:"construction",so:"Dhismaha",en:"Construction",ar:"البناء",fr:"Construction",tr:"İnşaat",es:"Construcción",icon:"building"},
+ {id:"pharmacy",so:"Farmashiye",en:"Pharmacy",ar:"صيدلية",fr:"Pharmacie",tr:"Eczane",es:"Farmacia",icon:"cross"},
+ {id:"automotive",so:"Gaadiid",en:"Automotive",ar:"السيارات",fr:"Automobile",tr:"Otomotiv",es:"Automoción",icon:"car"},
+ {id:"books",so:"Buugaag",en:"Books",ar:"كتب",fr:"Livres",tr:"Kitaplar",es:"Libros",icon:"book"},
+ {id:"agriculture",so:"Beeraha",en:"Agriculture",ar:"الزراعة",fr:"Agriculture",tr:"Tarım",es:"Agricultura",icon:"sprout"},
+ {id:"household",so:"Qalabka guriga",en:"Household",ar:"مستلزمات المنزل",fr:"Articles ménagers",tr:"Ev Ürünleri",es:"Hogar",icon:"house"},
+ {id:"furniture_service",so:"Adeegyo",en:"Services",ar:"خدمات",fr:"Services",tr:"Hizmetler",es:"Servicios",icon:"briefcase"},
+ {id:"stationery",so:"Qalabka xafiiska",en:"Stationery",ar:"قرطاسية",fr:"Papeterie",tr:"Kırtasiye",es:"Papelería",icon:"pencil"},
+ {id:"other",so:"Kale",en:"Other items",ar:"أخرى",fr:"Autres",tr:"Diğer",es:"Otros",icon:"package"}
 ];
 
 const ICONS={
@@ -736,6 +736,69 @@ const T={
   cartCount:"Items in cart",
   seeMore:"See More",companies:"Companies",noCompanies:"No companies found.",productsCount:"products"
  },
+  fr: {
+  follow: "Suivre",order: "Panier +",view: "Détails",
+  noProducts: "Aucun produit trouvé.",login: "Veuillez d'abord vous connecter.",
+  added: "Produit ajouté au panier.",failed: "Une erreur s'est produite.",
+  business: "Type d'activité",products: "Produits",
+  search: "Rechercher des produits ou des entreprises...",ownProduct: "Vous ne pouvez pas commander votre propre produit.",
+  noBusiness: "Entreprise",favorite: "Ajouté aux favoris.",
+  loadingError: "Impossible de charger les produits. Vérifiez les règles Firestore.",
+  profile: "Profil",feed: "Fil",accounts: "Comptes",settings: "Paramètres",
+  cart: "Panier",favorites: "Favoris",notifications: "Notifications",
+  orders: "Commandes vendeur",ordersShort: "Commandes",admin: "Tableau de bord admin",
+  home: "Accueil",addProduct: "Ajouter un produit",
+  addProductTitle: "Ajouter un nouveau produit",productImage: "Image du produit",
+  removeImage: "Supprimer l'image",productName: "Nom du produit",
+  description: "Description",price: "Prix",category: "Catégorie",
+  saveProduct: "Enregistrer le produit",clear: "Effacer",ad: "PUBLICITÉ",
+  yourProduct: "Votre produit",noPermission: "Ce compte n'est pas autorisé à publier des produits.",
+  comingSoon: "La fonction Suivre sera disponible dans une prochaine mise à jour.",
+  cartCount: "Articles dans le panier",
+  seeMore: "Voir plus",companies: "Entreprises",noCompanies: "Aucune entreprise trouvée.",productsCount: "produits"
+ },
+  tr: {
+  follow: "Takip Et",order: "Sepet +",view: "Ayrıntılar",
+  noProducts: "Ürün bulunamadı.",login: "Lütfen önce giriş yapın.",
+  added: "Ürün sepete eklendi.",failed: "Bir şeyler ters gitti.",
+  business: "İşletme türü",products: "Ürünler",
+  search: "Ürün veya şirket ara...",ownProduct: "Kendi ürününüzü sipariş edemezsiniz.",
+  noBusiness: "İşletme",favorite: "Favorilere eklendi.",
+  loadingError: "Ürünler yüklenemedi. Firestore Kurallarını kontrol edin.",
+  profile: "Profil",feed: "Akış",accounts: "Hesaplar",settings: "Ayarlar",
+  cart: "Sepet",favorites: "Favoriler",notifications: "Bildirimler",
+  orders: "Satıcı Siparişleri",ordersShort: "Siparişler",admin: "Yönetici Paneli",
+  home: "Ana Sayfa",addProduct: "Ürün Ekle",
+  addProductTitle: "Yeni Ürün Ekle",productImage: "Ürün Görseli",
+  removeImage: "Görseli kaldır",productName: "Ürün Adı",
+  description: "Açıklama",price: "Fiyat",category: "Kategori",
+  saveProduct: "Ürünü Kaydet",clear: "Temizle",ad: "REKLAM",
+  yourProduct: "Ürününüz",noPermission: "Bu hesabın ürün yayınlamasına izin verilmiyor.",
+  comingSoon: "Takip özelliği gelecek bir güncellemede kullanıma sunulacak.",
+  cartCount: "Sepetteki ürünler",
+  seeMore: "Daha Fazla Gör",companies: "Şirketler",noCompanies: "Şirket bulunamadı.",productsCount: "ürün"
+ },
+  es: {
+  follow: "Seguir",order: "Carrito +",view: "Detalles",
+  noProducts: "No se encontraron productos.",login: "Inicia sesión primero.",
+  added: "Producto añadido al carrito.",failed: "Algo salió mal.",
+  business: "Tipo de negocio",products: "Productos",
+  search: "Buscar productos o empresas...",ownProduct: "No puedes pedir tu propio producto.",
+  noBusiness: "Negocio",favorite: "Añadido a favoritos.",
+  loadingError: "No se pudieron cargar los productos. Revisa las reglas de Firestore.",
+  profile: "Perfil",feed: "Novedades",accounts: "Cuentas",settings: "Ajustes",
+  cart: "Carrito",favorites: "Favoritos",notifications: "Notificaciones",
+  orders: "Pedidos del vendedor",ordersShort: "Pedidos",admin: "Panel de administración",
+  home: "Inicio",addProduct: "Añadir producto",
+  addProductTitle: "Añadir nuevo producto",productImage: "Imagen del producto",
+  removeImage: "Quitar imagen",productName: "Nombre del producto",
+  description: "Descripción",price: "Precio",category: "Categoría",
+  saveProduct: "Guardar producto",clear: "Borrar",ad: "PUBLICIDAD",
+  yourProduct: "Tu producto",noPermission: "Esta cuenta no puede publicar productos.",
+  comingSoon: "La función Seguir estará disponible en una próxima actualización.",
+  cartCount: "Artículos en el carrito",
+  seeMore: "Ver más",companies: "Empresas",noCompanies: "No se encontraron empresas.",productsCount: "productos"
+ },
  ar:{
   follow:"متابعة",order:"السلة +",view:"التفاصيل",
   noProducts:"لا توجد منتجات.",login:"يرجى تسجيل الدخول أولاً.",
@@ -761,7 +824,7 @@ const T={
 
 function language(){
  const l=localStorage.getItem("myDeliveryLanguage")||"so";
- return ["so","en","ar"].includes(l)?l:"so";
+ return ["so","en","ar","fr","tr","es"].includes(l)?l:"so";
 }
 function tr(k){return T[language()]?.[k]||T.so[k]||k}
 
@@ -1281,7 +1344,10 @@ function checkSellerStatusPopup(data){
   const messages={
    so:["Codsiga Seller-ka","Codsigaaga Seller-ka wali waa la sugayaa. Fadlan sug inta Admin-ku ka aqbalayo."],
    en:["Seller Application","Your seller application is waiting for Admin approval. Please wait."],
-   ar:["طلب البائع","طلب البائع الخاص بك قيد انتظار موافقة الإدارة. يرجى الانتظار."]
+   ar:["طلب البائع","طلب البائع الخاص بك قيد انتظار موافقة الإدارة. يرجى الانتظار."],
+   fr:["Demande vendeur","Votre demande de vendeur est en attente d'approbation par l'administrateur. Veuillez patienter."],
+   tr:["Satıcı Başvurusu","Satıcı başvurunuz yönetici onayını bekliyor. Lütfen bekleyin."],
+   es:["Solicitud de vendedor","Tu solicitud de vendedor está pendiente de aprobación del administrador. Espera, por favor."]
   };
   const m=messages[language()]||messages.so;
   showStatusPopup("pending",m[0],m[1],"⌛");
@@ -1301,7 +1367,10 @@ function checkSellerStatusPopup(data){
   const messages={
    so:["Subscription wuu dhammaaday","Subscription-kaagu wuu dhammaaday. Fadlan la xiriir Admin-ka si aad u cusboonaysiiso."],
    en:["Subscription Expired","Your subscription has expired. Please contact the Admin to renew it."],
-   ar:["انتهى الاشتراك","انتهى اشتراكك. يرجى التواصل مع الإدارة لتجديده."]
+   ar:["انتهى الاشتراك","انتهى اشتراكك. يرجى التواصل مع الإدارة لتجديده."],
+   fr:["Abonnement expiré","Votre abonnement a expiré. Veuillez contacter l'administrateur pour le renouveler."],
+   tr:["Abonelik Sona Erdi","Aboneliğinizin süresi doldu. Yenilemek için lütfen yöneticiyle iletişime geçin."],
+   es:["Suscripción caducada","Tu suscripción ha caducado. Contacta con el administrador para renovarla."]
   };
   const m=messages[language()]||messages.so;
   showStatusPopup("expired",m[0],m[1],"!");
@@ -1311,7 +1380,10 @@ function checkSellerStatusPopup(data){
  const messages={
   so:["Hambalyo! Waa lagu aqbalay","Codsigaaga Seller-ka waa la aqbalay. Hadda waxaad bilaabi kartaa iibinta alaabta."],
   en:["Congratulations! Approved","Your seller application has been approved. You can now start selling products."],
-  ar:["تهانينا! تمت الموافقة","تمت الموافقة على طلب البائع الخاص بك. يمكنك الآن البدء في بيع المنتجات."]
+  ar:["تهانينا! تمت الموافقة","تمت الموافقة على طلب البائع الخاص بك. يمكنك الآن البدء في بيع المنتجات."],
+  fr:["Félicitations ! Approuvé","Votre demande de vendeur a été approuvée. Vous pouvez maintenant commencer à vendre des produits."],
+  tr:["Tebrikler! Onaylandı","Satıcı başvurunuz onaylandı. Artık ürün satmaya başlayabilirsiniz."],
+  es:["¡Felicidades! Aprobado","Tu solicitud de vendedor ha sido aprobada. Ya puedes empezar a vender productos."]
  };
  const m=messages[language()]||messages.so;
  showStatusPopup("approved",m[0],m[1],"✓");
@@ -1808,7 +1880,10 @@ function showComingSoon(){
  const messages={
 so:"Adeegga wada sheekaysiga dhawaan ayuu imanayaa!",
 en:"Chat feature is Coming Soon!",
-ar:"ستتوفر خدمة المحادثة قريباً!"
+ar:"ستتوفر خدمة المحادثة قريباً!",
+fr:"La fonction de discussion arrive bientôt !",
+tr:"Sohbet özelliği çok yakında!",
+es:"¡La función de chat llegará pronto!"
  };
  showNotice(messages[language()]||messages.so);
 }
