@@ -652,17 +652,22 @@ async function checkAdmin(user){
   return false;
  }
 
+ // Refresh the Firebase profile and ID token so email_verified is current
+ // before Firestore Rules evaluate the admin claim.
  await user.reload();
- const email=(user.email||"").toLowerCase();
+ await user.getIdToken(true);
 
- if(email!==OWNER_EMAIL||!user.emailVerified){
+ const refreshedUser=auth.currentUser||user;
+ const email=(refreshedUser.email||"").toLowerCase();
+
+ if(email!==OWNER_EMAIL||!refreshedUser.emailVerified){
   await signOut(auth);
   alert("Ma lihid oggolaanshaha Admin.");
   location.href="index.html";
   return false;
  }
 
- currentUser=auth.currentUser;
+ currentUser=refreshedUser;
  return true;
 }
 
