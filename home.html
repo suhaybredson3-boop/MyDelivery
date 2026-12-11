@@ -501,6 +501,7 @@ html[dir="rtl"] .sellerLine{justify-content:flex-start}
 
  <a class="sideLink" href="profile.html">
   <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span data-t="profile">Profile</span>
+ </a>
 
  <a class="sideLink" href="accounts.html">
   <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></svg><span data-t="accounts">Accounts</span>
@@ -651,6 +652,7 @@ const CATEGORIES=[
  {id:"otherToggle",so:"Qaybo kale",en:"More categories",ar:"المزيد",fr:"Autres",tr:"Diğer",es:"Otros",icon:"more"},
  {id:"construction",so:"Dhismaha",en:"Construction",ar:"البناء",fr:"Construction",tr:"İnşaat",es:"Construcción",icon:"building"},
  {id:"pharmacy",so:"Farmashiye",en:"Pharmacy",ar:"صيدلية",fr:"Pharmacie",tr:"Eczane",es:"Farmacia",icon:"cross"},
+
  {id:"automotive",so:"Gaadiid",en:"Automotive",ar:"السيارات",fr:"Automobile",tr:"Otomotiv",es:"Automoción",icon:"car"},
  {id:"books",so:"Buugaag",en:"Books",ar:"كتب",fr:"Livres",tr:"Kitaplar",es:"Libros",icon:"book"},
  {id:"agriculture",so:"Beeraha",en:"Agriculture",ar:"الزراعة",fr:"Agriculture",tr:"Tarım",es:"Agricultura",icon:"sprout"},
@@ -897,8 +899,7 @@ function renderCategories(){
     showExtraCategories=!showExtraCategories;
     renderCategories();
     return;
-   }
-   activeCategory=c.id;
+   }activeCategory=c.id;
    renderCategories();
    renderProducts();
   };
@@ -1901,5 +1902,7 @@ updateCartBadges();
 loadSellerCompanies();
 </script>
 <script type="module" src="language-gate.js"></script>
+<footer style="padding:22px 14px;text-align:center;color:#718077;font-size:12px">MY DELIVERY · V:0.0.1 · Updated: 11 Dec 2026</footer>
+<script type="module" src="maintenance.js"></script>
 </body>
 </html>

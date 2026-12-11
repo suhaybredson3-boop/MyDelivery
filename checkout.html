@@ -66,15 +66,21 @@ svg{
 }
 
 .brand-icon{
- width:32px;
- height:32px;
+ width:34px;
+ height:34px;
  background:#fff;
- color:var(--main);
  border-radius:9px;
  display:grid;
  place-items:center;
- font-size:13px;
- font-weight:bold
+ overflow:hidden;
+ flex-shrink:0;
+ padding:2px
+}
+.brand-icon img{
+ width:100%;
+ height:100%;
+ object-fit:contain;
+ display:block
 }
 
 .top button{
@@ -426,6 +432,20 @@ html[dir="rtl"] .btn{direction:rtl}
  .heading h1{font-size:19px}
 }
 </style>
+
+  <!-- MY DELIVERY link preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MY DELIVERY">
+  <meta property="og:title" content="Checkout — MY DELIVERY">
+  <meta property="og:description" content="Checkout — MY DELIVERY — MY DELIVERY. Delivery Made Easy.">
+  <meta property="og:url" content="https://mydelivery-snowy.vercel.app/checkout.html">
+  <meta property="og:image" content="https://mydelivery-snowy.vercel.app/logo.png">
+  <meta property="og:image:alt" content="MY DELIVERY logo">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Checkout — MY DELIVERY">
+  <meta name="twitter:description" content="Checkout — MY DELIVERY — MY DELIVERY. Delivery Made Easy.">
+  <meta name="twitter:image" content="https://mydelivery-snowy.vercel.app/logo.png">
+
 </head>
 
 <body>
@@ -441,7 +461,9 @@ html[dir="rtl"] .btn{direction:rtl}
  </button>
 
  <div class="brand">
-  <div class="brand-icon">MD</div>
+  <div class="brand-icon">
+   <img src="logo.png" alt="MY DELIVERY">
+  </div>
   <span data-i18n="checkoutLabel">Checkout</span>
  </div>
 
@@ -659,7 +681,7 @@ import {
 
 import {
  collection,
- addDoc,
+ setDoc,
  serverTimestamp,
  doc,
  getDoc
@@ -738,6 +760,8 @@ so:{
  checkingProducts:"Hubinta alaabta...",
  sendingOrder:"Dirista dalabka...",
  orderSent:"Dalabkaaga waa la diiwaangeliyey. Lambarka dalabka: ",
+ ordersSent:"Dalab kasta oo alaab ah si gaar ah ayaa loo diiwaangeliyey. Tirada dalabyada: ",
+ partialOrdersSent:"Dalabyo qaar waa la diiwaangeliyey. Tirada la dhammeeyey: ",
  orderSuccess:"Dalabka waa la diray",
  invalidProductId:"Product ID sax ah lama helin.",
  productNotFound:"Alaab lama helin. Ka saar Cart-ka oo dib uga dooro Home.",
@@ -809,6 +833,8 @@ en:{
  checkingProducts:"Checking products...",
  sendingOrder:"Submitting your order...",
  orderSent:"Your order has been registered. Order number: ",
+ ordersSent:"Separate orders were created for each product. Number of orders: ",
+ partialOrdersSent:"Some orders were saved. Number completed: ",
  orderSuccess:"Order submitted",
  invalidProductId:"A product in your cart has an invalid Product ID.",
  productNotFound:"Product not found. Remove it from your cart and add it again.",
@@ -879,6 +905,8 @@ en:{
  checkingProducts: "Vérification des produits...",
  sendingOrder: "Envoi de votre commande...",
  orderSent: "Votre commande a été enregistrée. Numéro de commande : ",
+ ordersSent: "Une commande distincte a été créée pour chaque produit. Nombre de commandes : ",
+ partialOrdersSent: "Certaines commandes ont été enregistrées. Nombre terminé : ",
  orderSuccess: "Commande envoyée",
  invalidProductId: "Un produit de votre panier a un identifiant de produit invalide.",
  productNotFound: "Produit introuvable. Retirez-le de votre panier et ajoutez-le à nouveau.",
@@ -949,6 +977,8 @@ en:{
  checkingProducts: "Ürünler kontrol ediliyor...",
  sendingOrder: "Siparişiniz gönderiliyor...",
  orderSent: "Siparişiniz kaydedildi. Sipariş numarası: ",
+ ordersSent: "Her ürün için ayrı sipariş oluşturuldu. Sipariş sayısı: ",
+ partialOrdersSent: "Bazı siparişler kaydedildi. Tamamlanan sipariş sayısı: ",
  orderSuccess: "Sipariş gönderildi",
  invalidProductId: "Sepetinizdeki bir ürünün ürün kimliği geçersiz.",
  productNotFound: "Ürün bulunamadı. Sepetinizden kaldırıp tekrar ekleyin.",
@@ -1019,6 +1049,8 @@ en:{
  checkingProducts: "Comprobando productos...",
  sendingOrder: "Enviando tu pedido...",
  orderSent: "Tu pedido ha sido registrado. Número de pedido: ",
+ ordersSent: "Se creó un pedido separado para cada producto. Número de pedidos: ",
+ partialOrdersSent: "Se guardaron algunos pedidos. Número completado: ",
  orderSuccess: "Pedido enviado",
  invalidProductId: "Un producto de tu carrito tiene un ID de producto no válido.",
  productNotFound: "Producto no encontrado. Quítalo del carrito y vuelve a añadirlo.",
@@ -1090,6 +1122,8 @@ ar:{
  checkingProducts:"جارٍ التحقق من المنتجات...",
  sendingOrder:"جارٍ إرسال طلبك...",
  orderSent:"تم تسجيل طلبك. رقم الطلب: ",
+ ordersSent:"تم إنشاء طلب مستقل لكل منتج. عدد الطلبات: ",
+ partialOrdersSent:"تم حفظ بعض الطلبات. عدد الطلبات المكتملة: ",
  orderSuccess:"تم إرسال الطلب",
  invalidProductId:"معرّف أحد المنتجات غير صالح.",
  productNotFound:"لم يتم العثور على المنتج. أزله من السلة واختره مرة أخرى.",
@@ -1266,9 +1300,11 @@ function validateForm(){
 
 function getCart(){
  try{
-  if(!auth.currentUser)return [];
-  const key=`myDeliveryCart_${auth.currentUser.uid}`;
+  if(!me)return [];
+  const key=`myDeliveryCart_${me.uid}`;
   let raw=localStorage.getItem(key);
+
+  // Migrate the legacy cart only when this account has no saved cart.
   if(raw===null){
    const legacy=localStorage.getItem("cart");
    if(legacy!==null){
@@ -1277,6 +1313,7 @@ function getCart(){
     localStorage.removeItem("cart");
    }
   }
+
   const cart=JSON.parse(raw||"[]");
   if(!Array.isArray(cart))return [];
   return cart.map(item=>({...item,qty:Number(item.qty ?? item.quantity ?? 1)}));
@@ -1425,7 +1462,8 @@ async function verifyProducts(cart){
 
   const product = productSnap.data();
 
-  const sellerId = product.sellerId;
+  // Older product records may store the owner in userId; home.html writes both fields.
+  const sellerId = product.sellerId || product.userId;
 
   if(!sellerId || typeof sellerId !== "string"){
 
@@ -1493,38 +1531,14 @@ async function verifyProducts(cart){
 
   }
 
-  /* SELLER ACCOUNT CHECK */
+  /*
+   Do not read users/{sellerId} from a buyer checkout.
+   Firestore Rules intentionally keep seller user profiles private.
+   Seller approval, blocked status, and subscription are enforced
+   again on the order write by validSingleProductOrderItem().
+  */
 
-  try{
-
-   const sellerSnap = await getDoc(
-    doc(db,"users",sellerId)
-   );
-
-   if(
-    sellerSnap.exists() &&
-    sellerSnap.data().blocked === true
-   ){
-
-    problems.push(
-     label + ": " + t("sellerBlocked")
-    );
-
-    continue;
-
-   }
-
-  }catch(error){
-
-   console.error("Seller check:",error);
-
-   problems.push(
-    label + ": " + t("sellerNotFound")
-   );
-
-   continue;
-
-  }
+  const sellerName = product.sellerName || product.companyName || "";
 
   sellerIds.add(sellerId);
 
@@ -1540,7 +1554,9 @@ async function verifyProducts(cart){
 
    qty,
 
-   image:product.imageUrl || product.image || ""
+   image:product.imageUrl || product.image || "",
+
+   sellerName
 
   });
 
@@ -1603,6 +1619,9 @@ $("placeOrderBtn").addEventListener("click",async()=>{
  }
 
  const btn = $("placeOrderBtn");
+ const completedIndexes = [];
+ const orderIds = [];
+ const checkoutStateKey = `myDeliveryCheckout_${me.uid}`;
 
  sending = true;
  btn.disabled = true;
@@ -1614,8 +1633,7 @@ $("placeOrderBtn").addEventListener("click",async()=>{
   /* VERIFY FIRESTORE PRODUCTS */
 
   const {
-   items:verifiedItems,
-   sellerIds
+   items:verifiedItems
   } = await verifyProducts(cart);
 
   const subtotal = verifiedItems.reduce(
@@ -1627,66 +1645,95 @@ $("placeOrderBtn").addEventListener("click",async()=>{
 
   setButtonText("sendingOrder");
 
-  /* ORDER DATA */
+  // Reuse one checkout ID on retries so an uncertain network response
+  // cannot create a duplicate order for the same product.
+  let checkoutId = localStorage.getItem(checkoutStateKey);
+  if(!checkoutId){
+   checkoutId = doc(collection(db,"orders")).id;
+   localStorage.setItem(checkoutStateKey,checkoutId);
+  }
 
-  const orderData = {
+  for(let index=0; index<verifiedItems.length; index++){
 
-   buyerId:me.uid,
-
-   userId:me.uid,
-
-   customerRole:myRole,
-
-   fullName,
-
-   customer:fullName,
-
-   phone,
-
-   address,
-
-   city,
-
-   notes,
-
-   paymentMethod,
-
-   items:verifiedItems,
-
-   sellerIds,
-
-   subtotal,
-
-   deliveryFee:DELIVERY_FEE,
-
-   total,
-
-   status:"pending",
-
-   statusHistory:[{
+   const item = verifiedItems[index];
+   const itemSubtotal = Math.round(item.price * item.qty * 100) / 100;
+   const safeProductId = encodeURIComponent(item.productId).replace(/%/g,"_");
+   const orderRef = doc(db,"orders",`${me.uid}_co_${checkoutId}_${safeProductId}`);
+   const orderData = {
+    checkoutId,
+    buyerId:me.uid,
+    userId:me.uid,
+    customerRole:myRole,
+    fullName,
+    customer:fullName,
+    phone,
+    address,
+    city,
+    notes,
+    paymentMethod,
+    items:[{
+     productId:item.productId,
+     sellerId:item.sellerId,
+     name:item.name,
+     price:item.price,
+     qty:item.qty,
+     image:item.image
+    }],
+    sellerId:item.sellerId,
+    sellerName:item.sellerName || "",
+    sellerIds:[item.sellerId],
+    subtotal:itemSubtotal,
+    deliveryFee:0,
+    total:itemSubtotal,
+    checkoutTotal:Math.round(total * 100) / 100,
     status:"pending",
-    at:new Date().toISOString()
-   }],
+    createdAt:serverTimestamp(),
+    updatedAt:serverTimestamp()
+   };
 
-   createdAt:serverTimestamp()
+   const existing = await getDoc(orderRef);
+   if(existing.exists()){
+    const saved = existing.data();
+    const savedItem = Array.isArray(saved.items) ? saved.items[0] : null;
+    if(saved.checkoutId !== checkoutId || saved.buyerId !== me.uid
+       || !savedItem || savedItem.productId !== item.productId
+       || savedItem.qty !== item.qty || Number(savedItem.price) !== item.price){
+     throw new Error("Dalab hore ayuu u jiray laakiin xogtiisu way ka duwan tahay. Fadlan la xiriir Admin-ka ka hor intaadan mar kale dirin.");
+    }
+    orderIds.push(orderRef.id);
+    completedIndexes.push(index);
+    continue;
+   }
 
-  };
+   try{
+    await setDoc(orderRef,orderData);
+   }catch(writeError){
+    // If the write reached Firestore but its acknowledgement was lost,
+    // verify the saved order before deciding whether this item failed.
+    const afterWrite = await getDoc(orderRef);
+    if(!afterWrite.exists())throw writeError;
+    const saved = afterWrite.data();
+    const savedItem = Array.isArray(saved.items) ? saved.items[0] : null;
+    if(saved.checkoutId !== checkoutId || saved.buyerId !== me.uid
+       || !savedItem || savedItem.productId !== item.productId
+       || savedItem.qty !== item.qty || Number(savedItem.price) !== item.price){
+     throw writeError;
+    }
+   }
 
-  /* SAVE ORDER */
+   orderIds.push(orderRef.id);
+   completedIndexes.push(index);
+  }
 
-  const orderRef = await addDoc(
-   collection(db,"orders"),
-   orderData
-  );
-
-  /* CLEAR CART AFTER SUCCESS */
-
-  if(auth.currentUser) localStorage.removeItem(`myDeliveryCart_${auth.currentUser.uid}`);
+  // Clear cart and retry token only after every product is confirmed saved.
+  const cartKey = `myDeliveryCart_${me.uid}`;
+  localStorage.removeItem(cartKey);
+  localStorage.removeItem(checkoutStateKey);
 
   render();
 
   show(
-   t("orderSent") + orderRef.id,
+   t("ordersSent") + orderIds.length,
    "success"
   );
 
@@ -1696,7 +1743,7 @@ $("placeOrderBtn").addEventListener("click",async()=>{
 
   redirectTimer = setTimeout(()=>{
 
-   location.href = "home.html";
+   location.href = "orders.html";
 
   },3000);
 
@@ -1704,10 +1751,21 @@ $("placeOrderBtn").addEventListener("click",async()=>{
 
   console.error("Checkout error:",error);
 
-  show(
-   error.message || t("orderError"),
-   "error"
-  );
+  if(completedIndexes.length){
+   const remainingCart = cart.filter((item,index)=>!completedIndexes.includes(index));
+   const cartKey = `myDeliveryCart_${me.uid}`;
+   localStorage.setItem(cartKey,JSON.stringify(remainingCart));
+   render();
+   show(
+    t("partialOrdersSent") + completedIndexes.length,
+    "error"
+   );
+  }else{
+   show(
+    error.message || t("orderError"),
+    "error"
+   );
+  }
 
   sending = false;
 
@@ -1783,6 +1841,10 @@ onAuthStateChanged(auth,async user=>{
     : t("buyerRole");
 
   $("placeOrderBtn").disabled = false;
+
+  // The cart is account-specific, so render only after Firebase identifies
+  // the signed-in user. This prevents a false "cart is empty" screen.
+  render();
 
   /* PREFILL NAME */
 
@@ -1869,6 +1931,7 @@ window.addEventListener("beforeunload",()=>{
 </script>
 
 <script type="module" src="maintenance.js"></script>
+
 
 </body>
 </html>

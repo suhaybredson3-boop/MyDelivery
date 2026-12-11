@@ -779,13 +779,23 @@ function compressImage(file,maxWidth=700,quality=.68,maxChars=220000){
  });
 }
 
+/* Seller management is available only while approval and subscription are active. */
+function hasActiveSellerSubscription(data){
+ const end=data?.subscriptionEnd;
+ const expiry=end?.toDate?end.toDate():new Date(end||0);
+ return data?.blocked!==true
+  && (data?.approved===true||data?.approvalStatus==="approved")
+  && Number.isFinite(expiry.getTime())
+  && expiry.getTime()>Date.now();
+}
+
 /* PUBLIC COMPANY PROFILE (companies/{uid}) - public fields only */
 async function syncCompanyProfile(){
  try{
   if(!me || !userData) return;
   if(!(userData.role === "seller" || userData.accountType === "seller")) return;
   if(userData.blocked === true) return;
-  if(!(userData.approved === true || userData.approvalStatus === "approved")) return;
+  if(!hasActiveSellerSubscription(userData)) return;
 
   const name =
    userData.companyName || userData.businessName ||
@@ -1295,14 +1305,10 @@ onAuthStateChanged(auth,async user=>{
    user.emailVerified === true &&
    user.email?.toLowerCase() === ADMIN_EMAIL;
 
-  isSeller =
-   !isAdmin &&
-   (
-    userData.role === "seller" ||
-    userData.accountType === "seller"
-   );
+  isSeller = !isAdmin &&
+   (userData.role === "seller" || userData.accountType === "seller");
 
-  canManageStore = isAdmin || isSeller;
+  canManageStore = isAdmin || (isSeller && hasActiveSellerSubscription(userData));
 
   paintProfile();
 

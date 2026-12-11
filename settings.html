@@ -584,7 +584,7 @@ html[dir="rtl"] .language-check{
      </div>
     </a>
 
-    <a class="page-link" href="seller-orders.html">
+    <a class="page-link" href="orders.html">
      <div class="setting">
       <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M3 3h2l2.5 12h11L21 7H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></div>
       <div class="setting-info"><strong data-i18n="myOrders">My Orders</strong><small data-i18n="trackOrders">Track your orders</small></div>
@@ -617,7 +617,8 @@ html[dir="rtl"] .language-check{
   <!-- SELLER PAGES -->
   <section class="section hidden" id="sellerPages">
    <h3 class="section-title" data-i18n="sellerCenter">Seller Center</h3>
-   <div class="panel">
+
+
 
  
 
@@ -1420,6 +1421,13 @@ async function loadSettings(user){
   user.email?.toLowerCase() === "suhaybredson3@gmail.com" &&
   user.emailVerified === true;
 
+ const subscriptionEnd = userData.subscriptionEnd;
+ const subscriptionExpiry = subscriptionEnd?.toDate ? subscriptionEnd.toDate() : new Date(subscriptionEnd || 0);
+ const subscriptionActive = userData.blocked !== true
+  && (userData.approved === true || userData.approvalStatus === "approved")
+  && Number.isFinite(subscriptionExpiry.getTime())
+  && subscriptionExpiry.getTime() > Date.now();
+
  isSeller = !isAdmin &&
   (userData.role === "seller" || userData.accountType === "seller");
 
@@ -1454,7 +1462,7 @@ async function loadSettings(user){
  $("verificationBadge").textContent =
   user.emailVerified ? t("yesVerified") : t("noVerified");
 
- if(isSeller){
+ if(isSeller && subscriptionActive){
   $("sellerPages").classList.remove("hidden");
  }
 
