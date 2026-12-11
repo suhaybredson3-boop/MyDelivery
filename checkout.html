@@ -1621,57 +1621,27 @@ $("placeOrderBtn").addEventListener("click",async()=>{
 
   setButtonText("sendingOrder");
 
-  /* ORDER DATA */
-
-  const orderData = {
-
-   buyerId:me.uid,
-
-   userId:me.uid,
-
-   customerRole:myRole,
-
-   fullName,
-
-   customer:fullName,
-
-   phone,
-
-   address,
-
-   city,
-
-   notes,
-
-   paymentMethod,
-
-   items:verifiedItems,
-
-   sellerIds,
-
-   subtotal,
-
-   deliveryFee:DELIVERY_FEE,
-
-   total,
-
-   status:"pending",
-
-   statusHistory:[{
-    status:"pending",
-    at:new Date().toISOString()
-   }],
-
-   createdAt:serverTimestamp()
-
-  };
-
-  /* SAVE ORDER */
-
-  const orderRef = await addDoc(
-   collection(db,"orders"),
-   orderData
-  );
+  /* SERVER-SIDE ORDER VALIDATION + SAVE */
+  const token = await me.getIdToken();
+  const response = await fetch("/api/create-order", {
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json",
+    "Authorization":"Bearer " + token
+   },
+   body:JSON.stringify({
+    fullName, phone, address, city, notes, paymentMethod,
+    items:cart.map(item=>({
+     productId:getProductId(item),
+     qty:Number(item.qty)
+    }))
+   })
+  });
+  const result = await response.json().catch(()=>({}));
+  if(!response.ok || !result.success || !result.orderId){
+   throw new Error(result.error || t("orderError"));
+  }
+  const orderId = result.orderId;
 
   /* CLEAR CART AFTER SUCCESS */
 
@@ -1680,7 +1650,7 @@ $("placeOrderBtn").addEventListener("click",async()=>{
   render();
 
   show(
-   t("orderSent") + orderRef.id,
+   t("orderSent") + orderId,
    "success"
   );
 
