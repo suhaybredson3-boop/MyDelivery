@@ -286,25 +286,42 @@ service cloud.firestore {
     // 7. ORDERS
     // =========================================
 
-    match /orders/{id} {
+    function validSingleProductOrderItem(item) {
+      return item is map
+        && item.productId is string
+        && item.sellerId is string
+        && item.sellerId != request.auth.uid
+        && item.qty is int
+        && item.qty >= 1
+        && item.qty <= 99
+        && item.price is number
+        && item.price > 0
+        && exists(/databases/$(database)/documents/products/$(item.productId))
+        && get(/databases/$(database)/documents/products/$(item.productId)).data.sellerId == item.sellerId
+        && get(/databases/$(database)/documents/products/$(item.productId)).data.price == item.price
+        && get(/databases/$(database)/documents/products/$(item.productId)).data.get("blocked", false) != true
+        && get(/databases/$(database)/documents/products/$(item.productId)).data.get("active", true) != false
+        && get(/databases/$(database)/documents/products/$(item.productId)).data.get("status", "active") != "inactive"
+        && isTargetSeller(item.sellerId);
+    }
 
-      // Buyer iyo seller la ansixiyey way dalban karaan.
+    match /orders/{id} {
+      // One product is stored in each order document.
       allow create: if (
-          isBuyer() || (isSeller() && userData(request.auth.uid).get("blocked", false) != true)
+          isBuyer()
+          || (isSeller() && userData(request.auth.uid).get("blocked", false) != true)
         )
         && request.resource.data.buyerId == request.auth.uid
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.items is list
-        && request.resource.data.items.size() > 0
-        && request.resource.data.items.size() <= 50
+        && request.resource.data.items.size() == 1
         && request.resource.data.sellerIds is list
-        && request.resource.data.sellerIds.size() > 0
-        && request.resource.data.sellerIds.size() <= 50
-        // Seller ma iibsan karo alaabtiisa.
-        && !request.resource.data.sellerIds.hasAny([request.auth.uid]);
+        && request.resource.data.sellerIds.size() == 1
+        && request.resource.data.items[0].sellerId == request.resource.data.sellerIds[0]
+        && request.resource.data.sellerId == request.resource.data.items[0].sellerId
+        && request.resource.data.sellerIds[0] != request.auth.uid
+        && validSingleProductOrderItem(request.resource.data.items[0]);
 
-      // Admin, buyer-ka dalabka sameeyey,
-      // ama seller ku jira sellerIds.
       allow read: if isAdmin()
         || (
           signedIn()
@@ -312,39 +329,26 @@ service cloud.firestore {
             resource.data.buyerId == request.auth.uid
             || (
               resource.data.sellerIds is list
-              && resource.data.sellerIds.hasAny([
-                request.auth.uid
-              ])
+              && resource.data.sellerIds.hasAny([request.auth.uid])
             )
           )
         );
 
-      // Admin, ama seller ku jira sellerIds oo beddela
-      // xaaladda order-ka (status) oo keliya.
       allow update: if isAdmin()
         || (
           isActiveSeller()
           && resource.data.sellerIds is list
           && resource.data.sellerIds.hasAny([request.auth.uid])
           && request.resource.data.diff(resource.data)
-            .affectedKeys().hasOnly([
-              "status",
-              "statusHistory",
-              "updatedAt"
-            ])
+            .affectedKeys().hasOnly(["status", "statusHistory", "updatedAt"])
           && request.resource.data.status in [
-            "confirmed",
-            "preparing",
-            "delivered",
-            "cancelled",
-            "rejected"
+            "confirmed", "preparing", "delivered", "cancelled", "rejected"
           ]
         );
 
       allow delete: if isAdmin();
     }
 
-    // =========================================
     // 8. TOP LEVEL FAVORITES
     // =========================================
 
