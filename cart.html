@@ -394,7 +394,10 @@ html[dir="rtl"] .error{text-align:right}
 
 </nav>
 
-<script>
+<script type="module">
+import { auth } from "./firebase.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+
 /* ==================================
    LANGUAGE SYSTEM
 ================================== */
@@ -546,15 +549,20 @@ function t(key){
 const $=id=>document.getElementById(id);
 const MAX_QTY=99;
 
+function getCartKey(){
+ return auth.currentUser ? `myDeliveryCart_${auth.currentUser.uid}` : "";
+}
 function getCart(){
-
  try{
-  const data=JSON.parse(localStorage.getItem("cart")||"[]");
-  return Array.isArray(data)?data:[];
+  const key=getCartKey();
+  if(!key)return [];
+  const data=JSON.parse(localStorage.getItem(key)||"[]");
+  if(!Array.isArray(data))return [];
+  return data.map(item=>({...item,qty:Number(item.qty ?? item.quantity ?? 1)}));
  }catch(e){
+  console.error("Cart read failed:",e);
   return [];
  }
-
 }
 
 function getProductId(item){
@@ -572,10 +580,10 @@ function isValidItem(item){
 }
 
 function saveCart(cart){
-
- localStorage.setItem("cart",JSON.stringify(cart));
+ const key=getCartKey();
+ if(!key)return;
+ localStorage.setItem(key,JSON.stringify(cart.map(item=>({...item,quantity:Number(item.qty)||1}))));
  render();
-
 }
 
 /* ==================================
@@ -792,17 +800,15 @@ $("checkoutBtn").onclick=()=>{
 ================================== */
 
 function initialize(){
-
  let lang=localStorage.getItem("myDeliveryLanguage")||"so";
-
  if(!translations[lang])lang="so";
-
  applyLanguage(lang);
  render();
-
 }
-
-initialize();
+onAuthStateChanged(auth,user=>{
+ if(!user){location.replace("login.html");return;}
+ initialize();
+});
 
 /* LANGUAGE SYNC */
 
@@ -821,9 +827,7 @@ window.addEventListener("storage",e=>{
 
 window.addEventListener("storage",e=>{
 
- if(e.key==="cart"){
-  render();
- }
+ if(e.key && e.key.startsWith("myDeliveryCart_")){render();}
 
 });
 
