@@ -673,10 +673,10 @@ import {
 
 import {
  collection,
- addDoc,
  serverTimestamp,
  doc,
- getDoc
+ getDoc,
+ writeBatch
 } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
 
 /* ==================================
@@ -1497,19 +1497,37 @@ async function verifyProducts(cart){
 
   /* SELLER ACCOUNT CHECK */
 
+  let sellerName = "";
+
   try{
 
    const sellerSnap = await getDoc(
     doc(db,"users",sellerId)
    );
 
-   if(
-    sellerSnap.exists() &&
-    sellerSnap.data().blocked === true
-   ){
+   if(!sellerSnap.exists() || sellerSnap.data().blocked === true){
 
     problems.push(
      label + ": " + t("sellerBlocked")
+    );
+
+    continue;
+
+   }
+
+   const sellerData = sellerSnap.data();
+   sellerName = sellerData.companyName || sellerData.businessName || sellerData.company || sellerData.name || "";
+
+   const sellerRole = sellerData.role || sellerData.accountType;
+   const approved = sellerData.approved === true || sellerData.approvalStatus === "approved";
+   const subscriptionEnd = sellerData.subscriptionEnd?.toDate
+    ? sellerData.subscriptionEnd.toDate()
+    : (sellerData.subscriptionEnd ? new Date(sellerData.subscriptionEnd) : null);
+
+   if(sellerRole !== "seller" || !approved || !subscriptionEnd || subscriptionEnd.getTime() <= Date.now()){
+
+    problems.push(
+     label + ": " + t("unavailableProduct")
     );
 
     continue;
@@ -1542,7 +1560,9 @@ async function verifyProducts(cart){
 
    qty,
 
-   image:product.imageUrl || product.image || ""
+   image:product.imageUrl || product.image || "",
+
+   sellerName
 
   });
 
@@ -1616,8 +1636,7 @@ $("placeOrderBtn").addEventListener("click",async()=>{
   /* VERIFY FIRESTORE PRODUCTS */
 
   const {
-   items:verifiedItems,
-   sellerIds
+   items:verifiedItems
   } = await verifyProducts(cart);
 
   const subtotal = verifiedItems.reduce(
@@ -1629,27 +1648,52 @@ $("placeOrderBtn").addEventListener("click",async()=>{
 
   setButtonText("sendingOrder");
 
-  /* SERVER-SIDE ORDER VALIDATION + SAVE */
-  const token = await me.getIdToken();
-  const response = await fetch("/api/create-order", {
-   method:"POST",
-   headers:{
-    "Content-Type":"application/json",
-    "Authorization":"Bearer " + token
-   },
-   body:JSON.stringify({
-    fullName, phone, address, city, notes, paymentMethod,
-    items:cart.map(item=>({
-     productId:getProductId(item),
-     qty:Number(item.qty)
-    }))
-   })
-  });
-  const result = await response.json().catch(()=>({}));
-  if(!response.ok || !result.success || !result.orderId){
-   throw new Error(result.error || t("orderError"));
+  // ONE PRODUCT = ONE ORDER DOCUMENT. All documents commit atomically.
+  const batch = writeBatch(db);
+  const checkoutId = doc(collection(db,"orders")).id;
+  const orderIds = [];
+
+  for(const item of verifiedItems){
+
+   const orderRef = doc(collection(db,"orders"));
+   orderIds.push(orderRef.id);
+   const itemSubtotal = Math.round(item.price * item.qty * 100) / 100;
+
+   batch.set(orderRef,{
+    checkoutId,
+    buyerId:me.uid,
+    userId:me.uid,
+    customerRole:myRole,
+    fullName,
+    customer:fullName,
+    phone,
+    address,
+    city,
+    notes,
+    paymentMethod,
+    items:[{
+     productId:item.productId,
+     sellerId:item.sellerId,
+     name:item.name,
+     price:item.price,
+     qty:item.qty,
+     image:item.image
+    }],
+    sellerId:item.sellerId,
+    sellerName:item.sellerName || "",
+    sellerIds:[item.sellerId],
+    subtotal:itemSubtotal,
+    deliveryFee:0,
+    total:itemSubtotal,
+    checkoutTotal:Math.round(total * 100) / 100,
+    status:"pending",
+    createdAt:serverTimestamp(),
+    updatedAt:serverTimestamp()
+   });
   }
-  const orderId = result.orderId;
+
+  await batch.commit();
+  const orderId = orderIds[0];
 
   /* CLEAR CART AFTER SUCCESS */
 
@@ -1658,7 +1702,7 @@ $("placeOrderBtn").addEventListener("click",async()=>{
   render();
 
   show(
-   t("orderSent") + orderId,
+   t("orderSent") + orderIds.length + " order(s).",
    "success"
   );
 
