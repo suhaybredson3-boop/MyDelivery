@@ -1269,7 +1269,7 @@ function getCart(){
  try{
 
   const cart = JSON.parse(
-   localStorage.getItem("cart") || "[]"
+   (auth.currentUser ? localStorage.getItem(`myDeliveryCart_${auth.currentUser.uid}`) : null) || "[]"
   );
 
   return Array.isArray(cart) ? cart : [];
@@ -1675,7 +1675,7 @@ $("placeOrderBtn").addEventListener("click",async()=>{
 
   /* CLEAR CART AFTER SUCCESS */
 
-  localStorage.removeItem("cart");
+  if(auth.currentUser) localStorage.removeItem(`myDeliveryCart_${auth.currentUser.uid}`);
 
   render();
 
