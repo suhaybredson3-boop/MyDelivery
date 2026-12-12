@@ -251,6 +251,21 @@ button:disabled{opacity:.55;cursor:not-allowed}
   </div>
  </div>
 
+ <section class="card" style="margin:16px 0;padding:18px">
+ <h3 style="margin:0 0 6px">Android App Update</h3>
+ <p class="muted" style="margin:0 0 14px">Ku daabac nooca cusub ee MY DELIVERY Buyer App.</p>
+ <div class="form-grid">
+  <label>Version Code<input id="androidLatestVersionCode" type="number" min="1" step="1" placeholder="4" required></label>
+  <label>Version Name<input id="androidLatestVersionName" type="text" maxlength="30" placeholder="1.3" required></label>
+  <label style="grid-column:1/-1">APK Download URL (HTTPS)<input id="androidApkUrl" type="url" placeholder="https://..." required></label>
+ </div>
+ <label style="display:flex;align-items:center;gap:8px;margin:12px 0">
+  <input id="androidForceUpdate" type="checkbox"> Require users to update before continuing
+ </label>
+ <button class="btn btn-primary" id="saveAndroidUpdate" type="button">Publish Android Update</button>
+ <div class="muted" id="androidUpdateStatus" style="margin-top:8px">Loading update settings...</div>
+</section>
+
  <div class="grid stats-grid">
   <div class="card stat-card">
    <div class="stat-icon"></div>
@@ -712,6 +727,7 @@ function startSettingsListener(){
 
   updateSwitch("websiteToggle","websiteState",websiteEnabled);
   updateSwitch("appToggle","appState",appEnabled);
+  renderAndroidUpdateSettings(data);
 
  },error=>{
   console.error("Settings listener:",error);
@@ -759,6 +775,46 @@ $("websiteToggle").addEventListener("click",()=>{
 
 $("appToggle").addEventListener("click",()=>{
  changeSetting("appEnabled","appToggle");
+});
+
+/* Publish Android update metadata using the exact keys read by the Android app. */
+function renderAndroidUpdateSettings(data={}){
+ $("androidLatestVersionCode").value=data.androidLatestVersionCode??"";
+ $("androidLatestVersionName").value=data.androidLatestVersionName??"";
+ $("androidApkUrl").value=data.androidApkUrl??"";
+ $("androidForceUpdate").checked=data.androidForceUpdate===true;
+ $("androidUpdateStatus").textContent=data.androidLatestVersionCode
+  ? "Published: "+(data.androidLatestVersionName||"Version")+" ("+data.androidLatestVersionCode+")"
+  : "No Android update has been published.";
+}
+$("saveAndroidUpdate").addEventListener("click",async()=>{
+ const button=$("saveAndroidUpdate");
+ const versionCode=Number($("androidLatestVersionCode").value);
+ const versionName=$("androidLatestVersionName").value.trim();
+ const apkUrl=$("androidApkUrl").value.trim();
+ const forceUpdate=$("androidForceUpdate").checked;
+ if(!Number.isInteger(versionCode)||versionCode<1||!versionName||!apkUrl.startsWith("https://")){
+  toast("Geli Version Code, Version Name iyo HTTPS APK URL sax ah.");
+  return;
+ }
+ button.disabled=true;
+ try{
+  await setDoc(doc(db,"systemSettings","global"),{
+   androidLatestVersionCode:versionCode,
+   androidLatestVersionName:versionName,
+   androidApkUrl:apkUrl,
+   androidForceUpdate:forceUpdate,
+   androidUpdatePublishedAt:serverTimestamp(),
+   androidUpdatePublishedBy:currentUser.uid
+  },{merge:true});
+  $("androidUpdateStatus").textContent="Update published: "+versionName+" ("+versionCode+").";
+  toast("Android update waa la daabacay.");
+ }catch(error){
+  console.error("Publish Android update:",error);
+  toast("Update publish error: "+error.message);
+ }finally{
+  button.disabled=false;
+ }
 });
 
 /* =========================
