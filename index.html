@@ -739,6 +739,18 @@ setLanguage(
 
 </script>
 
+<!-- FAIL-SAFE: never leave visitors stuck on the account spinner if Firebase is slow -->
+<script>
+window.__myDeliveryAuthFallback = window.setTimeout(() => {
+  const loading = document.getElementById("loading");
+  const roles = document.getElementById("roleSection");
+  if (loading && roles) {
+    loading.classList.add("hidden");
+    roles.classList.remove("hidden");
+  }
+}, 10000);
+</script>
+
 <!-- FIREBASE ACCOUNT CHECK -->
 
 <script type="module">
@@ -756,6 +768,7 @@ let redirecting=false;
 
 function showRoles(){
 
+ if (window.__myDeliveryAuthFallback) clearTimeout(window.__myDeliveryAuthFallback);
  loading.classList.add("hidden");
  roleSection.classList.remove("hidden");
 
@@ -763,6 +776,7 @@ function showRoles(){
 
 onAuthStateChanged(auth,async user=>{
 
+ if (window.__myDeliveryAuthFallback) clearTimeout(window.__myDeliveryAuthFallback);
  if(redirecting)return;
 
  if(user){
