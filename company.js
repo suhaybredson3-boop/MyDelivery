@@ -21,6 +21,10 @@ let products = [];
 let productsLoaded = false;
 let productsFailed = false;
 let shown = PAGE_SIZE;
+const SVG_OPEN = '<svg viewBox="0 0 24 24" aria-hidden="true">';
+const ICON_PLUS = SVG_OPEN + '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>';
+const ICON_CHECK = SVG_OPEN + '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg>';
+const ICON_USERS = SVG_OPEN + '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>';
 let isFollowing = false;
 let followersCount = null;   /* only the company owner may read its followers */
 let followBusy = false;
@@ -110,13 +114,13 @@ function renderFollow() {
   btn.classList.toggle("hidden", !canFollow);
   btn.classList.toggle("following", isFollowing);
   btn.setAttribute("aria-pressed", String(isFollowing));
-  btn.textContent = isFollowing ? tr("following") : tr("follow");
+  btn.innerHTML = (isFollowing ? ICON_CHECK : ICON_PLUS) + `<span>${escapeHTML(isFollowing ? tr("following") : tr("follow"))}</span>`;
   btn.disabled = followBusy;
 
   const info = $("followersInfo");
   const showCount = isOwner && followersCount !== null;
   info.classList.toggle("hidden", !showCount);
-  if (showCount) info.textContent = `${tr("followers")}: ${followersCount}`;
+  if (showCount) info.innerHTML = `${ICON_USERS}<span>${escapeHTML(tr("followers"))}: ${followersCount}</span>`;
 }
 
 function watchFollows() {

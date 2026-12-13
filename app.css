@@ -255,7 +255,10 @@ html[dir="rtl"] .favBtn{right:auto;left:9px}
 
 /* Follow button + followers (company page) */
 .followRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}
-.followRow .followBtn{border:1.5px solid var(--green);background:transparent;color:var(--green);border-radius:22px;padding:9px 20px;font-size:14px;font-weight:700;cursor:pointer;min-height:40px}
-.followRow .followBtn.following{background:var(--green);color:#fff}
+.followRow .followBtn{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--green);background:transparent;color:var(--green);border-radius:22px;padding:9px 20px;font-size:14px;font-weight:700;cursor:pointer;min-height:40px}
+html[data-theme="dark"] .followRow .followBtn{border-color:#3fbf72;color:#6fdc98}
+.followRow .followBtn.following,html[data-theme="dark"] .followRow .followBtn.following{background:#168b45;border-color:#168b45;color:#fff}
 .followRow .followBtn:disabled{opacity:.6}
-.followersInfo{font-weight:700;font-size:14px;color:var(--text)}
+.followRow svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.followersInfo{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:14px;color:var(--text)}
+.followersInfo svg{color:var(--green)}

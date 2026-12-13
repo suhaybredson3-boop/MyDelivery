@@ -165,9 +165,12 @@ html[data-theme="dark"] .businessType{background:#203d2b;color:#a9e5bb}
 .followBtn{
  border:1px solid var(--green);background:transparent;color:var(--green);
  border-radius:20px;padding:6px 10px;font-size:10px;font-weight:700;
- white-space:nowrap
+ white-space:nowrap;display:inline-flex;align-items:center;gap:5px;cursor:pointer
 }
-.followBtn.following{background:var(--green);color:#fff}
+.followBtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+html[data-theme="dark"] .followBtn{border-color:#3fbf72;color:#6fdc98}
+.followBtn.following{background:#168b45;border-color:#168b45;color:#fff}
+html[data-theme="dark"] .followBtn.following{background:#168b45;border-color:#168b45;color:#fff}
 .followBtn:disabled{opacity:.6}
 .sellerLine{
  display:flex;align-items:center;justify-content:flex-end;
@@ -1244,7 +1247,7 @@ function buildProductCard(p){
    <div class="businessType">${svgIcon("briefcase")}<span>${escapeHTML(business)}</span></div>
    <div class="sellerLine">
     ${canFollow?`
-     <button class="followBtn${followedSellerIds.has(sellerId)?" following":""}" type="button" aria-pressed="${followedSellerIds.has(sellerId)}">${followedSellerIds.has(sellerId)?tr("following"):tr("follow")}</button>`:""}
+     <button class="followBtn${followedSellerIds.has(sellerId)?" following":""}" type="button" aria-pressed="${followedSellerIds.has(sellerId)}">${followedSellerIds.has(sellerId)?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg><span>${tr("following")}</span>`:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg><span>${tr("follow")}</span>`}</button>`:""}
    </div>
    <div class="cardActions">
     <button class="cartBtn" type="button">${tr("order")}</button>
