@@ -659,10 +659,10 @@ import {
 
 import {
  collection,
- addDoc,
- serverTimestamp,
  doc,
- getDoc
+ getDoc,
+ writeBatch,
+ serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
 
 /* ==================================
@@ -1627,57 +1627,61 @@ $("placeOrderBtn").addEventListener("click",async()=>{
 
   setButtonText("sendingOrder");
 
-  /* ORDER DATA */
+  /*
+   * ONE ORDER PER SELLER
+   * All seller orders are written atomically in one batch.
+   * This lets each seller confirm only their own company order.
+   */
+  const groupId = doc(collection(db,"orders")).id;
+  const groupedItems = new Map();
 
-  const orderData = {
+  verifiedItems.forEach(item=>{
+   if(!groupedItems.has(item.sellerId)){
+    groupedItems.set(item.sellerId,[]);
+   }
+   groupedItems.get(item.sellerId).push(item);
+  });
 
-   buyerId:me.uid,
+  const batch = writeBatch(db);
+  const orderRefs = [];
 
-   userId:me.uid,
+  groupedItems.forEach((sellerItems,sellerId)=>{
+   const sellerSubtotal = sellerItems.reduce(
+    (sum,item)=>sum + item.price * item.qty,
+    0
+   );
+   const orderRef = doc(collection(db,"orders"));
+   orderRefs.push(orderRef);
 
-   customerRole:myRole,
-
-   fullName,
-
-   customer:fullName,
-
-   phone,
-
-   address,
-
-   city,
-
-   notes,
-
-   paymentMethod,
-
-   items:verifiedItems,
-
-   sellerIds,
-
-   subtotal,
-
-   deliveryFee:DELIVERY_FEE,
-
-   total,
-
-   status:"pending",
-
-   statusHistory:[{
+   batch.set(orderRef,{
+    buyerId:me.uid,
+    userId:me.uid,
+    customerRole:myRole,
+    fullName,
+    customer:fullName,
+    phone,
+    address,
+    city,
+    notes,
+    paymentMethod,
+    items:sellerItems,
+    sellerIds:[sellerId],
+    sellerId,
+    groupId,
+    subtotal:sellerSubtotal,
+    deliveryFee:0,
+    total:sellerSubtotal,
     status:"pending",
-    at:new Date().toISOString()
-   }],
+    statusHistory:[{
+     status:"pending",
+     at:new Date().toISOString()
+    }],
+    createdAt:serverTimestamp()
+   });
+  });
 
-   createdAt:serverTimestamp()
-
-  };
-
-  /* SAVE ORDER */
-
-  const orderRef = await addDoc(
-   collection(db,"orders"),
-   orderData
-  );
+  /* Commit all company orders together or none at all. */
+  await batch.commit();
 
   /* CLEAR CART AFTER SUCCESS */
 
@@ -1686,7 +1690,7 @@ $("placeOrderBtn").addEventListener("click",async()=>{
   render();
 
   show(
-   t("orderSent") + orderRef.id,
+   t("orderSent") + groupId,
    "success"
   );
 
