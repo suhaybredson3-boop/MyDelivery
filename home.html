@@ -167,6 +167,8 @@ html[data-theme="dark"] .businessType{background:#203d2b;color:#a9e5bb}
  border-radius:20px;padding:6px 10px;font-size:10px;font-weight:700;
  white-space:nowrap
 }
+.followBtn.following{background:var(--green);color:#fff}
+.followBtn:disabled{opacity:.6}
 .sellerLine{
  display:flex;align-items:center;justify-content:flex-end;
  gap:5px;margin-top:9px;min-height:28px
@@ -699,7 +701,7 @@ const T={
   description:"Faahfaahin",price:"Qiimaha",category:"Qaybta",
   saveProduct:"Kaydi alaabta",clear:"Nadiifi",ad:"XAYEYSIIS",
   yourProduct:"Alaabtaada",noPermission:"Koontadaadu ma laha oggolaanshaha iibinta.",
-  comingSoon:"Follow wuxuu iman doonaa update mustaqbalka.",
+  following:"Waad raacaysaa",followFailed:"Raacista lama dhamaystirin. Isku day mar kale.",
   cartCount:"Alaabaha gaadhiga",
   seeMore:"Eeg wax badan",companies:"Shirkadaha",noCompanies:"Shirkad lama helin.",productsCount:"alaab"
  },
@@ -720,7 +722,7 @@ const T={
   description:"Description",price:"Price",category:"Category",
   saveProduct:"Save Product",clear:"Clear",ad:"ADVERTISEMENT",
   yourProduct:"Your product",noPermission:"This account is not allowed to publish products.",
-  comingSoon:"Follow will be available in a future update.",
+  following:"Following",followFailed:"Could not update follow. Please try again.",
   cartCount:"Items in cart",
   seeMore:"See More",companies:"Companies",noCompanies:"No companies found.",productsCount:"products"
  },
@@ -741,7 +743,7 @@ const T={
   description: "Description",price: "Prix",category: "Catégorie",
   saveProduct: "Enregistrer le produit",clear: "Effacer",ad: "PUBLICITÉ",
   yourProduct: "Votre produit",noPermission: "Ce compte n'est pas autorisé à publier des produits.",
-  comingSoon: "La fonction Suivre sera disponible dans une prochaine mise à jour.",
+  following:"Abonné",followFailed:"Impossible de mettre à jour. Réessayez.",
   cartCount: "Articles dans le panier",
   seeMore: "Voir plus",companies: "Entreprises",noCompanies: "Aucune entreprise trouvée.",productsCount: "produits"
  },
@@ -762,7 +764,7 @@ const T={
   description: "Açıklama",price: "Fiyat",category: "Kategori",
   saveProduct: "Ürünü Kaydet",clear: "Temizle",ad: "REKLAM",
   yourProduct: "Ürününüz",noPermission: "Bu hesabın ürün yayınlamasına izin verilmiyor.",
-  comingSoon: "Takip özelliği gelecek bir güncellemede kullanıma sunulacak.",
+  following:"Takip ediliyor",followFailed:"Takip güncellenemedi. Tekrar deneyin.",
   cartCount: "Sepetteki ürünler",
   seeMore: "Daha Fazla Gör",companies: "Şirketler",noCompanies: "Şirket bulunamadı.",productsCount: "ürün"
  },
@@ -783,7 +785,7 @@ const T={
   description: "Descripción",price: "Precio",category: "Categoría",
   saveProduct: "Guardar producto",clear: "Borrar",ad: "PUBLICIDAD",
   yourProduct: "Tu producto",noPermission: "Esta cuenta no puede publicar productos.",
-  comingSoon: "La función Seguir estará disponible en una próxima actualización.",
+  following:"Siguiendo",followFailed:"No se pudo actualizar. Inténtalo de nuevo.",
   cartCount: "Artículos en el carrito",
   seeMore: "Ver más",companies: "Empresas",noCompanies: "No se encontraron empresas.",productsCount: "productos"
  },
@@ -804,7 +806,7 @@ const T={
   productName:"اسم المنتج",description:"الوصف",price:"السعر",
   category:"القسم",saveProduct:"حفظ المنتج",clear:"مسح",ad:"إعلان",
   yourProduct:"منتجك",noPermission:"هذا الحساب غير مسموح له بإضافة المنتجات.",
-  comingSoon:"ميزة المتابعة ستتوفر في تحديث قادم.",
+  following:"تتابعه",followFailed:"تعذر تحديث المتابعة. حاول مرة أخرى.",
   cartCount:"عدد المنتجات في السلة",
   seeMore:"عرض المزيد",companies:"الشركات",noCompanies:"لا توجد شركات.",productsCount:"منتج"
  }
@@ -1021,9 +1023,54 @@ function addToCart(p){
  }
 }
 
-/* FOLLOW COMING SOON */
-function followComingSoon(){
- showNotice(tr("comingSoon"));
+/* FOLLOW SELLERS  (Firestore: follows/{followerId_sellerId}) */
+let unsubscribeFollows=null;
+const followBusy=new Set();
+
+function followDocId(sellerId){
+ return currentUser.uid+"_"+sellerId;
+}
+
+function listenFollows(){
+ if(unsubscribeFollows){unsubscribeFollows();unsubscribeFollows=null;}
+ followedSellerIds.clear();
+ if(!currentUser||!["buyer","seller"].includes(currentRole))return;
+
+ const q=query(collection(db,"follows"),where("followerId","==",currentUser.uid));
+ unsubscribeFollows=onSnapshot(q,snapshot=>{
+  followedSellerIds=new Set(snapshot.docs.map(d=>d.data().sellerId).filter(Boolean));
+  renderProducts();
+ },error=>{
+  console.warn("Follows:",error);
+ });
+}
+
+async function toggleFollow(sellerId,button){
+ if(!currentUser||!sellerId||followBusy.has(sellerId))return;
+ followBusy.add(sellerId);
+ button.disabled=true;
+ const wasFollowing=followedSellerIds.has(sellerId);
+ try{
+  const ref=doc(db,"follows",followDocId(sellerId));
+  if(wasFollowing){
+   await deleteDoc(ref);
+   followedSellerIds.delete(sellerId);
+  }else{
+   await setDoc(ref,{
+    followerId:currentUser.uid,
+    sellerId:sellerId,
+    createdAt:serverTimestamp()
+   });
+   followedSellerIds.add(sellerId);
+  }
+  renderProducts();
+ }catch(e){
+  console.error("Follow error:",e);
+  showNotice(tr("followFailed"));
+  button.disabled=false;
+ }finally{
+  followBusy.delete(sellerId);
+ }
 }
 
 /* CATEGORY PAGES (See More) */
@@ -1197,7 +1244,7 @@ function buildProductCard(p){
    <div class="businessType">${svgIcon("briefcase")}<span>${escapeHTML(business)}</span></div>
    <div class="sellerLine">
     ${canFollow?`
-     <button class="followBtn" type="button">${tr("follow")}</button>`:""}
+     <button class="followBtn${followedSellerIds.has(sellerId)?" following":""}" type="button" aria-pressed="${followedSellerIds.has(sellerId)}">${followedSellerIds.has(sellerId)?tr("following"):tr("follow")}</button>`:""}
    </div>
    <div class="cardActions">
     <button class="cartBtn" type="button">${tr("order")}</button>
@@ -1206,7 +1253,7 @@ function buildProductCard(p){
   </div>`;
 
  const followButton=card.querySelector(".followBtn");
- if(followButton)followButton.onclick=followComingSoon;
+ if(followButton)followButton.onclick=()=>toggleFollow(sellerId,followButton);
 
  card.querySelector(".cartBtn").onclick=()=>addToCart(p);
  card.querySelector(".viewBtn").onclick=()=>{
@@ -1608,6 +1655,7 @@ function cleanupListeners(){
  if(unsubscribeUserProfile){unsubscribeUserProfile();unsubscribeUserProfile=null;}
  if(unsubscribeProducts){unsubscribeProducts();unsubscribeProducts=null;}
  if(unsubscribeAds){unsubscribeAds();unsubscribeAds=null;}
+ if(unsubscribeFollows){unsubscribeFollows();unsubscribeFollows=null;}
 }
 
 onAuthStateChanged(auth,async user=>{
@@ -1638,6 +1686,7 @@ onAuthStateChanged(auth,async user=>{
  updateCartBadges();
  loadSellerCompanies();
  syncOwnCompany();
+ listenFollows();
 });
 
 $("logoutBtn").onclick=async()=>{

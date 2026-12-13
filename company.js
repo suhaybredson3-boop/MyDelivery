@@ -10,7 +10,7 @@ import {
   renderProductCard, updateCartBadge, getSession
 } from "./common.js";
 import {
-  doc, getDoc, collection, query, where, onSnapshot
+  doc, getDoc, setDoc, deleteDoc, collection, query, where, onSnapshot, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
 
 const PAGE_SIZE = 24;
@@ -21,6 +21,12 @@ let products = [];
 let productsLoaded = false;
 let productsFailed = false;
 let shown = PAGE_SIZE;
+let isFollowing = false;
+let followersCount = null;   /* only the company owner may read its followers */
+let followBusy = false;
+let unsubFollow = null;
+let unsubFollowers = null;
+let followWatchedFor = "";
 
 function timeValue(p) {
   const t = p.createdAt;
@@ -91,6 +97,75 @@ function renderHeader() {
 
   /* Only the owner of this company sees the manage button */
   $("manageBtn").classList.toggle("hidden", !isOwner);
+  renderFollow();
+}
+
+/* ---------- Follow / followers (Firestore: follows/{followerId_sellerId}) ---------- */
+function renderFollow() {
+  const session = getSession();
+  const user = session.user;
+  const isOwner = !!user && user.uid === sellerId;
+  const canFollow = !!user && !isOwner && ["buyer", "seller"].includes(session.role);
+  const btn = $("followBtn");
+  btn.classList.toggle("hidden", !canFollow);
+  btn.classList.toggle("following", isFollowing);
+  btn.setAttribute("aria-pressed", String(isFollowing));
+  btn.textContent = isFollowing ? tr("following") : tr("follow");
+  btn.disabled = followBusy;
+
+  const info = $("followersInfo");
+  const showCount = isOwner && followersCount !== null;
+  info.classList.toggle("hidden", !showCount);
+  if (showCount) info.textContent = `${tr("followers")}: ${followersCount}`;
+}
+
+function watchFollows() {
+  const user = getSession().user;
+  const key = user ? user.uid : "";
+  if (key === followWatchedFor) return;
+  followWatchedFor = key;
+  if (unsubFollow) { unsubFollow(); unsubFollow = null; }
+  if (unsubFollowers) { unsubFollowers(); unsubFollowers = null; }
+  isFollowing = false;
+  followersCount = null;
+  if (!user || !sellerId) return;
+
+  if (user.uid === sellerId) {
+    /* the owner sees how many people follow the company */
+    unsubFollowers = onSnapshot(
+      query(collection(db, "follows"), where("sellerId", "==", sellerId)),
+      snap => { followersCount = snap.size; renderFollow(); },
+      error => console.warn("Followers:", error)
+    );
+  } else {
+    unsubFollow = onSnapshot(
+      query(collection(db, "follows"), where("followerId", "==", user.uid), where("sellerId", "==", sellerId)),
+      snap => { isFollowing = !snap.empty; renderFollow(); },
+      error => console.warn("Follow state:", error)
+    );
+  }
+}
+
+async function toggleFollow() {
+  const user = getSession().user;
+  if (!user || user.uid === sellerId || followBusy) return;
+  followBusy = true;
+  renderFollow();
+  try {
+    const ref = doc(db, "follows", `${user.uid}_${sellerId}`);
+    if (isFollowing) {
+      await deleteDoc(ref);
+    } else {
+      await setDoc(ref, { followerId: user.uid, sellerId: sellerId, createdAt: serverTimestamp() });
+    }
+  } catch (error) {
+    console.error("Follow error:", error);
+    const n = document.getElementById("notice");
+    if (n) { n.textContent = tr("followFailed"); n.classList.add("show"); setTimeout(() => n.classList.remove("show"), 2800); }
+  } finally {
+    followBusy = false;
+    renderFollow();
+  }
 }
 
 function renderProducts() {
@@ -179,8 +254,11 @@ $("loadMore").onclick = () => {
 
 initChrome(renderAll);
 
+$("followBtn").onclick = toggleFollow;
+
 watchSession(() => {
   updateCartBadge();
+  watchFollows();
   renderAll();
 });
 

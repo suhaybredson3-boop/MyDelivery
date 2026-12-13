@@ -252,3 +252,10 @@ html[dir="rtl"] .favBtn{right:auto;left:9px}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+/* Follow button + followers (company page) */
+.followRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}
+.followRow .followBtn{border:1.5px solid var(--green);background:transparent;color:var(--green);border-radius:22px;padding:9px 20px;font-size:14px;font-weight:700;cursor:pointer;min-height:40px}
+.followRow .followBtn.following{background:var(--green);color:#fff}
+.followRow .followBtn:disabled{opacity:.6}
+.followersInfo{font-weight:700;font-size:14px;color:var(--text)}
