@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="so" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#168B45">
+<title>My Orders — MY DELIVERY</title>
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js" defer></script>
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+button,a{font-family:inherit}
+.top{
+ position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;
+ padding:12px 16px;background:var(--green);color:#fff;
+ box-shadow:0 2px 12px rgba(0,0,0,.15)
+}
+.top a.back{
+ display:grid;place-items:center;width:40px;height:40px;border-radius:12px;
+ background:rgba(255,255,255,.18);color:#fff;text-decoration:none;flex-shrink:0
+}
+.top a.back svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+html[dir="rtl"] .top a.back svg{transform:scaleX(-1)}
+.top h1{margin:0;font-size:19px;line-height:1.2;flex:1;min-width:0}
+.top .refresh{
+ border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:12px;
+ height:40px;padding:0 14px;font-weight:700;font-size:13px;cursor:pointer
+}
+main{max-width:820px;margin:0 auto;padding:16px 14px calc(110px + env(safe-area-inset-bottom))}
+.intro{margin:2px 2px 14px;color:var(--muted);font-size:14px;line-height:1.5}
+
+.order{
+ background:var(--card);border:1px solid var(--border);border-radius:18px;
+ padding:14px;margin-bottom:16px;box-shadow:var(--shadow)
+}
+.orderHead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.orderId{font-weight:700;font-size:14px;overflow-wrap:anywhere;min-width:0;flex:1 1 180px}
+.orderId small{display:block;color:var(--muted);font-weight:400;font-size:12px;margin-top:3px}
+.status{
+ display:inline-block;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:700;
+ background:#fff4d6;color:#7a5200;white-space:nowrap
+}
+.status.confirmed,.status.preparing{background:#e1f1ff;color:#0b4f8a}
+.status.delivered{background:#e3f5ea;color:#0f6a35}
+.status.cancelled,.status.rejected{background:#fde6e6;color:#a11a1a}
+html[data-theme="dark"] .status{background:#3b3010;color:#ffd978}
+html[data-theme="dark"] .status.confirmed,html[data-theme="dark"] .status.preparing{background:#14304a;color:#8fc7f5}
+html[data-theme="dark"] .status.delivered{background:#15382370;color:#8fe0ae}
+html[data-theme="dark"] .status.cancelled,html[data-theme="dark"] .status.rejected{background:#4a1c1c;color:#ff9a9a}
+.split{
+ margin:10px 0 0;padding:7px 10px;border-radius:10px;background:var(--soft);
+ color:var(--text);font-size:12px;line-height:1.4
+}
+.seller{border-top:1px solid var(--border);margin-top:12px;padding-top:12px}
+.sellerHead{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;margin-bottom:8px}
+.sellerHead svg{width:18px;height:18px;stroke:var(--green);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.sellerHead span{overflow-wrap:anywhere;min-width:0}
+.item{display:flex;align-items:center;gap:12px;padding:8px 0}
+.item + .item{border-top:1px dashed var(--border)}
+.thumb{
+ width:58px;height:58px;border-radius:12px;background:var(--soft);flex-shrink:0;
+ object-fit:cover;border:1px solid var(--border);display:grid;place-items:center
+}
+.thumb.empty svg{width:24px;height:24px;stroke:var(--muted);fill:none;stroke-width:1.8}
+.itemInfo{flex:1;min-width:0}
+.itemName{font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.itemMeta{color:var(--muted);font-size:13px;margin-top:2px}
+.itemTotal{font-weight:700;font-size:14px;white-space:nowrap}
+.sub{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:13px;margin-top:6px}
+.totals{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin:4px 0;color:var(--muted)}
+.row.grand{color:var(--text);font-weight:800;font-size:16px;margin-top:8px}
+.note{color:var(--muted);font-size:12px;margin-top:10px;line-height:1.4;overflow-wrap:anywhere}
+
+.state{
+ text-align:center;color:var(--muted);padding:56px 14px;font-size:15px;line-height:1.5
+}
+.state strong{display:block;color:var(--text);font-size:17px;margin-bottom:6px}
+.spinner{
+ width:34px;height:34px;margin:0 auto 14px;border-radius:50%;
+ border:4px solid var(--border);border-top-color:var(--green);animation:spin 0.9s linear infinite
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+
+.btn{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;
+ padding:0 22px;border-radius:14px;border:0;background:var(--green);color:#fff;
+ font-weight:700;font-size:15px;text-decoration:none;cursor:pointer
+}
+.btn.ghost{background:var(--card);color:var(--green);border:1.5px solid var(--green)}
+.state .btn{margin-top:16px}
+.bottomBar{
+ position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--card);
+ border-top:1px solid var(--border);padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+ display:flex;justify-content:center
+}
+.bottomBar .btn{width:100%;max-width:420px}
+a:focus-visible,button:focus-visible{outline:3px solid #ffd54a;outline-offset:2px}
+@media(min-width:700px){
+ .order{padding:18px}
+ .thumb{width:68px;height:68px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+ <a class="back" id="backTop" href="home.html" aria-label="Home">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+ </a>
+ <h1 id="pageTitle">My Orders</h1>
+ <button class="refresh" id="refreshBtn" type="button">Refresh</button>
+</header>
+
+<main>
+ <p class="intro" id="intro"></p>
+ <div id="content" aria-live="polite">
+  <div class="state"><div class="spinner" aria-hidden="true"></div><span id="loadingText">Loading…</span></div>
+ </div>
+</main>
+
+<nav class="bottomBar">
+ <a class="btn" id="homeBtn" href="home.html">Home</a>
+</nav>
+
+<script type="module">
+import {auth,db} from "./firebase.js";
+import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+import {collection,query,where,onSnapshot,doc,getDoc} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+
+/* ---------- Language ---------- */
+const T={
+ so:{title:"Dalabyadayda",intro:"Halkan waxaad ka arki kartaa dalabyadaada oo dhan iyo xaaladdooda.",loading:"Dalabyada ayaa soo dhacaya...",
+  emptyTitle:"Weli dalab ma samayn",emptyText:"Marka aad dalab gudbiso, halkan ayuu ka muuqan doonaa.",browse:"Baadh alaabta",
+  errorTitle:"Dalabyada lama soo qaadi karin",errorText:"Hubi internet-ka oo mar kale isku day.",retry:"Isku day mar kale",refresh:"Cusbooneysii",
+  home:"Ku laabo Bogga Hore",order:"Dalab",seller:"Iibiye",unknownSeller:"Iibiye",qty:"Tirada",each:"mid kasta",sellerTotal:"Wadarta iibiyaha",
+  subtotal:"Wadarta alaabta",delivery:"Gaarsiinta",total:"Wadarta guud",split:"Dalabkan wuxuu ka kooban yahay {n} iibiye oo kala duwan.",
+  noDate:"Taariikh lama helin",product:"Alaab",checkout:"Dalab-geliska",
+  status:{pending:"Sugitaan",confirmed:"La xaqiijiyay",preparing:"Waa la diyaarinayaa",delivered:"La gaarsiiyay",cancelled:"La joojiyay",rejected:"La diiday"}},
+ en:{title:"My Orders",intro:"Here you can see all your orders and their status.",loading:"Loading your orders...",
+  emptyTitle:"No orders yet",emptyText:"When you place an order it will appear here.",browse:"Browse products",
+  errorTitle:"Orders could not be loaded",errorText:"Check your internet connection and try again.",retry:"Try again",refresh:"Refresh",
+  home:"Back to Home",order:"Order",seller:"Seller",unknownSeller:"Seller",qty:"Qty",each:"each",sellerTotal:"Seller total",
+  subtotal:"Items subtotal",delivery:"Delivery",total:"Total",split:"This order contains items from {n} different sellers.",
+  noDate:"Date unavailable",product:"Product",checkout:"Checkout",
+  status:{pending:"Pending",confirmed:"Confirmed",preparing:"Preparing",delivered:"Delivered",cancelled:"Cancelled",rejected:"Rejected"}},
+ ar:{title:"طلباتي",intro:"هنا ترى جميع طلباتك وحالتها.",loading:"جارٍ تحميل طلباتك...",
+  emptyTitle:"لا توجد طلبات بعد",emptyText:"عند إرسال طلب سيظهر هنا.",browse:"تصفح المنتجات",
+  errorTitle:"تعذر تحميل الطلبات",errorText:"تحقق من اتصال الإنترنت وحاول مرة أخرى.",retry:"حاول مرة أخرى",refresh:"تحديث",
+  home:"العودة إلى الرئيسية",order:"طلب",seller:"البائع",unknownSeller:"بائع",qty:"الكمية",each:"للقطعة",sellerTotal:"إجمالي البائع",
+  subtotal:"مجموع المنتجات",delivery:"التوصيل",total:"الإجمالي",split:"يحتوي هذا الطلب على منتجات من {n} بائعين مختلفين.",
+  noDate:"التاريخ غير متوفر",product:"منتج",checkout:"الدفع",
+  status:{pending:"قيد الانتظار",confirmed:"تم التأكيد",preparing:"قيد التحضير",delivered:"تم التسليم",cancelled:"ملغى",rejected:"مرفوض"}},
+ tr:{title:"Siparişlerim",intro:"Tüm siparişlerinizi ve durumlarını burada görebilirsiniz.",loading:"Siparişleriniz yükleniyor...",
+  emptyTitle:"Henüz sipariş yok",emptyText:"Sipariş verdiğinizde burada görünecek.",browse:"Ürünlere göz at",
+  errorTitle:"Siparişler yüklenemedi",errorText:"İnternet bağlantınızı kontrol edip tekrar deneyin.",retry:"Tekrar dene",refresh:"Yenile",
+  home:"Ana Sayfaya Dön",order:"Sipariş",seller:"Satıcı",unknownSeller:"Satıcı",qty:"Adet",each:"adet fiyatı",sellerTotal:"Satıcı toplamı",
+  subtotal:"Ürün toplamı",delivery:"Teslimat",total:"Toplam",split:"Bu sipariş {n} farklı satıcıdan ürün içeriyor.",
+  noDate:"Tarih yok",product:"Ürün",checkout:"Ödeme",
+  status:{pending:"Beklemede",confirmed:"Onaylandı",preparing:"Hazırlanıyor",delivered:"Teslim edildi",cancelled:"İptal edildi",rejected:"Reddedildi"}},
+ fr:{title:"Mes commandes",intro:"Retrouvez ici toutes vos commandes et leur statut.",loading:"Chargement de vos commandes...",
+  emptyTitle:"Aucune commande",emptyText:"Vos commandes apparaîtront ici.",browse:"Parcourir les produits",
+  errorTitle:"Impossible de charger les commandes",errorText:"Vérifiez votre connexion et réessayez.",retry:"Réessayer",refresh:"Actualiser",
+  home:"Retour à l'accueil",order:"Commande",seller:"Vendeur",unknownSeller:"Vendeur",qty:"Qté",each:"l'unité",sellerTotal:"Total vendeur",
+  subtotal:"Sous-total",delivery:"Livraison",total:"Total",split:"Cette commande contient des articles de {n} vendeurs.",
+  noDate:"Date indisponible",product:"Produit",checkout:"Paiement",
+  status:{pending:"En attente",confirmed:"Confirmée",preparing:"En préparation",delivered:"Livrée",cancelled:"Annulée",rejected:"Refusée"}},
+ es:{title:"Mis pedidos",intro:"Aquí ves todos tus pedidos y su estado.",loading:"Cargando tus pedidos...",
+  emptyTitle:"Aún no hay pedidos",emptyText:"Cuando hagas un pedido aparecerá aquí.",browse:"Ver productos",
+  errorTitle:"No se pudieron cargar los pedidos",errorText:"Revisa tu conexión e inténtalo de nuevo.",retry:"Reintentar",refresh:"Actualizar",
+  home:"Volver al inicio",order:"Pedido",seller:"Vendedor",unknownSeller:"Vendedor",qty:"Cant.",each:"c/u",sellerTotal:"Total del vendedor",
+  subtotal:"Subtotal",delivery:"Envío",total:"Total",split:"Este pedido incluye productos de {n} vendedores.",
+  noDate:"Fecha no disponible",product:"Producto",checkout:"Pago",
+  status:{pending:"Pendiente",confirmed:"Confirmado",preparing:"Preparando",delivered:"Entregado",cancelled:"Cancelado",rejected:"Rechazado"}},
+ sw:{title:"Oda zangu",intro:"Hapa unaona oda zako zote na hali zake.",loading:"Inapakia oda zako...",
+  emptyTitle:"Bado hakuna oda",emptyText:"Ukiweka oda itaonekana hapa.",browse:"Tazama bidhaa",
+  errorTitle:"Oda hazikuweza kupakiwa",errorText:"Angalia mtandao wako kisha ujaribu tena.",retry:"Jaribu tena",refresh:"Onyesha upya",
+  home:"Rudi Mwanzo",order:"Oda",seller:"Muuzaji",unknownSeller:"Muuzaji",qty:"Idadi",each:"kila moja",sellerTotal:"Jumla ya muuzaji",
+  subtotal:"Jumla ya bidhaa",delivery:"Usafirishaji",total:"Jumla",split:"Oda hii ina bidhaa kutoka kwa wauzaji {n}.",
+  noDate:"Tarehe haipatikani",product:"Bidhaa",checkout:"Malipo",
+  status:{pending:"Inasubiri",confirmed:"Imethibitishwa",preparing:"Inaandaliwa",delivered:"Imefikishwa",cancelled:"Imeghairiwa",rejected:"Imekataliwa"}}
+};
+function langKey(){
+ try{const l=(localStorage.getItem("myDeliveryLanguage")||"so").toLowerCase();return T[l]?l:"so"}catch(e){return "so"}
+}
+let L=langKey();
+const t=k=>(T[L]&&T[L][k])||T.so[k]||k;
+const statusText=s=>{
+ const key=String(s||"pending").toLowerCase();
+ return (T[L].status&&T[L].status[key])||T.so.status[key]||String(s||"");
+};
+
+/* ---------- Helpers ---------- */
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function safeImage(url){
+ const v=String(url||"").trim();
+ return v.startsWith("data:image/")||v.startsWith("https://")||v.startsWith("http://")?v:"";
+}
+function money(v){
+ const n=Number(v);
+ if(!Number.isFinite(n))return "";
+ return "\u2066$"+n.toLocaleString("en-US",{maximumFractionDigits:2})+"\u2069";
+}
+function toDate(v){
+ if(!v)return null;
+ if(typeof v.toDate==="function"){try{return v.toDate()}catch(e){return null}}
+ if(typeof v.seconds==="number")return new Date(v.seconds*1000);
+ const d=new Date(v);
+ return Number.isFinite(d.getTime())?d:null;
+}
+function fmtDate(v){
+ const d=toDate(v);
+ if(!d)return t("noDate");
+ try{
+  return d.toLocaleString(L==="so"?"en-GB":L,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});
+ }catch(e){return d.toLocaleString()}
+}
+const ICON_STORE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg>';
+const ICON_BOX='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>';
+
+/* ---------- State ---------- */
+let currentUser=null;
+let unsubscribe=null;
+const sellerNames=new Map();   // sellerId -> name (cache)
+let lastOrders=[];
+
+function setContent(html){$("content").innerHTML=html}
+
+function applyStaticText(){
+ L=langKey();
+ document.documentElement.lang=L;
+ document.documentElement.dir=L==="ar"?"rtl":"ltr";
+ document.title=t("title")+" — MY DELIVERY";
+ $("pageTitle").textContent=t("title");
+ $("intro").textContent=t("intro");
+ $("refreshBtn").textContent=t("refresh");
+ $("homeBtn").textContent=t("home");
+ $("backTop").setAttribute("aria-label",t("home"));
+}
+
+function showLoading(){
+ setContent('<div class="state"><div class="spinner" aria-hidden="true"></div><span>'+esc(t("loading"))+'</span></div>');
+}
+function showEmpty(){
+ setContent('<div class="state"><strong>'+esc(t("emptyTitle"))+'</strong>'+esc(t("emptyText"))+
+  '<br><a class="btn" href="home.html">'+esc(t("browse"))+'</a></div>');
+}
+function showError(){
+ setContent('<div class="state"><strong>'+esc(t("errorTitle"))+'</strong>'+esc(t("errorText"))+
+  '<br><button class="btn" id="retryBtn" type="button">'+esc(t("retry"))+'</button></div>');
+ const b=$("retryBtn"); if(b)b.addEventListener("click",()=>listen());
+}
+
+/* Group the items of one order by seller */
+function groupBySeller(order){
+ const items=Array.isArray(order.items)?order.items:[];
+ const groups=new Map();
+ items.forEach(it=>{
+  const sid=it.sellerId||order.sellerId||"";
+  if(!groups.has(sid))groups.set(sid,{sellerId:sid,name:it.sellerName||it.companyName||"",items:[]});
+  const g=groups.get(sid);
+  if(!g.name&&(it.sellerName||it.companyName))g.name=it.sellerName||it.companyName;
+  g.items.push(it);
+ });
+ /* single-seller documents that carry the seller name on the order itself */
+ if(groups.size===1){
+  const g=[...groups.values()][0];
+  if(!g.name&&order.sellerName)g.name=order.sellerName;
+ }
+ return [...groups.values()];
+}
+
+function sellerLabel(g){
+ return g.name||(g.sellerId&&sellerNames.get(g.sellerId))||t("unknownSeller");
+}
+
+function orderHTML(order){
+ const groups=groupBySeller(order);
+ const status=String(order.status||"pending").toLowerCase();
+ const itemsSubtotal=(Array.isArray(order.items)?order.items:[]).reduce((s,i)=>s+(Number(i.price)||0)*(Number(i.qty||i.quantity)||1),0);
+ const subtotal=order.subtotal!=null?Number(order.subtotal):itemsSubtotal;
+ const delivery=order.deliveryFee!=null?Number(order.deliveryFee):null;
+ const total=order.total!=null?Number(order.total):(order.checkoutTotal!=null?Number(order.checkoutTotal):subtotal+(delivery||0));
+
+ let html='<article class="order">';
+ html+='<div class="orderHead"><div class="orderId">'+esc(t("order"))+' <bdi dir="ltr">#'+esc(order.id)+'</bdi><small>'+esc(fmtDate(order.createdAt))+'</small></div>'+
+  '<span class="status '+esc(status.replace(/[^a-z]/g,""))+'">'+esc(statusText(status))+'</span></div>';
+ if(groups.length>1)html+='<div class="split">'+esc(t("split").replace("{n}",groups.length))+'</div>';
+
+ groups.forEach(g=>{
+  const gTotal=g.items.reduce((s,i)=>s+(Number(i.price)||0)*(Number(i.qty||i.quantity)||1),0);
+  html+='<section class="seller"><div class="sellerHead">'+ICON_STORE+'<span>'+esc(sellerLabel(g))+'</span></div>';
+  g.items.forEach(it=>{
+   const qty=Number(it.qty||it.quantity)||1;
+   const price=Number(it.price)||0;
+   const img=safeImage(it.image||it.imageUrl);
+   const name=it.name||it.title||t("product");
+   html+='<div class="item">'+
+    (img?'<img class="thumb" src="'+esc(img)+'" alt="'+esc(name)+'" loading="lazy" referrerpolicy="no-referrer" data-fallback="1">'
+        :'<div class="thumb empty">'+ICON_BOX+'</div>')+
+    '<div class="itemInfo"><div class="itemName">'+esc(name)+'</div>'+
+    '<div class="itemMeta">'+esc(t("qty"))+': '+esc(qty)+' &times; '+esc(money(price))+'</div></div>'+
+    '<div class="itemTotal">'+esc(money(price*qty))+'</div></div>';
+  });
+  html+='<div class="sub"><span>'+esc(t("sellerTotal"))+'</span><strong>'+esc(money(gTotal))+'</strong></div></section>';
+ });
+
+ html+='<div class="totals">';
+ if(Number.isFinite(subtotal))html+='<div class="row"><span>'+esc(t("subtotal"))+'</span><span>'+esc(money(subtotal))+'</span></div>';
+ if(delivery!==null&&Number.isFinite(delivery))html+='<div class="row"><span>'+esc(t("delivery"))+'</span><span>'+esc(money(delivery))+'</span></div>';
+ if(Number.isFinite(total))html+='<div class="row grand"><span>'+esc(t("total"))+'</span><span>'+esc(money(total))+'</span></div>';
+ html+='</div>';
+ if(order.groupId)html+='<div class="note">'+esc(t("checkout"))+' <bdi dir="ltr">#'+esc(order.groupId)+'</bdi>'+'</div>';
+ html+='</article>';
+ return html;
+}
+
+function render(orders){
+ lastOrders=orders;
+ if(!orders.length){showEmpty();return}
+ setContent(orders.map(orderHTML).join(""));
+ /* broken product images fall back to the box icon */
+ document.querySelectorAll("img.thumb[data-fallback]").forEach(img=>{
+  img.addEventListener("error",()=>{
+   const d=document.createElement("div");
+   d.className="thumb empty";
+   d.innerHTML=ICON_BOX;
+   img.replaceWith(d);
+  },{once:true});
+ });
+}
+
+/* Seller names missing from the order are read from the public companies copy (allowed by rules); failures are ignored */
+async function resolveSellerNames(orders){
+ const need=new Set();
+ orders.forEach(o=>groupBySeller(o).forEach(g=>{
+  if(!g.name&&g.sellerId&&!sellerNames.has(g.sellerId))need.add(g.sellerId);
+ }));
+ if(!need.size)return false;
+ await Promise.all([...need].map(async id=>{
+  try{
+   const snap=await getDoc(doc(db,"companies",id));
+   const d=snap&&snap.exists&&snap.exists()?snap.data():null;
+   sellerNames.set(id,(d&&(d.name||d.companyName))||"");
+  }catch(e){
+   sellerNames.set(id,"");
+  }
+ }));
+ return true;
+}
+
+function listen(){
+ if(unsubscribe){unsubscribe();unsubscribe=null}
+ if(!currentUser)return;
+ showLoading();
+ /* Orders created by this account (field written by checkout.html) */
+ const q=query(collection(db,"orders"),where("buyerId","==",currentUser.uid));
+ unsubscribe=onSnapshot(q,async snap=>{
+  const orders=snap.docs.map(d=>({id:d.id,...d.data()}));
+  orders.sort((a,b)=>{
+   const da=toDate(a.createdAt),dbb=toDate(b.createdAt);
+   return (dbb?dbb.getTime():0)-(da?da.getTime():0);
+  });
+  render(orders);
+  if(await resolveSellerNames(orders))render(orders);
+ },err=>{
+  console.error("Orders error:",err);
+  showError();
+ });
+}
+
+/* ---------- Auth ---------- */
+applyStaticText();
+$("refreshBtn").addEventListener("click",()=>listen());
+window.addEventListener("storage",e=>{
+ if(e.key==="myDeliveryLanguage"){applyStaticText();if(lastOrders.length)render(lastOrders);else if(currentUser)listen()}
+});
+
+onAuthStateChanged(auth,user=>{
+ if(!user){
+  location.replace("login.html");
+  return;
+ }
+ currentUser=user;
+ listen();
+});
+</script>
+<script type="module" src="maintenance.js"></script>
+</body>
+</html>

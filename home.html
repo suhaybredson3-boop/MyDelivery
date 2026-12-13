@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="logo.png">
 <link rel="stylesheet" href="theme.css">
 <script src="theme.js" defer></script>
+<script src="orders-new-badge.js" defer></script>
 
 <style>
 *{box-sizing:border-box}
@@ -282,6 +283,13 @@ html[data-theme="dark"] a.sellerLink:hover{background:var(--green);color:#fff}
 }
 .bottomNav svg{width:21px;height:21px}
 .bottomNav .active{color:var(--green)}
+.newBadge{
+ position:absolute;top:-5px;right:-2px;padding:2px 5px;border-radius:20px;
+ background:#e53935;color:#fff;font-size:8px;font-weight:800;letter-spacing:.4px;
+ line-height:1.2;pointer-events:none
+}
+html[dir="rtl"] .newBadge{right:auto;left:-2px}
+.sideLink .newBadge{position:static;margin-inline-start:auto;font-size:9px;padding:2px 7px}
 .navDot{
  position:absolute;top:-2px;right:8px;min-width:16px;height:16px;
  border-radius:20px;background:#e53935;color:white;font-size:9px;
@@ -524,6 +532,12 @@ html[dir="rtl"] .sellerLine{justify-content:flex-start}
   <span class="sideBadge hidden" id="sideNotifBadge">0</span>
  </a>
 
+ <a class="sideLink customerOnly hidden" href="orders.html">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+  <span data-t="myOrdersNav">My Orders</span>
+  <span class="newBadge hidden" data-orders-new>NEW</span>
+ </a>
+
  <a class="sideLink sellerOrdersOnly hidden" href="seller-orders.html">
   <svg viewBox="0 0 24 24"><path d="M4 7h16v13H4zM8 7V4h8v3M8 12h8"/></svg>
   <span data-t="orders">Seller Orders</span>
@@ -544,6 +558,12 @@ html[dir="rtl"] .sellerLine{justify-content:flex-start}
  <a class="active" href="home.html">
   <svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
   <span data-t="home">Home</span>
+ </a>
+
+ <a class="customerOnly hidden" href="orders.html" id="bottomMyOrders" aria-label="My Orders">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+  <span data-t="myOrdersNav">My Orders</span>
+  <span class="newBadge hidden" data-orders-new>NEW</span>
  </a>
 
  <a class="sellerOrdersOnly hidden" href="seller-orders.html">
@@ -697,7 +717,7 @@ const T={
   loadingError:"Alaabta lama soo rari karin. Hubi Firestore Rules.",
   profile:"Profile",feed:"Feed",accounts:"Accounts",settings:"Settings",
   cart:"Cart",favorites:"Favorites",notifications:"Notifications",
-  orders:"Seller Orders",ordersShort:"Dalabyo",admin:"Admin Dashboard",
+  orders:"Seller Orders",ordersShort:"Dalabyo",myOrdersNav:"Dalabyadayda",admin:"Admin Dashboard",
   home:"Home",addProduct:"Ku dar alaab",
   addProductTitle:"Ku dar alaab cusub",productImage:"Sawirka alaabta",
   removeImage:"Ka saar sawirka",productName:"Magaca alaabta",
@@ -718,7 +738,7 @@ const T={
   loadingError:"Products could not load. Check Firestore Rules.",
   profile:"Profile",feed:"Feed",accounts:"Accounts",settings:"Settings",
   cart:"Cart",favorites:"Favorites",notifications:"Notifications",
-  orders:"Seller Orders",ordersShort:"Orders",admin:"Admin Dashboard",
+  orders:"Seller Orders",ordersShort:"Orders",myOrdersNav:"My Orders",admin:"Admin Dashboard",
   home:"Home",addProduct:"Add Product",
   addProductTitle:"Add New Product",productImage:"Product Image",
   removeImage:"Remove image",productName:"Product Name",
@@ -739,7 +759,7 @@ const T={
   loadingError: "Impossible de charger les produits. Vérifiez les règles Firestore.",
   profile: "Profil",feed: "Fil",accounts: "Comptes",settings: "Paramètres",
   cart: "Panier",favorites: "Favoris",notifications: "Notifications",
-  orders: "Commandes vendeur",ordersShort: "Commandes",admin: "Tableau de bord admin",
+  orders: "Commandes vendeur",ordersShort: "Commandes",myOrdersNav:"Mes commandes",admin: "Tableau de bord admin",
   home: "Accueil",addProduct: "Ajouter un produit",
   addProductTitle: "Ajouter un nouveau produit",productImage: "Image du produit",
   removeImage: "Supprimer l'image",productName: "Nom du produit",
@@ -760,7 +780,7 @@ const T={
   loadingError: "Ürünler yüklenemedi. Firestore Kurallarını kontrol edin.",
   profile: "Profil",feed: "Akış",accounts: "Hesaplar",settings: "Ayarlar",
   cart: "Sepet",favorites: "Favoriler",notifications: "Bildirimler",
-  orders: "Satıcı Siparişleri",ordersShort: "Siparişler",admin: "Yönetici Paneli",
+  orders: "Satıcı Siparişleri",ordersShort: "Siparişler",myOrdersNav:"Siparişlerim",admin: "Yönetici Paneli",
   home: "Ana Sayfa",addProduct: "Ürün Ekle",
   addProductTitle: "Yeni Ürün Ekle",productImage: "Ürün Görseli",
   removeImage: "Görseli kaldır",productName: "Ürün Adı",
@@ -781,7 +801,7 @@ const T={
   loadingError: "No se pudieron cargar los productos. Revisa las reglas de Firestore.",
   profile: "Perfil",feed: "Novedades",accounts: "Cuentas",settings: "Ajustes",
   cart: "Carrito",favorites: "Favoritos",notifications: "Notificaciones",
-  orders: "Pedidos del vendedor",ordersShort: "Pedidos",admin: "Panel de administración",
+  orders: "Pedidos del vendedor",ordersShort: "Pedidos",myOrdersNav:"Mis pedidos",admin: "Panel de administración",
   home: "Inicio",addProduct: "Añadir producto",
   addProductTitle: "Añadir nuevo producto",productImage: "Imagen del producto",
   removeImage: "Quitar imagen",productName: "Nombre del producto",
@@ -803,7 +823,7 @@ const T={
   profile:"الملف الشخصي",feed:"المنشورات",accounts:"الحسابات",
   settings:"الإعدادات",cart:"السلة",favorites:"المفضلة",
   notifications:"الإشعارات",orders:"طلبات البائع",
-  ordersShort:"الطلبات",admin:"لوحة الإدارة",home:"الرئيسية",
+  ordersShort:"الطلبات",myOrdersNav:"طلباتي",admin:"لوحة الإدارة",home:"الرئيسية",
   addProduct:"إضافة منتج",addProductTitle:"إضافة منتج جديد",
   productImage:"صورة المنتج",removeImage:"إزالة الصورة",
   productName:"اسم المنتج",description:"الوصف",price:"السعر",
