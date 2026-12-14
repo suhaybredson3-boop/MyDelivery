@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#168b45">
-<title>Shuruudaha iyo Xeerarka | MY DELIVERY</title>
+<title>Shuruudaha iyo Xeerarka | MATAAN ONLINE MALL</title>
 
 <link rel="stylesheet" href="theme.css">
 <script src="theme.js" defer></script>
@@ -116,7 +116,7 @@ footer{
 <body>
 
 <header>
- <a class="brand" href=settings.html>MY DELIVERY</a>
+ <a class="brand" href=settings.html>MATAAN ONLINE MALL</a>
  <a class="back" href="javascript:history.back()">← Dib u noqo</a>
 </header>
 
@@ -125,7 +125,7 @@ footer{
  <section class="hero">
   <h1 id="pageTitle">Shuruudaha iyo Xeerarka</h1>
   <p id="pageIntro">
-   Fadlan akhri shuruudaha iyo xeerarka MY DELIVERY ka hor intaadan adeegsan madasha.
+   Fadlan akhri shuruudaha iyo xeerarka MATAAN ONLINE MALL ka hor intaadan adeegsan madasha.
   </p>
   <div class="updated" id="updatedAt">
    Nooca hadda jira
@@ -138,7 +138,7 @@ footer{
  </section>
 
  <div style="text-align:center;margin-top:20px">
-  <p>Su'aalo ma qabtaa? La xiriir maamulka MY DELIVERY.</p>
+  <p>Su'aalo ma qabtaa? La xiriir maamulka MATAAN ONLINE MALL.</p>
   <a class="contact" href="mailto:suhaybredson3@gmail.com">
    La xiriir maamulka
   </a>
@@ -147,7 +147,7 @@ footer{
 </main>
 
 <footer>
- © <span id="year"></span> MY DELIVERY. All rights reserved.
+ © <span id="year"></span> MATAAN ONLINE MALL. All rights reserved.
 </footer>
 
 <script type="module">
@@ -169,7 +169,7 @@ document.getElementById("year").textContent =
 const defaultSections = [
  {
   heading:"1. Shuruudaha Guud",
-  body:"MY DELIVERY waa madal isku xirta macaamiisha iyo ganacsatada. Isticmaalka madashu wuxuu ka dhigan yahay inaad oggolaatay inaad raacdo shuruudaha adeegga."
+  body:"MATAAN ONLINE MALL waa madal isku xirta macaamiisha iyo ganacsatada. Isticmaalka madashu wuxuu ka dhigan yahay inaad oggolaatay inaad raacdo shuruudaha adeegga."
  },
  {
   heading:"2. Xeerarka Macaamiisha",
@@ -181,7 +181,7 @@ const defaultSections = [
  },
  {
   heading:"4. Dalabaadka iyo Joojinta",
-  body:"Dalab kasta waa in si taxaddar leh loo hubiyaa ka hor xaqiijinta. Joojinta, beddelka ama xalinta khilaafaadka dalabka waxaa lagu maamuli doonaa habraacyada MY DELIVERY iyo heshiiska u dhexeeya dhinacyada."
+  body:"Dalab kasta waa in si taxaddar leh loo hubiyaa ka hor xaqiijinta. Joojinta, beddelka ama xalinta khilaafaadka dalabka waxaa lagu maamuli doonaa habraacyada MATAAN ONLINE MALL iyo heshiiska u dhexeeya dhinacyada."
  },
  {
   heading:"5. Lacag-bixinta iyo Is-diiwaangelinta",
@@ -189,7 +189,7 @@ const defaultSections = [
  },
  {
   heading:"6. Asturnaanta iyo Xogta",
-  body:"MY DELIVERY waxay isticmaali kartaa xogta lagama maarmaanka u ah bixinta adeegyada madasha. Isticmaalayaashu waa inay ilaaliyaan xogtooda gelitaanka, ayna ka fogaadaan la wadaagista dadka kale."
+  body:"MATAAN ONLINE MALL waxay isticmaali kartaa xogta lagama maarmaanka u ah bixinta adeegyada madasha. Isticmaalayaashu waa inay ilaaliyaan xogtooda gelitaanka, ayna ka fogaadaan la wadaagista dadka kale."
  },
  {
   heading:"7. Amniga iyo Isticmaalka Saxda ah",
@@ -197,7 +197,7 @@ const defaultSections = [
  },
  {
   heading:"8. Xiriirka Maamulka",
-  body:"Haddii aad qabto su'aal, cabasho ama khilaaf la xiriira adeegga, waxaad la xiriiri kartaa maamulka MY DELIVERY."
+  body:"Haddii aad qabto su'aal, cabasho ama khilaaf la xiriira adeegga, waxaad la xiriiri kartaa maamulka MATAAN ONLINE MALL."
  }
 ];
 
@@ -232,7 +232,7 @@ onSnapshot(
 
   if(!snapshot.exists()){
    title.textContent="Shuruudaha iyo Xeerarka";
-   intro.textContent="Fadlan akhri shuruudaha MY DELIVERY.";
+   intro.textContent="Fadlan akhri shuruudaha MATAAN ONLINE MALL.";
    showSections(defaultSections);
    updatedAt.textContent="Shuruudaha guud";
    return;
@@ -244,7 +244,7 @@ onSnapshot(
    data.title || "Shuruudaha iyo Xeerarka";
 
   intro.textContent =
-   data.intro || "Fadlan akhri shuruudaha MY DELIVERY.";
+   data.intro || "Fadlan akhri shuruudaha MATAAN ONLINE MALL.";
 
   showSections(
    Array.isArray(data.sections)
@@ -257,7 +257,7 @@ onSnapshot(
     "La cusboonaysiiyay: " +
     data.updatedAt.toDate().toLocaleDateString("so-SO");
   }else{
-   updatedAt.textContent="Shuruudaha MY DELIVERY";
+   updatedAt.textContent="Shuruudaha MATAAN ONLINE MALL";
   }
  },
  (error)=>{
