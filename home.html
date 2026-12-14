@@ -5,10 +5,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#168b45">
-<title>MY DELIVERY | Home</title>
+<title>MATAAN ONLINE MALL | Home</title>
 
-<link rel="icon" type="image/png" href="logo.png">
-<link rel="apple-touch-icon" href="logo.png">
+<link rel="icon" type="image/png" href="logo.svg">
+<link rel="apple-touch-icon" href="logo.svg">
 <link rel="stylesheet" href="theme.css">
 <script src="theme.js" defer></script>
 <script src="orders-new-badge.js" defer></script>
@@ -451,8 +451,8 @@ html[dir="rtl"] .sellerLine{justify-content:flex-start}
  </button>
 
  <div class="brand">
-  <img src="logo.png" alt="MY DELIVERY">
-  <div><strong>MY DELIVERY</strong><small>Delivery Made Easy</small></div>
+  <img src="logo.svg" alt="MATAAN ONLINE MALL">
+  <div><strong>MATAAN ONLINE MALL</strong><small>Shop Everything, Online.</small></div>
  </div>
 
  <div class="topSpacer"></div>
@@ -508,7 +508,7 @@ html[dir="rtl"] .sellerLine{justify-content:flex-start}
 
 <aside class="side" id="sidebar">
  <div class="sideHead">
-  <div class="sideBrand"><img src="logo.png" alt=""><strong>MY DELIVERY</strong></div>
+  <div class="sideBrand"><img src="logo.svg" alt=""><strong>MATAAN ONLINE MALL</strong></div>
   <button class="closeBtn" id="sideClose" aria-label="Close menu">✕</button>
  </div>
 
@@ -1255,7 +1255,7 @@ function buildProductCard(p){
   <div class="productImage">
    ${image
     ?`<img src="${escapeHTML(image)}" alt="${escapeHTML(name)}" loading="lazy">`
-    :`<span class="imagePlaceholder">MY DELIVERY</span>`}
+    :`<span class="imagePlaceholder">MATAAN ONLINE MALL</span>`}
    <button class="favBtn" type="button" aria-label="Favorite">
     <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/></svg>
    </button>
@@ -1891,7 +1891,7 @@ $("productForm").onsubmit=async e=>{
   const image=await imageToBase64(file);
 
   const businessType=isAdmin
-   ?"MY DELIVERY"
+   ?"MATAAN ONLINE MALL"
    :(userData?.businessType||
      userData?.businessCategory||
      userData?.business||
@@ -1907,7 +1907,7 @@ $("productForm").onsubmit=async e=>{
    sellerId:currentUser.uid,
    userId:currentUser.uid,
    sellerName:isAdmin
-    ?"MY DELIVERY Admin"
+    ?"MATAAN ONLINE MALL Admin"
     :(userData?.company||
       userData?.name||
       currentUser.displayName||
