@@ -244,20 +244,23 @@ button:disabled{opacity:.55;cursor:not-allowed}
   </div>
  </section>
 
- <section class="card" style="margin:16px 0;padding:18px">
- <h3 style="margin:0 0 6px">Android App Update</h3>
- <p class="muted" style="margin:0 0 14px">Ku daabac nooca cusub ee MATAAN ONLINE MALL Buyer App.</p>
- <div class="form-grid">
-  <label>Version Code<input id="androidLatestVersionCode" type="number" min="1" step="1" placeholder="4" required></label>
-  <label>Version Name<input id="androidLatestVersionName" type="text" maxlength="30" placeholder="1.3" required></label>
-  <label style="grid-column:1/-1">APK Download URL (HTTPS)<input id="androidApkUrl" type="url" placeholder="https://..." required></label>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:16px 0">
+  <section class="card">
+   <h3 style="margin:0 0 6px">Website Control</h3>
+   <p class="muted" style="margin:0 0 14px">Daar ama dami website-ka MATAAN ONLINE MALL.</p>
+   <div id="websiteStatus" class="badge" style="margin-bottom:12px">Loading...</div>
+   <button class="btn" id="toggleWebsite" type="button" disabled>Loading...</button>
+  </section>
+  <section class="card">
+   <h3 style="margin:0 0 6px">App Update</h3>
+   <p class="muted" style="margin:0 0 14px">Geli URL-ga APK-ga cusub ee app-ka.</p>
+   <label>App Update URL (HTTPS)
+    <input class="field" id="appUpdateUrl" type="url" placeholder="https://..." style="margin-top:7px">
+   </label>
+   <button class="btn" id="saveAppUpdateUrl" type="button" style="margin-top:12px">Save App Update URL</button>
+   <div class="muted" id="appUpdateStatus" style="margin-top:8px">Loading app update URL...</div>
+  </section>
  </div>
- <label style="display:flex;align-items:center;gap:8px;margin:12px 0">
-  <input id="androidForceUpdate" type="checkbox"> Require users to update before continuing
- </label>
- <button class="btn btn-primary" id="saveAndroidUpdate" type="button">Publish Android Update</button>
- <div class="muted" id="androidUpdateStatus" style="margin-top:8px">Loading update settings...</div>
-</section>
 
  <div class="grid stats-grid">
   <div class="card stat-card">
@@ -707,57 +710,81 @@ $("logoutBtn").addEventListener("click",async()=>{
    DIGITAL DASHBOARD SETTINGS
 ========================= */
 
+let websiteIsEnabled=true;
+
 function startSettingsListener(){
  const settingsRef=doc(db,"systemSettings","global");
-
  settingsUnsubscribe=onSnapshot(settingsRef,snapshot=>{
   const data=snapshot.exists()?snapshot.data():{};
   $("dashboardConnection").textContent="Firebase connected";
   $("connectionDot").style.background="#b9f6ca";
-  renderAndroidUpdateSettings(data);
+  websiteIsEnabled=data.websiteEnabled!==false;
+  renderWebsiteControl();
+  $("appUpdateUrl").value=data.downloadUrl||"";
+  $("appUpdateStatus").textContent=data.downloadUrl
+   ? "App update URL waa la kaydiyey."
+   : "Weli URL app update lama gelin.";
  },error=>{
   console.error("Settings listener:",error);
   $("dashboardConnection").textContent="Firebase connection issue";
   $("connectionDot").style.background="#ffd166";
+  $("websiteStatus").textContent="Unable to load settings";
+  $("toggleWebsite").disabled=true;
   toast("Ma akhrin karo systemSettings. Hubi Firestore Rules.");
  });
 }
 
-/* Publish Android update metadata using the exact keys read by the Android app. */
-function renderAndroidUpdateSettings(data={}){
- $("androidLatestVersionCode").value=data.androidLatestVersionCode??"";
- $("androidLatestVersionName").value=data.androidLatestVersionName??"";
- $("androidApkUrl").value=data.androidApkUrl??"";
- $("androidForceUpdate").checked=data.androidForceUpdate===true;
- $("androidUpdateStatus").textContent=data.androidLatestVersionCode
-  ? "Published: "+(data.androidLatestVersionName||"Version")+" ("+data.androidLatestVersionCode+")"
-  : "No Android update has been published.";
+function renderWebsiteControl(){
+ const status=$("websiteStatus");
+ const button=$("toggleWebsite");
+ status.textContent=websiteIsEnabled?"WEBSITE ON":"WEBSITE OFF";
+ status.className=websiteIsEnabled?"badge":"badge red";
+ button.textContent=websiteIsEnabled?"Turn Website OFF":"Turn Website ON";
+ button.className=websiteIsEnabled?"btn btn-danger":"btn";
+ button.disabled=false;
 }
-$("saveAndroidUpdate").addEventListener("click",async()=>{
- const button=$("saveAndroidUpdate");
- const versionCode=Number($("androidLatestVersionCode").value);
- const versionName=$("androidLatestVersionName").value.trim();
- const apkUrl=$("androidApkUrl").value.trim();
- const forceUpdate=$("androidForceUpdate").checked;
- if(!Number.isInteger(versionCode)||versionCode<1||!versionName||!apkUrl.startsWith("https://")){
-  toast("Geli Version Code, Version Name iyo HTTPS APK URL sax ah.");
+
+$("toggleWebsite").addEventListener("click",async()=>{
+ const button=$("toggleWebsite");
+ const nextValue=!websiteIsEnabled;
+ const action=nextValue?"shid":"dami";
+ if(!confirm("Ma hubtaa inaad "+action+" website-ka?"))return;
+ button.disabled=true;
+ try{
+  await setDoc(doc(db,"systemSettings","global"),{
+   websiteEnabled:nextValue,
+   websiteUpdatedAt:serverTimestamp(),
+   websiteUpdatedBy:currentUser.uid
+  },{merge:true});
+  websiteIsEnabled=nextValue;
+  renderWebsiteControl();
+  toast(nextValue?"Website waa ON.":"Website waa OFF.");
+ }catch(error){
+  console.error("Website control:",error);
+  toast("Website setting lama kaydin: "+error.message);
+  button.disabled=false;
+ }
+});
+
+$("saveAppUpdateUrl").addEventListener("click",async()=>{
+ const button=$("saveAppUpdateUrl");
+ const url=$("appUpdateUrl").value.trim();
+ if(url&&!url.startsWith("https://")){
+  toast("Geli URL HTTPS sax ah.");
   return;
  }
  button.disabled=true;
  try{
   await setDoc(doc(db,"systemSettings","global"),{
-   androidLatestVersionCode:versionCode,
-   androidLatestVersionName:versionName,
-   androidApkUrl:apkUrl,
-   androidForceUpdate:forceUpdate,
-   androidUpdatePublishedAt:serverTimestamp(),
-   androidUpdatePublishedBy:currentUser.uid
+   downloadUrl:url,
+   appUpdateUrlUpdatedAt:serverTimestamp(),
+   appUpdateUrlUpdatedBy:currentUser.uid
   },{merge:true});
-  $("androidUpdateStatus").textContent="Update published: "+versionName+" ("+versionCode+").";
-  toast("Android update waa la daabacay.");
+  $("appUpdateStatus").textContent=url?"App update URL waa la kaydiyey.":"App update URL waa la nadiifiyey.";
+  toast("App update URL waa la kaydiyey.");
  }catch(error){
-  console.error("Publish Android update:",error);
-  toast("Update publish error: "+error.message);
+  console.error("Save app update URL:",error);
+  toast("URL lama kaydin: "+error.message);
  }finally{
   button.disabled=false;
  }
