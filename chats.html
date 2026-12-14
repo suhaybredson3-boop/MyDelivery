@@ -25,7 +25,7 @@ select,.themeBtn{height:38px;border:1px solid var(--border);border-radius:10px;b
 .intro h1{font-size:21px;margin:0 0 7px}
 .intro p{font-size:13px;color:var(--muted);line-height:1.6;margin:0}
 #chatList{display:grid;gap:10px}
-.chat{padding:15px}
+.chat{padding:15px;cursor:pointer}.chat:active{transform:scale(.99)}
 .chat strong{display:block;margin-bottom:6px}
 .chat p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
 .empty{border-style:dashed;padding:30px;text-align:center;color:var(--muted);font-size:14px}
@@ -85,6 +85,7 @@ document.getElementById("themeBtn").addEventListener("click",()=>{
 window.addEventListener("storage",e=>{if(e.key===LANG_KEY)paintLanguage();});
 paintLanguage();
 const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+list.addEventListener("click",event=>{ const card=event.target.closest("[data-chat-id]"); if(card) location.href="chat.html?id="+encodeURIComponent(card.dataset.chatId); });
 onAuthStateChanged(auth,user=>{
  if(!user){location.replace("login.html");return;}
  const q=query(collection(db,"chats"),where("participantIds","array-contains",user.uid));
@@ -97,7 +98,7 @@ onAuthStateChanged(auth,user=>{
    const other=(chat.participantIds||[]).find(id=>id!==user.uid)||"User";
    const name=chat.participantNames?.[other]||chat.otherParticipantName||t.generic;
    const preview=chat.lastMessage||t.newMessage;
-   return '<article class="chat"><strong>'+esc(name)+'</strong><p>'+esc(preview)+'</p></article>';
+   return '<article class="chat" data-chat-id="'+esc(chat.id)+'"><strong>'+esc(name)+'</strong><p>'+esc(preview)+'</p></article>';
   }).join("");
  },error=>{
   console.error("Chats load:",error);
