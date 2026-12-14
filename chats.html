@@ -1,52 +1,108 @@
 <!DOCTYPE html>
-<html lang="so" data-theme="system">
+<html lang="so" dir="ltr" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#168b45">
 <title>Chats | MATAAN ONLINE MALL</title>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js" defer></script>
 <style>
-:root{--green:#168b45;--bg:#f4f8f5;--card:#fff;--text:#17251c;--muted:#718078;--border:#e1eae3}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-header{height:64px;background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:13px;padding:0 16px;position:sticky;top:0}
+:root{--green:#168b45;--bg:#f3faf5;--card:#fff;--text:#17251c;--muted:#78857c;--border:#e5ece7}
+html[data-theme="dark"]{--bg:#101a14;--card:#1a2920;--text:#edf7ef;--muted:#a4b4a8;--border:#304337}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;transition:background .2s,color .2s}
+header{min-height:64px;background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:9px 15px;position:sticky;top:0;z-index:5}
 header a{color:var(--green);text-decoration:none;font-weight:700}
-header strong{font-size:17px}.wrap{max-width:760px;margin:24px auto;padding:0 15px}
-.intro{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:19px;margin-bottom:15px}
-.intro h1{font-size:21px;margin:0 0 7px}.intro p{font-size:13px;color:var(--muted);line-height:1.6;margin:0}
-#chatList{display:grid;gap:10px}.chat{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:15px}
-.chat strong{display:block;margin-bottom:6px}.chat p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
-.empty{background:var(--card);border:1px dashed var(--border);border-radius:15px;padding:30px;text-align:center;color:var(--muted);font-size:14px}
-.badge{display:inline-block;background:#e53935;color:#fff;border-radius:20px;padding:3px 8px;font-size:9px;font-weight:800;margin-left:7px}
+header strong{font-size:17px;flex:1}
+.tools{display:flex;align-items:center;gap:8px}
+select,.themeBtn{height:38px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);padding:0 9px;font-size:12px}
+.themeBtn{width:40px;padding:0;font-size:18px;cursor:pointer}
+.badge{display:inline-block;background:#e53935;color:#fff;border-radius:20px;padding:3px 8px;font-size:9px;font-weight:800}
+.wrap{max-width:760px;margin:24px auto;padding:0 15px}
+.intro,.chat,.empty{background:var(--card);border:1px solid var(--border);border-radius:16px}
+.intro{padding:19px;margin-bottom:15px}
+.intro h1{font-size:21px;margin:0 0 7px}
+.intro p{font-size:13px;color:var(--muted);line-height:1.6;margin:0}
+#chatList{display:grid;gap:10px}
+.chat{padding:15px}
+.chat strong{display:block;margin-bottom:6px}
+.chat p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.empty{border-style:dashed;padding:30px;text-align:center;color:var(--muted);font-size:14px}
+html[dir="rtl"] header{flex-direction:row-reverse}
+html[dir="rtl"] .wrap{text-align:right}
+@media(max-width:430px){header{gap:8px;padding:8px 10px}.tools{gap:5px}select{max-width:95px;padding:0 5px}}
 </style>
 </head>
 <body>
-<header><a href="home.html">← Home</a><strong>Chats</strong><span class="badge">NEW</span></header>
+<header>
+ <a href="home.html" data-t="home">Home</a>
+ <strong data-t="chats">Chats</strong>
+ <span class="badge">NEW</span>
+ <div class="tools">
+  <select id="langSel" aria-label="Language">
+   <option value="so">SO</option><option value="en">EN</option><option value="ar">AR</option><option value="tr">TR</option>
+  </select>
+  <button class="themeBtn" id="themeBtn" type="button" aria-label="Toggle light and dark theme">◐</button>
+ </div>
+</header>
 <main class="wrap">
-<section class="intro"><h1>Farriimahaaga</h1><p>Halkan waxaa ka muuqan doona wada sheekaysiyada aad la leedahay ganacsatada ama macaamiisha.</p></section>
-<div id="chatList"><div class="empty">Waa la soo rarayaa chats-ka...</div></div>
+ <section class="intro">
+  <h1 data-t="messages">Farriimahaaga</h1>
+  <p data-t="intro">Halkan waxaa ka muuqan doona wada sheekaysiyada aad la leedahay ganacsatada ama macaamiisha.</p>
+ </section>
+ <div id="chatList"><div class="empty" data-t="loading">Waa la soo rarayaa chats-ka...</div></div>
 </main>
 <script type="module">
 import {auth,db} from "./firebase.js";
 import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
 import {collection,query,where,onSnapshot} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+import {language,applyLanguage,LANG_KEY} from "./common.js";
 const list=document.getElementById("chatList");
+const labels={
+ so:{home:"Home",chats:"Chats",messages:"Farriimahaaga",intro:"Halkan waxaa ka muuqan doona wada sheekaysiyada aad la leedahay ganacsatada ama macaamiisha.",loading:"Waa la soo rarayaa chats-ka...",empty:"Weli ma lihid wada sheekaysi. Ka bilow inaad la xiriirto ganacsade.",generic:"Wada sheekaysi",newMessage:"Wada sheekaysi cusub",error:"Chats lama soo rari karin. Hubi Firestore Rules."},
+ en:{home:"Home",chats:"Chats",messages:"Your messages",intro:"Your conversations with businesses or customers will appear here.",loading:"Loading chats...",empty:"You have no conversations yet. Start by contacting a business.",generic:"Conversation",newMessage:"New conversation",error:"Chats could not load. Check Firestore Rules."},
+ ar:{home:"الرئيسية",chats:"المحادثات",messages:"رسائلك",intro:"ستظهر هنا محادثاتك مع المتاجر أو العملاء.",loading:"جارٍ تحميل المحادثات...",empty:"لا توجد محادثات بعد. ابدأ بالتواصل مع متجر.",generic:"محادثة",newMessage:"محادثة جديدة",error:"تعذر تحميل المحادثات. تحقق من قواعد Firestore."},
+ tr:{home:"Ana Sayfa",chats:"Sohbetler",messages:"Mesajların",intro:"İşletmelerle veya müşterilerle konuşmaların burada görünür.",loading:"Sohbetler yükleniyor...",empty:"Henüz sohbetin yok. Bir işletmeyle iletişime geç.",generic:"Sohbet",newMessage:"Yeni sohbet",error:"Sohbetler yüklenemedi. Firestore kurallarını kontrol et."}
+};
+function paintLanguage(){
+ const lang=language();
+ const t=labels[lang]||labels.so;
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ document.querySelectorAll("[data-t]").forEach(el=>{const value=t[el.dataset.t];if(value)el.textContent=value;});
+ document.getElementById("langSel").value=lang;
+}
+document.getElementById("langSel").value=language();
+document.getElementById("langSel").addEventListener("change",e=>{
+ try{localStorage.setItem(LANG_KEY,e.target.value);}catch(error){}
+ paintLanguage();
+});
+document.getElementById("themeBtn").addEventListener("click",()=>{
+ const theme=window.MyDeliveryTheme;
+ if(theme)theme.setTheme(theme.getActiveTheme()==="dark"?"light":"dark");
+});
+window.addEventListener("storage",e=>{if(e.key===LANG_KEY)paintLanguage();});
+paintLanguage();
 const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 onAuthStateChanged(auth,user=>{
- if(!user){location.href="login.html";return;}
+ if(!user){location.replace("login.html");return;}
  const q=query(collection(db,"chats"),where("participantIds","array-contains",user.uid));
  onSnapshot(q,snapshot=>{
-  if(snapshot.empty){list.innerHTML='<div class="empty">Weli ma lihid wada sheekaysi. Ka bilow inaad la xiriirto ganacsade.</div>';return;}
+  const t=labels[language()]||labels.so;
+  if(snapshot.empty){list.innerHTML='<div class="empty">'+esc(t.empty)+'</div>';return;}
   const chats=snapshot.docs.map(d=>({id:d.id,...d.data()}));
   chats.sort((a,b)=>(b.updatedAt?.toMillis?.()||0)-(a.updatedAt?.toMillis?.()||0));
   list.innerHTML=chats.map(chat=>{
    const other=(chat.participantIds||[]).find(id=>id!==user.uid)||"User";
-   const name=chat.participantNames?.[other]||chat.otherParticipantName||"Wada sheekaysi";
-   const preview=chat.lastMessage||"Wada sheekaysi cusub";
+   const name=chat.participantNames?.[other]||chat.otherParticipantName||t.generic;
+   const preview=chat.lastMessage||t.newMessage;
    return '<article class="chat"><strong>'+esc(name)+'</strong><p>'+esc(preview)+'</p></article>';
   }).join("");
  },error=>{
   console.error("Chats load:",error);
-  list.innerHTML='<div class="empty">Chats lama soo rari karin. Hubi Firestore Rules.</div>';
+  const t=labels[language()]||labels.so;
+  list.innerHTML='<div class="empty">'+esc(t.error)+'</div>';
  });
 });
 </script>
