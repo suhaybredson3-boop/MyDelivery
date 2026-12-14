@@ -359,12 +359,11 @@ html[data-theme="dark"] .avatar-wrap{border-color:var(--card)}
   <span class="soon-tag">SOON</span>
  </button>
 
-<button class="menu-btn coming" id="menuAddress">
+<button class="menu-btn" id="menuAddress" type="button" aria-label="Open Chats">
   <svg viewBox="0 0 24 24">
     <path d="M21 11.5a8.5 8.5 0 0 1-12.2 7.6L3 21l1.9-5.8A8.5 8.5 0 1 1 21 11.5z"/>
   </svg>
   <span>Chat</span>
-  <span class="soon-tag">SOON</span>
 </button>
 
  <button class="menu-btn" id="menuOrders">
@@ -639,7 +638,7 @@ $("menuFollowers").onclick = ()=>{
 
 $("menuAddress").onclick = ()=>{
  closeSide();
- showComingSoon();
+ location.href = "chats.html";
 };
 
 /* SECTIONS */
