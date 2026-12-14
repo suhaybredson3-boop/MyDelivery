@@ -39,7 +39,7 @@ svg{
 .brand-mark{
  width:43px;height:43px;border-radius:13px;
  background:var(--green);color:white;
- display:grid;place-items:center;font-size:20px
+ display:grid;place-items:center;font-size:16px;font-weight:900;letter-spacing:-1px
 }
 .icon-btn,.side-close,.close-modal{
  width:43px;height:43px;border-radius:13px;
@@ -321,7 +321,7 @@ html[data-theme="dark"] .avatar-wrap{border-color:var(--card)}
   <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
  </button>
  <div class="brand">
-  <div class="brand-mark">M</div>MY <span>DELIVERY</span>
+  <div class="brand-mark">MD</div>MATAAN <span>ONLINE MALL</span>
  </div>
 </header>
 
@@ -329,7 +329,7 @@ html[data-theme="dark"] .avatar-wrap{border-color:var(--card)}
 
 <aside class="sidebar" id="side">
  <div class="side-head">
-  <div class="side-title">MY <span>DELIVERY</span></div>
+  <div class="side-title">MATAAN <span>ONLINE MALL</span></div>
   <button class="side-close" id="sideClose" aria-label="Close menu">
    <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>
   </button>
@@ -347,16 +347,14 @@ html[data-theme="dark"] .avatar-wrap{border-color:var(--card)}
   <span>My Products</span>
  </button>
 
- <button class="menu-btn coming" id="menuFollowing">
+ <button class="menu-btn" id="menuFollowing">
   <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M20 8v6m-3-3h6"/></svg>
   <span>Following</span>
-  <span class="soon-tag">SOON</span>
  </button>
 
- <button class="menu-btn coming" id="menuFollowers">
+ <button class="menu-btn" id="menuFollowers">
   <svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 8v6m-3-3h6"/></svg>
   <span>Followers</span>
-  <span class="soon-tag">SOON</span>
  </button>
 
 <button class="menu-btn" id="menuAddress" type="button" aria-label="Open Chats">
@@ -438,6 +436,8 @@ html[data-theme="dark"] .avatar-wrap{border-color:var(--card)}
    <div class="stats">
     <div class="stat"><strong id="productCount">0</strong> Products</div>
     <div class="stat"><strong id="orderCount">0</strong> Orders</div>
+    <div class="stat"><strong id="profileFollowersCount">0</strong> Followers</div>
+    <div class="stat"><strong id="profileFollowingCount">0</strong> Following</div>
    </div>
   </div>
  </section>
@@ -459,6 +459,16 @@ html[data-theme="dark"] .avatar-wrap{border-color:var(--card)}
   <section id="notifsSec" class="hidden">
    <div class="section-head"><h2>Notifications</h2></div>
    <div id="notificationsList"></div>
+  </section>
+
+  <section id="followingSec" class="hidden">
+   <div class="section-head"><h2>Following</h2></div>
+   <div id="followingList"></div>
+  </section>
+
+  <section id="followersSec" class="hidden">
+   <div class="section-head"><h2>Followers</h2></div>
+   <div id="followersList"></div>
   </section>
 
  </div>
@@ -628,12 +638,14 @@ function showComingSoon(){
 
 $("menuFollowing").onclick = ()=>{
  closeSide();
- showComingSoon();
+ showSection("followingSec");
+ loadFollowList("following");
 };
 
 $("menuFollowers").onclick = ()=>{
  closeSide();
- showComingSoon();
+ showSection("followersSec");
+ loadFollowList("followers");
 };
 
 $("menuAddress").onclick = ()=>{
@@ -642,7 +654,7 @@ $("menuAddress").onclick = ()=>{
 };
 
 /* SECTIONS */
-const sections = ["productsSec","ordersSec","notifsSec"];
+const sections = ["productsSec","ordersSec","notifsSec","followingSec","followersSec"];
 
 function showSection(id){
 
@@ -660,7 +672,9 @@ function showSection(id){
   profileSec:"menuProfile",
   productsSec:"menuProducts",
   ordersSec:"menuOrders",
-  notifsSec:"menuNotifs"
+  notifsSec:"menuNotifs",
+  followingSec:"menuFollowing",
+  followersSec:"menuFollowers"
  }[id];
 
  if(active && $(active)) $(active).classList.add("active");
@@ -1133,6 +1147,88 @@ async function loadNotifications(){
  }
 }
 
+/* FOLLOWERS + FOLLOWING */
+function formatSocialCount(value){
+ const count = Number(value) || 0;
+ if(count >= 10000) return Math.floor(count / 1000) + "K";
+ return String(count);
+}
+
+async function loadFollowCounts(){
+ if(!me) return;
+ try{
+  const [followersSnap,followingSnap] = await Promise.all([
+   getDocs(query(collection(db,"follows"),where("sellerId","==",me.uid))),
+   getDocs(query(collection(db,"follows"),where("followerId","==",me.uid)))
+  ]);
+  $("profileFollowersCount").textContent = formatSocialCount(followersSnap.size);
+  $("profileFollowingCount").textContent = formatSocialCount(followingSnap.size);
+ }catch(error){
+  console.warn("Follow counts could not load:",error);
+ }
+}
+
+async function loadFollowList(type){
+ const container = $(type === "followers" ? "followersList" : "followingList");
+ container.innerHTML = '<div class="loading">Loading...</div>';
+ if(!me) return;
+ try{
+  const field = type === "followers" ? "sellerId" : "followerId";
+  const snap = await getDocs(query(collection(db,"follows"),where(field,"==",me.uid)));
+  if(snap.empty){
+   container.innerHTML = type === "followers"
+    ? '<div class="empty">Weli cid kuma soo raacin.</div>'
+    : '<div class="empty">Weli ma raacdid shirkad ama seller.</div>';
+   return;
+  }
+  const otherIds = snap.docs.map(item => {
+   const data = item.data();
+   return type === "followers" ? data.followerId : data.sellerId;
+  }).filter(id => id && id !== me.uid);
+  const uniqueIds = [...new Set(otherIds)];
+  const profiles = await Promise.all(uniqueIds.map(async uid => {
+   try{
+    const userSnap = await getDoc(doc(db,"users",uid));
+    return {uid,data:userSnap.exists()?userSnap.data():{}};
+   }catch(error){
+    console.warn("Follow profile read:",error);
+    return {uid,data:{}};
+   }
+  }));
+  container.innerHTML = "";
+  profiles.forEach(profile => {
+   const data = profile.data || {};
+   const card = document.createElement("div");
+   card.className = "list-card";
+   const avatar = document.createElement("div");
+   avatar.style.cssText = "width:42px;height:42px;border-radius:50%;background:var(--soft);color:var(--green);display:grid;place-items:center;font-weight:800;flex-shrink:0;overflow:hidden";
+   const photo = data.photoURL || data.photo || "";
+   if(photo){
+    const img = document.createElement("img");
+    img.src = photo;
+    img.alt = "";
+    img.style.cssText = "width:100%;height:100%;object-fit:cover";
+    avatar.appendChild(img);
+   }else{
+    avatar.textContent = String(data.companyName || data.fullName || data.name || "U").trim().charAt(0).toUpperCase();
+   }
+   const info = document.createElement("div");
+   info.className = "list-info";
+   const title = document.createElement("strong");
+   title.textContent = data.companyName || data.businessName || data.fullName || data.name || "User";
+   const small = document.createElement("small");
+   small.textContent = data.role === "seller" || data.accountType === "seller" ? "Seller" : "Member";
+   info.append(title,small);
+   card.append(avatar,info);
+   container.appendChild(card);
+  });
+  if(!profiles.length) container.innerHTML = '<div class="empty">Liiskan waxba kuma jiraan.</div>';
+ }catch(error){
+  console.error("Follow list error:",error);
+  container.innerHTML = '<div class="empty">Liiska lama soo rari karin. ' + escapeHTML(error.message) + '</div>';
+ }
+}
+
 /* COUNTS */
 async function loadCounts(){
 
@@ -1169,6 +1265,8 @@ async function loadCounts(){
    console.log("Order count:",error.message);
   }
  }
+
+ loadFollowCounts();
 }
 
 /* NAVIGATION */
