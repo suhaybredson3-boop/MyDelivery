@@ -554,6 +554,11 @@ html[dir="rtl"] .sellerLine{justify-content:flex-start}
   <span data-t="admin">Admin Dashboard</span>
  </a>
 
+ <a class="sideLink customerOnly hidden" href="chats.html">
+  <svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.2 7.6L3 21l1.9-5.8A8.5 8.5 0 1 1 21 11.5z"/></svg>
+  <span>Chats</span><span class="newBadge">NEW</span>
+ </a>
+
  <hr class="sideDivider">
  <a class="sideLink hidden" id="loginLink" href="login.html">Login</a>
  <button class="sideLink hidden" id="logoutBtn" type="button">Logout</button>
@@ -582,12 +587,12 @@ html[dir="rtl"] .sellerLine{justify-content:flex-start}
   <span data-t="addProduct">Add Product</span>
  </button>
 
-<button class="customerOnly hidden" id="locationNav" type="button">
+<a class="customerOnly hidden" href="chats.html" aria-label="Chats" style="position:relative">
   <svg viewBox="0 0 24 24">
     <path d="M21 11.5a8.5 8.5 0 0 1-12.2 7.6L3 21l1.9-5.8A8.5 8.5 0 1 1 21 11.5z"/>
   </svg>
-  <span>Chat</span>
-</button>
+  <span>Chat</span><span class="newBadge">NEW</span>
+</a>
 
  <a href="profile.html">
   <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
@@ -1951,20 +1956,6 @@ window.addEventListener("storage",e=>{
 window.addEventListener("pageshow",()=>{
  updateCartBadges();
 });
-
-function showComingSoon(){
- const messages={
-so:"Adeegga wada sheekaysiga dhawaan ayuu imanayaa!",
-en:"Chat feature is Coming Soon!",
-ar:"ستتوفر خدمة المحادثة قريباً!",
-fr:"La fonction de discussion arrive bientôt !",
-tr:"Sohbet özelliği çok yakında!",
-es:"¡La función de chat llegará pronto!"
- };
- showNotice(messages[language()]||messages.so);
-}
-
-$("locationNav").onclick=showComingSoon;
 
 window.addEventListener("beforeunload",()=>{
  cleanupListeners();
