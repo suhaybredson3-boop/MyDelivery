@@ -25,7 +25,7 @@ function showMaintenance(message) {
           <path d="M12 3v9"/><path d="M7.5 5.8a8 8 0 1 0 9 0"/>
         </svg>
       </div>
-      <h2>MY DELIVERY</h2>
+      <h2>MATAAN ONLINE MALL</h2>
       <p id="maintenanceMessage"></p>
       <button id="maintenanceRetry" type="button">Dib u hubi</button>
     </div>`;
@@ -49,7 +49,7 @@ onSnapshot(settingsRef, (snapshot) => {
   const settings = snapshot.data() || {};
   if (settings.websiteEnabled === false) {
     showMaintenance(settings.maintenanceMessage || settings.websiteMessage || settings.offMessage ||
-      "Website-ka MY DELIVERY hadda waa xiran yahay. Fadlan mar kale isku day.");
+      "Website-ka MATAAN ONLINE MALL hadda waa xiran yahay. Fadlan mar kale isku day.");
   } else {
     hideMaintenance();
   }
