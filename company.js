@@ -117,6 +117,13 @@ function renderFollow() {
   btn.innerHTML = (isFollowing ? ICON_CHECK : ICON_PLUS) + `<span>${escapeHTML(isFollowing ? tr("following") : tr("follow"))}</span>`;
   btn.disabled = followBusy;
 
+  const messageBtn = $("messageBtn");
+  if (messageBtn) {
+    const canMessage = !!user && !isOwner && session.role === "buyer" && isFollowing;
+    messageBtn.classList.toggle("hidden", !canMessage);
+    messageBtn.disabled = followBusy;
+  }
+
   const info = $("followersInfo");
   const showCount = isOwner && followersCount !== null;
   info.classList.toggle("hidden", !showCount);
@@ -168,6 +175,47 @@ async function toggleFollow() {
     if (n) { n.textContent = tr("followFailed"); n.classList.add("show"); setTimeout(() => n.classList.remove("show"), 2800); }
   } finally {
     followBusy = false;
+    renderFollow();
+  }
+}
+
+
+async function openOrCreateChat() {
+  const session = getSession();
+  const user = session.user;
+  if (!user || session.role !== "buyer" || user.uid === sellerId || !isFollowing) return;
+  const button = $("messageBtn");
+  if (button) { button.disabled = true; button.textContent = "Opening..."; }
+  try {
+    const followRef = doc(db, "follows", `${user.uid}_${sellerId}`);
+    const followSnap = await getDoc(followRef);
+    if (!followSnap.exists()) throw new Error("Follow the seller before messaging.");
+    const chatId = `${user.uid}_${sellerId}`;
+    const chatRef = doc(db, "chats", chatId);
+    const chatSnap = await getDoc(chatRef);
+    if (!chatSnap.exists()) {
+      const buyerName = user.displayName || user.email || "Buyer";
+      const sellerName = currentName() || "Seller";
+      await setDoc(chatRef, {
+        buyerId: user.uid,
+        sellerId,
+        participantIds: [user.uid, sellerId],
+        participantNames: { [user.uid]: buyerName, [sellerId]: sellerName },
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+    }
+    location.href = `chat.html?id=${encodeURIComponent(chatId)}`;
+  } catch (error) {
+    console.error("Open chat:", error);
+    const n = $("notice");
+    if (n) {
+      n.textContent = error.message || "Chat could not be opened.";
+      n.classList.add("show");
+      setTimeout(() => n.classList.remove("show"), 2800);
+    }
+  } finally {
+    if (button) { button.disabled = false; button.textContent = "Message"; }
     renderFollow();
   }
 }
@@ -259,6 +307,7 @@ $("loadMore").onclick = () => {
 initChrome(renderAll);
 
 $("followBtn").onclick = toggleFollow;
+if ($("messageBtn")) $("messageBtn").onclick = openOrCreateChat;
 
 watchSession(() => {
   updateCartBadge();
