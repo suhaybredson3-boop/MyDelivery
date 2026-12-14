@@ -70,31 +70,34 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .btn-blue{background:var(--blue)}
 .btn-sm{padding:8px 11px;font-size:12px}
 .grid{display:grid;gap:14px}
-.control-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dashboard-banner{
+ display:grid;grid-template-columns:1fr auto;align-items:center;gap:18px;
+ margin:0 0 17px;padding:22px;border-radius:20px;
+ color:#fff;background:linear-gradient(120deg,#0d6635,#168b45 58%,#27a35b);
+ box-shadow:0 12px 28px #168b4522;overflow:hidden;position:relative
+}
+.dashboard-banner:after{
+ content:"";position:absolute;width:210px;height:210px;border:1px solid #ffffff25;
+ border-radius:50%;right:90px;top:-135px;box-shadow:0 0 0 25px #ffffff0d,0 0 0 50px #ffffff08
+}
+.dashboard-welcome{display:flex;align-items:center;gap:14px;min-width:0;position:relative;z-index:1}
+.dashboard-symbol{
+ width:54px;height:54px;border-radius:16px;display:grid;place-items:center;
+ background:#ffffff20;border:1px solid #ffffff35;flex-shrink:0
+}
+.dashboard-banner h2{font-size:21px;margin:0 0 6px}
+.dashboard-banner p{margin:0;color:#e3f5e9;font-size:13px;line-height:1.5}
+.dashboard-meta{display:grid;gap:9px;min-width:190px;position:relative;z-index:1}
+.dashboard-pill{
+ display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;
+ background:#ffffff18;border:1px solid #ffffff30;font-size:12px;font-weight:700
+}
+.dashboard-dot{width:8px;height:8px;border-radius:50%;background:#b9f6ca;box-shadow:0 0 0 4px #b9f6ca22}
 .card{
  background:var(--card);border:1px solid var(--border);
  border-radius:16px;padding:17px;min-width:0;
 }
 .card-title{font-weight:800;font-size:15px;margin-bottom:13px}
-.control-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.control-icon{
- width:43px;height:43px;border-radius:13px;
- display:grid;place-items:center;background:#e8f5ed;color:var(--green);
- flex-shrink:0
-}
-.control-info{flex:1;min-width:0}
-.control-info strong{display:block;font-size:14px;margin-bottom:5px}
-.status{font-size:12px;color:var(--muted)}
-.switch{
- width:48px;height:27px;border:0;border-radius:30px;
- background:#aeb8b1;position:relative;flex-shrink:0;
-}
-.switch:after{
- content:"";position:absolute;width:21px;height:21px;
- background:white;border-radius:50%;top:3px;left:3px;transition:.2s;
-}
-.switch.active{background:var(--green)}
-.switch.active:after{left:24px}
 .stats-grid{grid-template-columns:repeat(5,minmax(0,1fr));margin:17px 0}
 .stat-card{display:flex;align-items:center;gap:12px}
 .stat-icon{
@@ -195,7 +198,6 @@ button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:560px){
  .container{padding:13px}
  .topbar{padding:0 12px}
- .control-grid{grid-template-columns:1fr}
  .stats-grid{grid-template-columns:repeat(2,1fr);gap:9px}
  .stat-card{padding:12px}
  .stat-number{font-size:20px}
@@ -228,28 +230,19 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <button class="btn btn-light" id="refreshAll">↻ Refresh</button>
  </div>
 
- <div class="grid control-grid">
-  <div class="card">
-   <div class="control-row">
-    <div class="control-icon"></div>
-    <div class="control-info">
-     <strong>Website Control</strong>
-     <div class="status" id="websiteState">Checking...</div>
-    </div>
-    <button class="switch" id="websiteToggle" aria-label="Website control"></button>
+ <section class="dashboard-banner" aria-label="Digital Dashboard">
+  <div class="dashboard-welcome">
+   <div class="dashboard-symbol" id="dashboardIcon"></div>
+   <div>
+    <h2>Digital Dashboard</h2>
+    <p>Hal meel ka maamul MATAAN ONLINE MALL, la soco xogta iyo hawlaha muhiimka ah.</p>
    </div>
   </div>
-  <div class="card">
-   <div class="control-row">
-    <div class="control-icon"></div>
-    <div class="control-info">
-     <strong>Buyer App Control</strong>
-     <div class="status" id="appState">Checking...</div>
-    </div>
-    <button class="switch" id="appToggle" aria-label="Buyer app control"></button>
-   </div>
+  <div class="dashboard-meta">
+   <div class="dashboard-pill"><span class="dashboard-dot"></span><span>Admin access verified</span></div>
+   <div class="dashboard-pill"><span class="dashboard-dot" id="connectionDot"></span><span id="dashboardConnection">Connecting to Firebase...</span></div>
   </div>
- </div>
+ </section>
 
  <section class="card" style="margin:16px 0;padding:18px">
  <h3 style="margin:0 0 6px">Android App Update</h3>
@@ -558,9 +551,7 @@ function addButtonIcon(button,name){
 function initializeIcons(){
  setIcon($("settingsBtn"),"settings");
 
- const controls=document.querySelectorAll(".control-icon");
- if(controls[0])setIcon(controls[0],"globe");
- if(controls[1])setIcon(controls[1],"phone");
+ setIcon($("dashboardIcon"),"chart","icon-lg");
 
  const stats=document.querySelectorAll(".stat-icon");
  ["package","store","user","cart","users"].forEach((name,i)=>{
@@ -713,7 +704,7 @@ $("logoutBtn").addEventListener("click",async()=>{
 });
 
 /* =========================
-   WEBSITE & APP CONTROL
+   DIGITAL DASHBOARD SETTINGS
 ========================= */
 
 function startSettingsListener(){
@@ -721,61 +712,16 @@ function startSettingsListener(){
 
  settingsUnsubscribe=onSnapshot(settingsRef,snapshot=>{
   const data=snapshot.exists()?snapshot.data():{};
-
-  const websiteEnabled=data.websiteEnabled!==false;
-  const appEnabled=data.appEnabled!==false;
-
-  updateSwitch("websiteToggle","websiteState",websiteEnabled);
-  updateSwitch("appToggle","appState",appEnabled);
+  $("dashboardConnection").textContent="Firebase connected";
+  $("connectionDot").style.background="#b9f6ca";
   renderAndroidUpdateSettings(data);
-
  },error=>{
   console.error("Settings listener:",error);
-  $("websiteState").textContent="Permission error";
-  $("appState").textContent="Permission error";
+  $("dashboardConnection").textContent="Firebase connection issue";
+  $("connectionDot").style.background="#ffd166";
   toast("Ma akhrin karo systemSettings. Hubi Firestore Rules.");
  });
 }
-
-function updateSwitch(buttonId,stateId,enabled){
- const button=$(buttonId);
- button.classList.toggle("active",enabled);
- $(stateId).textContent=enabled?"ON — Active":"OFF — Disabled";
-}
-
-async function changeSetting(field,buttonId){
- const button=$(buttonId);
- const currentlyEnabled=button.classList.contains("active");
- const newValue=!currentlyEnabled;
-
- if(!confirm("Ma hubtaa inaad "+(newValue?"shiddo":"damiso")+" "+field+"?"))return;
-
- button.disabled=true;
-
- try{
-  await setDoc(doc(db,"systemSettings","global"),{
-   [field]:newValue,
-   updatedAt:serverTimestamp(),
-   updatedBy:currentUser.uid
-  },{merge:true});
-
-  toast("Settings waa la cusboonaysiiyey.");
-
- }catch(error){
-  console.error(error);
-  toast("Settings error: "+error.message);
- }finally{
-  button.disabled=false;
- }
-}
-
-$("websiteToggle").addEventListener("click",()=>{
- changeSetting("websiteEnabled","websiteToggle");
-});
-
-$("appToggle").addEventListener("click",()=>{
- changeSetting("appEnabled","appToggle");
-});
 
 /* Publish Android update metadata using the exact keys read by the Android app. */
 function renderAndroidUpdateSettings(data={}){
