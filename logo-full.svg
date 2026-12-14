@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900" role="img" aria-labelledby="title desc">
+<title id="title">MATAAN ONLINE MALL</title><desc id="desc">MATAAN shopping bag and letter M brand logo.</desc>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#168B45"/><stop offset="1" stop-color="#106B35"/></linearGradient></defs>
+<g transform="translate(230 70) scale(.86)">
+<path fill="url(#g)" d="M145 155c0-69 50-119 111-119s111 50 111 119v39h72l30 270H43l30-270h72zm46 0v39h130v-39c0-43-28-73-65-73s-65 30-65 73z"/>
+<path fill="#fff" d="M166 236h180l-90 82z"/><path fill="#fff" d="M122 236h40l94 88 94-88h40l-134 126z"/>
+<path fill="#fff" d="M143 278 103 427h50l20-98 73 66 10-44-87-73zm226 0 40 149h-50l-20-98-73 66-10-44 87-73z"/>
+<path fill="#106B35" d="M166 349 256 429l90-80-18 71-72 64-72-64z"/>
+</g>
+<text x="450" y="690" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="105" font-weight="900" letter-spacing="3" fill="#106B35">MATAAN</text>
+<text x="450" y="760" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="42" font-weight="700" letter-spacing="11" fill="#168B45">ONLINE MALL</text>
+</svg>
