@@ -85,17 +85,6 @@ svg{
 }
 .menu-btn.active svg,.menu-btn:hover svg{color:var(--green)}
 .menu-btn.danger,.menu-btn.danger svg{color:var(--danger)}
-.menu-btn.coming{
- border:1px solid var(--border);
- background:var(--bg)
-}
-.soon-tag{
- margin-left:auto;font-size:9px;font-weight:800;
- color:var(--green);background:var(--soft);
- padding:5px 7px;border-radius:20px;
- white-space:nowrap
-}
-
 /* PROFILE */
 .profile-card{
  background:var(--card);margin:17px 12px 12px;
@@ -192,25 +181,6 @@ svg{
 .list-info small{font-size:11px;color:var(--muted)}
 .order-total{font-size:12px;font-weight:800;color:var(--green)}
 .loading{text-align:center;padding:35px;color:var(--muted);font-size:13px}
-
-/* COMING SOON MESSAGE */
-.toast{
- position:fixed;left:50%;bottom:85px;
- transform:translate(-50%,20px);
- width:max-content;max-width:calc(100% - 30px);
- background:#17251c;color:white;
- padding:13px 18px;border-radius:13px;
- display:flex;align-items:center;gap:10px;
- font-size:12px;font-weight:700;
- opacity:0;visibility:hidden;
- transition:.25s;z-index:100;
- box-shadow:0 8px 25px #0003
-}
-.toast.show{
- opacity:1;visibility:visible;
- transform:translate(-50%,0)
-}
-.toast svg{color:#65d891;width:19px}
 
 /* EDIT MODAL */
 .overlay{
@@ -474,12 +444,6 @@ html[data-theme="dark"] .avatar-wrap{border-color:var(--card)}
  </div>
 </main>
 
-<!-- COMING SOON TOAST -->
-<div class="toast" id="comingToast">
- <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
- <span id="toastText">Coming Soon</span>
-</div>
-
 <!-- EDIT PROFILE -->
 <div class="overlay" id="editOverlay">
  <div class="modal">
@@ -616,24 +580,11 @@ let userData = {};
 let isSeller = false;
 let isAdmin = false;
 let canManageStore = false;
-let toastTimer = null;
 
 function escapeHTML(value){
  return String(value ?? "").replace(/[&<>"']/g,char=>({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
  })[char]);
-}
-
-/* COMING SOON */
-function showComingSoon(){
-
- const toast = $("comingToast");
- toast.classList.add("show");
-
- clearTimeout(toastTimer);
- toastTimer = setTimeout(()=>{
-  toast.classList.remove("show");
- },2600);
 }
 
 $("menuFollowing").onclick = ()=>{
