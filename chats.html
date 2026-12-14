@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="so" data-theme="system">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#168b45">
+<title>Chats | MATAAN ONLINE MALL</title>
+<style>
+:root{--green:#168b45;--bg:#f4f8f5;--card:#fff;--text:#17251c;--muted:#718078;--border:#e1eae3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{height:64px;background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:13px;padding:0 16px;position:sticky;top:0}
+header a{color:var(--green);text-decoration:none;font-weight:700}
+header strong{font-size:17px}.wrap{max-width:760px;margin:24px auto;padding:0 15px}
+.intro{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:19px;margin-bottom:15px}
+.intro h1{font-size:21px;margin:0 0 7px}.intro p{font-size:13px;color:var(--muted);line-height:1.6;margin:0}
+#chatList{display:grid;gap:10px}.chat{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:15px}
+.chat strong{display:block;margin-bottom:6px}.chat p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.empty{background:var(--card);border:1px dashed var(--border);border-radius:15px;padding:30px;text-align:center;color:var(--muted);font-size:14px}
+.badge{display:inline-block;background:#e53935;color:#fff;border-radius:20px;padding:3px 8px;font-size:9px;font-weight:800;margin-left:7px}
+</style>
+</head>
+<body>
+<header><a href="home.html">← Home</a><strong>Chats</strong><span class="badge">NEW</span></header>
+<main class="wrap">
+<section class="intro"><h1>Farriimahaaga</h1><p>Halkan waxaa ka muuqan doona wada sheekaysiyada aad la leedahay ganacsatada ama macaamiisha.</p></section>
+<div id="chatList"><div class="empty">Waa la soo rarayaa chats-ka...</div></div>
+</main>
+<script type="module">
+import {auth,db} from "./firebase.js";
+import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+import {collection,query,where,onSnapshot} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+const list=document.getElementById("chatList");
+const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+onAuthStateChanged(auth,user=>{
+ if(!user){location.href="login.html";return;}
+ const q=query(collection(db,"chats"),where("participantIds","array-contains",user.uid));
+ onSnapshot(q,snapshot=>{
+  if(snapshot.empty){list.innerHTML='<div class="empty">Weli ma lihid wada sheekaysi. Ka bilow inaad la xiriirto ganacsade.</div>';return;}
+  const chats=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+  chats.sort((a,b)=>(b.updatedAt?.toMillis?.()||0)-(a.updatedAt?.toMillis?.()||0));
+  list.innerHTML=chats.map(chat=>{
+   const other=(chat.participantIds||[]).find(id=>id!==user.uid)||"User";
+   const name=chat.participantNames?.[other]||chat.otherParticipantName||"Wada sheekaysi";
+   const preview=chat.lastMessage||"Wada sheekaysi cusub";
+   return '<article class="chat"><strong>'+esc(name)+'</strong><p>'+esc(preview)+'</p></article>';
+  }).join("");
+ },error=>{
+  console.error("Chats load:",error);
+  list.innerHTML='<div class="empty">Chats lama soo rari karin. Hubi Firestore Rules.</div>';
+ });
+});
+</script>
+</body>
+</html>
