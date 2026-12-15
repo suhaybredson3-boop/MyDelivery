@@ -26,9 +26,11 @@ const ICON_PLUS = SVG_OPEN + '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2
 const ICON_CHECK = SVG_OPEN + '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg>';
 const ICON_USERS = SVG_OPEN + '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>';
 let isFollowing = false;
+let isFollowBack = false;
 let followersCount = null;   /* only the company owner may read its followers */
 let followBusy = false;
 let unsubFollow = null;
+let unsubFollowBack = null;
 let unsubFollowers = null;
 let followWatchedFor = "";
 
@@ -109,12 +111,14 @@ function renderFollow() {
   const session = getSession();
   const user = session.user;
   const isOwner = !!user && user.uid === sellerId;
-  const canFollow = !!user && !isOwner && ["buyer", "seller"].includes(session.role);
+  const targetIsSeller = !!profile && (profile.role === "seller" || profile.accountType === "seller");
+  const canFollow = !!user && !isOwner && targetIsSeller && ["buyer", "seller"].includes(session.role);
   const btn = $("followBtn");
+  const followLabel = isFollowing ? tr("following") : (isFollowBack && session.role === "seller" ? "Follow Back" : tr("follow"));
   btn.classList.toggle("hidden", !canFollow);
   btn.classList.toggle("following", isFollowing);
   btn.setAttribute("aria-pressed", String(isFollowing));
-  btn.innerHTML = (isFollowing ? ICON_CHECK : ICON_PLUS) + `<span>${escapeHTML(isFollowing ? tr("following") : tr("follow"))}</span>`;
+  btn.innerHTML = (isFollowing ? ICON_CHECK : ICON_PLUS) + `<span>${escapeHTML(followLabel)}</span>`;
   btn.disabled = followBusy;
 
   const messageBtn = $("messageBtn");
@@ -136,8 +140,10 @@ function watchFollows() {
   if (key === followWatchedFor) return;
   followWatchedFor = key;
   if (unsubFollow) { unsubFollow(); unsubFollow = null; }
+  if (unsubFollowBack) { unsubFollowBack(); unsubFollowBack = null; }
   if (unsubFollowers) { unsubFollowers(); unsubFollowers = null; }
   isFollowing = false;
+  isFollowBack = false;
   followersCount = null;
   if (!user || !sellerId) return;
 
@@ -154,12 +160,23 @@ function watchFollows() {
       snap => { isFollowing = !snap.empty; renderFollow(); },
       error => console.warn("Follow state:", error)
     );
+
+    const session = getSession();
+    if (session.role === "seller") {
+      unsubFollowBack = onSnapshot(
+        query(collection(db, "follows"), where("followerId", "==", sellerId), where("sellerId", "==", user.uid)),
+        snap => { isFollowBack = !snap.empty; renderFollow(); },
+        error => console.warn("Follow-back state:", error)
+      );
+    }
   }
 }
 
 async function toggleFollow() {
   const user = getSession().user;
-  if (!user || user.uid === sellerId || followBusy) return;
+  const session = getSession();
+  const targetIsSeller = !!profile && (profile.role === "seller" || profile.accountType === "seller");
+  if (!user || user.uid === sellerId || followBusy || !targetIsSeller || !["buyer", "seller"].includes(session.role)) return;
   followBusy = true;
   renderFollow();
   try {
