@@ -251,15 +251,6 @@ button:disabled{opacity:.55;cursor:not-allowed}
    <div id="websiteStatus" class="badge" style="margin-bottom:12px">Loading...</div>
    <button class="btn" id="toggleWebsite" type="button" disabled>Loading...</button>
   </section>
-  <section class="card">
-   <h3 style="margin:0 0 6px">App Update</h3>
-   <p class="muted" style="margin:0 0 14px">Geli URL-ga APK-ga cusub ee app-ka.</p>
-   <label>App Update URL (HTTPS)
-    <input class="field" id="appUpdateUrl" type="url" placeholder="https://..." style="margin-top:7px">
-   </label>
-   <button class="btn" id="saveAppUpdateUrl" type="button" style="margin-top:12px">Save App Update URL</button>
-   <div class="muted" id="appUpdateStatus" style="margin-top:8px">Loading app update URL...</div>
-  </section>
  </div>
 
  <div class="grid stats-grid">
@@ -720,10 +711,6 @@ function startSettingsListener(){
   $("connectionDot").style.background="#b9f6ca";
   websiteIsEnabled=data.websiteEnabled!==false;
   renderWebsiteControl();
-  $("appUpdateUrl").value=data.downloadUrl||"";
-  $("appUpdateStatus").textContent=data.downloadUrl
-   ? "App update URL waa la kaydiyey."
-   : "Weli URL app update lama gelin.";
  },error=>{
   console.error("Settings listener:",error);
   $("dashboardConnection").textContent="Firebase connection issue";
@@ -762,30 +749,6 @@ $("toggleWebsite").addEventListener("click",async()=>{
  }catch(error){
   console.error("Website control:",error);
   toast("Website setting lama kaydin: "+error.message);
-  button.disabled=false;
- }
-});
-
-$("saveAppUpdateUrl").addEventListener("click",async()=>{
- const button=$("saveAppUpdateUrl");
- const url=$("appUpdateUrl").value.trim();
- if(url&&!url.startsWith("https://")){
-  toast("Geli URL HTTPS sax ah.");
-  return;
- }
- button.disabled=true;
- try{
-  await setDoc(doc(db,"systemSettings","global"),{
-   downloadUrl:url,
-   appUpdateUrlUpdatedAt:serverTimestamp(),
-   appUpdateUrlUpdatedBy:currentUser.uid
-  },{merge:true});
-  $("appUpdateStatus").textContent=url?"App update URL waa la kaydiyey.":"App update URL waa la nadiifiyey.";
-  toast("App update URL waa la kaydiyey.");
- }catch(error){
-  console.error("Save app update URL:",error);
-  toast("URL lama kaydin: "+error.message);
- }finally{
   button.disabled=false;
  }
 });
