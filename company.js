@@ -219,6 +219,10 @@ async function openOrCreateChat() {
         sellerId,
         participantIds: [user.uid, sellerId],
         participantNames: { [user.uid]: buyerName, [sellerId]: sellerName },
+        participantPhotos: {
+          [user.uid]: user.photoURL || session.data?.photoURL || session.data?.photoUrl || "",
+          [sellerId]: profile?.photoURL || ""
+        },
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       });
