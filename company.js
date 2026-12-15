@@ -114,7 +114,7 @@ function renderFollow() {
   const targetIsSeller = !!profile && (profile.role === "seller" || profile.accountType === "seller");
   const canFollow = !!user && !isOwner && targetIsSeller && ["buyer", "seller"].includes(session.role);
   const btn = $("followBtn");
-  const followLabel = isFollowing ? tr("following") : (isFollowBack && session.role === "seller" ? tr("followBack") : tr("follow"));
+  const followLabel = isFollowing ? tr("unfollow") : (isFollowBack && session.role === "seller" ? tr("followBack") : tr("follow"));
   btn.classList.toggle("hidden", !canFollow);
   btn.classList.toggle("following", isFollowing);
   btn.setAttribute("aria-pressed", String(isFollowing));
@@ -130,7 +130,7 @@ function renderFollow() {
   }
 
   const info = $("followersInfo");
-  const showCount = isOwner && followersCount !== null;
+  const showCount = followersCount !== null;
   info.classList.toggle("hidden", !showCount);
   if (showCount) info.innerHTML = `${ICON_USERS}<span>${escapeHTML(tr("followers"))}: ${followersCount}</span>`;
 }
@@ -148,14 +148,14 @@ function watchFollows() {
   followersCount = null;
   if (!user || !sellerId) return;
 
-  if (user.uid === sellerId) {
-    /* the owner sees how many people follow the company */
-    unsubFollowers = onSnapshot(
-      query(collection(db, "follows"), where("sellerId", "==", sellerId)),
-      snap => { followersCount = snap.size; renderFollow(); },
-      error => console.warn("Followers:", error)
-    );
-  } else {
+  /* Show the seller's follower total to profile visitors, not only the owner. */
+  unsubFollowers = onSnapshot(
+    query(collection(db, "follows"), where("sellerId", "==", sellerId)),
+    snap => { followersCount = snap.size; renderFollow(); },
+    error => console.warn("Followers:", error)
+  );
+
+  if (user.uid !== sellerId) {
     unsubFollow = onSnapshot(
       query(collection(db, "follows"), where("followerId", "==", user.uid), where("sellerId", "==", sellerId)),
       snap => { isFollowing = !snap.empty; renderFollow(); },
