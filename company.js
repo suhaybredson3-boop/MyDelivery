@@ -329,7 +329,7 @@ async function loadProfile() {
         companyName: data.name || "",
         companyType: data.type || "",
         description: data.description || "",
-        photoURL: data.photoURL || "",
+        photoURL: data.logoURL || data.logo || data.photoURL || "",
         coverPhoto: data.coverPhoto || "",
         role: "seller",
         accountType: "seller",
