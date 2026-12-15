@@ -478,20 +478,6 @@ html[dir="rtl"] .role:hover .role-arrow{
 
 <main class="page">
 
- <div class="top-controls">
-  <div class="language-box">
-   <svg class="language-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Language">
-    <circle cx="12" cy="12" r="9.5"/>
-    <path d="M2.8 9h18.4M2.8 15h18.4M12 2.5c2.5 2.6 3.7 5.8 3.7 9.5s-1.2 6.9-3.7 9.5c-2.5-2.6-3.7-5.8-3.7-9.5S9.5 5.1 12 2.5z"/>
-   </svg>
-   <select id="languageSelect" class="language-select" aria-label="Choose language">
-    <option value="so">🇸🇴 Soomaali</option>
-    <option value="en">🇬🇧 English</option>
-    <option value="ar">🇸🇦 العربية</option>
-    <option value="tr">🇹🇷 Türkçe</option>
-   </select>
-  </div>
- </div>
 
  <header class="brand">
   <div class="logo-frame">
@@ -667,18 +653,11 @@ function setLanguage(lang,save=true){
 
  });
 
- const languageSelect=document.getElementById("languageSelect");
- if(languageSelect) languageSelect.value=lang;
-
  if(save){
   localStorage.setItem(languageKey,lang);
  }
 
 }
-
-document.getElementById("languageSelect").addEventListener("change",event=>{
- setLanguage(event.target.value);
-});
 
 /* THEME: SYSTEM BY DEFAULT */
 
