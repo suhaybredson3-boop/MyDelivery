@@ -95,7 +95,7 @@ onAuthStateChanged(auth,user=>{
    const name=chat.participantNames?.[other]||chat.otherParticipantName||t.generic;
    const preview=chat.lastMessage||t.newMessage;
    const rawPhoto=chat.participantPhotos?.[other]||chat.otherParticipantPhoto||"";
-   const photo=/^https?:\\/\\//i.test(String(rawPhoto))?String(rawPhoto):"";
+   const photo=/^https?:\/\//i.test(String(rawPhoto))?String(rawPhoto):"";
    const avatar=photo?'<img src="'+esc(photo)+'" alt="">':esc((String(name).trim()[0]||"M").toUpperCase());
    const stamp=chat.lastMessageAt||chat.updatedAt;
    const date=stamp?.toDate?stamp.toDate():null;
