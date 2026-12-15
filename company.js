@@ -89,7 +89,7 @@ function renderHeader() {
   $("companyCover").innerHTML = cover ? `<img src="${escapeHTML(cover)}" alt="">` : "";
   $("companyAvatar").innerHTML = photo
     ? `<img src="${escapeHTML(photo)}" alt="${escapeHTML(name)}">`
-    : svgIcon("store");
+    : `<img src="logo.svg" alt="MATAAN ONLINE MALL" class="brand-profile-logo">`;
   $("companyName").textContent = name || tr("company");
 
   const meta = [];
