@@ -1147,7 +1147,7 @@ async function loadFollowList(type){
    }
   }));
   container.innerHTML = "";
-  profiles.forEach(profile => {
+  for(const profile of profiles){
    const data = profile.data || {};
    const card = document.createElement("div");
    card.className = "list-card";
@@ -1208,7 +1208,7 @@ async function loadFollowList(type){
     card.appendChild(action);
    }
    container.appendChild(card);
-  });
+  }
   if(!profiles.length) container.innerHTML = '<div class="empty">Liiskan waxba kuma jiraan.</div>';
  }catch(error){
   console.error("Follow list error:",error);
