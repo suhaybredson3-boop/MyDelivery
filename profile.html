@@ -1171,7 +1171,7 @@ async function readPublicProfile(uid){
   isSellerProfile,
   hasPublicPage:!!company,
   name:company?.name || data.companyName || data.businessName || data.company || data.fullName || data.name || (isSellerProfile ? "Seller" : "Buyer"),
-  photo:company?.photoURL || data.photoURL || data.photo || ""
+  photo:company?.logoURL || company?.logo || company?.photoURL || company?.photo || data.logoURL || data.logo || data.photoURL || data.photo || (isSellerProfile ? "logo.svg" : "")
  };
 }
 
