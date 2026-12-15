@@ -299,6 +299,8 @@ async function loadProfile() {
         description: data.description || "",
         photoURL: data.photoURL || "",
         coverPhoto: data.coverPhoto || "",
+        role: "seller",
+        accountType: "seller",
         createdAt: data.createdAt || null
       };
     }
