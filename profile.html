@@ -134,6 +134,7 @@ svg{
  padding-top:16px;border-top:1px solid var(--border)
 }
 .stat{font-size:12px;color:var(--muted)}
+.stat-link{background:none;padding:0}
 .stat strong{
  color:var(--text);font-size:15px;margin-right:3px
 }
@@ -312,7 +313,7 @@ html[data-theme="dark"] .avatar-wrap{border-color:var(--card)}
   <span>Profile</span>
  </button>
 
- <button class="menu-btn" id="menuProducts">
+ <button class="menu-btn hidden" id="menuProducts">
   <svg viewBox="0 0 24 24"><path d="M3 8h18l-2 13H5L3 8zM8 8V5a4 4 0 0 1 8 0v3"/></svg>
   <span>My Products</span>
  </button>
@@ -322,7 +323,7 @@ html[data-theme="dark"] .avatar-wrap{border-color:var(--card)}
   <span>Following</span>
  </button>
 
- <button class="menu-btn" id="menuFollowers">
+ <button class="menu-btn sellerOnly hidden" id="menuFollowers">
   <svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 8v6m-3-3h6"/></svg>
   <span>Followers</span>
  </button>
@@ -404,10 +405,10 @@ html[data-theme="dark"] .avatar-wrap{border-color:var(--card)}
    </div>
 
    <div class="stats">
-    <div class="stat"><strong id="productCount">0</strong> Products</div>
+    <div class="stat sellerOnly hidden"><strong id="productCount">0</strong> Products</div>
     <div class="stat"><strong id="orderCount">0</strong> Orders</div>
-    <div class="stat"><strong id="profileFollowersCount">0</strong> Followers</div>
-    <div class="stat"><strong id="profileFollowingCount">0</strong> Following</div>
+    <button type="button" class="stat stat-link sellerOnly hidden" id="statFollowers"><strong id="profileFollowersCount">0</strong> Followers</button>
+    <button type="button" class="stat stat-link notAdmin hidden" id="statFollowing"><strong id="profileFollowingCount">0</strong> Following</button>
    </div>
   </div>
  </section>
@@ -502,10 +503,11 @@ html[data-theme="dark"] .avatar-wrap{border-color:var(--card)}
 
    <div class="field">
     <label for="editBio">Bio / About</label>
-    <textarea id="editBio" maxlength="250" placeholder="Tell people about yourself or your store"></textarea>
+    <textarea id="editBio" maxlength="250" placeholder="Tell people about yourself"></textarea>
     <small>Maximum 250 characters.</small>
    </div>
 
+   <div class="sellerOnly hidden">
    <div class="edit-section-title">BUSINESS INFORMATION</div>
 
    <div class="field">
@@ -516,6 +518,7 @@ html[data-theme="dark"] .avatar-wrap{border-color:var(--card)}
    <div class="field">
     <label for="editCategory">Business category</label>
     <input id="editCategory" maxlength="60" placeholder="Food, Electronics, Clothing...">
+   </div>
    </div>
 
    <div class="edit-section-title">CONTACT INFORMATION</div>
@@ -569,7 +572,7 @@ import {
 
 import {
  doc,getDoc,setDoc,collection,getDocs,query,where,
- serverTimestamp
+ serverTimestamp,deleteDoc
 } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
 
 const $ = id => document.getElementById(id);
@@ -595,9 +598,13 @@ $("menuFollowing").onclick = ()=>{
 
 $("menuFollowers").onclick = ()=>{
  closeSide();
+ if(!isSeller) return;
  showSection("followersSec");
  loadFollowList("followers");
 };
+
+$("statFollowers").onclick = ()=>$("menuFollowers").onclick();
+$("statFollowing").onclick = ()=>$("menuFollowing").onclick();
 
 $("menuAddress").onclick = ()=>{
  closeSide();
@@ -649,8 +656,9 @@ function getPhoto(){
 function paintProfile(){
 
  const name =
-  userData.companyName ||
+  (isSeller && (userData.companyName || userData.businessName || userData.company)) ||
   userData.fullName ||
+  userData.name ||
   me.displayName ||
   "MATAAN ONLINE MALL User";
 
@@ -681,7 +689,11 @@ function paintProfile(){
  $("productCount").textContent = "0";
  $("orderCount").textContent = "0";
 
+ document.querySelectorAll(".sellerOnly").forEach(el=>el.classList.toggle("hidden",!isSeller));
+ document.querySelectorAll(".notAdmin").forEach(el=>el.classList.toggle("hidden",isAdmin));
  $("menuProducts").classList.toggle("hidden",!canManageStore);
+ $("menuFollowing").classList.toggle("hidden",isAdmin);
+ $("menuAddress").classList.toggle("hidden",isAdmin);
 
  $("menuOrders").classList.toggle("hidden",isAdmin);
  $("menuNotifs").classList.toggle("hidden",isAdmin);
@@ -840,11 +852,11 @@ async function handleCover(file){
 /* EDIT PROFILE */
 function openEdit(){
 
- $("editName").value = userData.fullName || "";
- $("editCompany").value = userData.companyName || "";
+ $("editName").value = userData.fullName || userData.name || "";
+ $("editCompany").value = userData.companyName || userData.businessName || userData.company || "";
  $("editBio").value = userData.description || userData.bio || "";
  $("editPhone").value = userData.phone || "";
- $("editCategory").value = userData.companyType || userData.category || "";
+ $("editCategory").value = userData.companyType || userData.businessCategory || userData.business || userData.category || "";
 
  const pz = Math.max(100,Math.min(220,Number(userData.photoZoom)||100));
  const cz = Math.max(100,Math.min(250,Number(userData.coverZoom)||100));
@@ -860,6 +872,9 @@ function openEdit(){
 
 function closeEdit(){
  $("editOverlay").classList.remove("show");
+ /* undo an unsaved zoom preview */
+ $("profileImage").style.transform = `scale(${Math.max(100,Number(userData.photoZoom)||100)/100})`;
+ $("coverImage").style.transform = `scale(${Math.max(100,Number(userData.coverZoom)||100)/100})`;
 }
 
 /* LIVE ZOOM */
@@ -889,12 +904,16 @@ $("editForm").addEventListener("submit",async event=>{
 
  try{
 
+  if(!$("editName").value.trim()) throw new Error("Fadlan geli magacaaga.");
+
   const updates = {
    fullName:$("editName").value.trim(),
-   companyName:$("editCompany").value.trim(),
+   ...(isSeller ? {
+    companyName:$("editCompany").value.trim(),
+    companyType:$("editCategory").value.trim()
+   } : {}),
    description:$("editBio").value.trim(),
    phone:$("editPhone").value.trim(),
-   companyType:$("editCategory").value.trim(),
    photoZoom:Number($("photoZoom").value),
    coverZoom:Number($("coverZoom").value),
    updatedAt:serverTimestamp()
@@ -1061,7 +1080,7 @@ async function loadNotifications(){
  try{
 
   const snap = await getDocs(
-   collection(db,"users",me.uid,"notifications")
+   query(collection(db,"notifications"),where("userId","==",me.uid))
   );
 
   if(snap.empty){
@@ -1084,7 +1103,7 @@ async function loadNotifications(){
    title.textContent = data.title || "Notification";
 
    const small = document.createElement("small");
-   small.textContent = data.message || "";
+   small.textContent = data.text || data.message || "";
 
    info.append(title,small);
    card.appendChild(info);
@@ -1105,88 +1124,144 @@ function formatSocialCount(value){
  return String(count);
 }
 
+/* Unique people on the other side of my follow documents */
+function followIds(snap,key){
+ return [...new Set(snap.docs.map(item=>item.data()[key]).filter(id => id && id !== me.uid))];
+}
+
+function followQuery(field){
+ return query(collection(db,"follows"),where(field,"==",me.uid));
+}
+
 async function loadFollowCounts(){
- if(!me) return;
+ if(!me || isAdmin) return;
  try{
-  const [followersSnap,followingSnap] = await Promise.all([
-   getDocs(query(collection(db,"follows"),where("sellerId","==",me.uid))),
-   getDocs(query(collection(db,"follows"),where("followerId","==",me.uid)))
-  ]);
-  $("profileFollowersCount").textContent = formatSocialCount(followersSnap.size);
-  $("profileFollowingCount").textContent = formatSocialCount(followingSnap.size);
+  const following = await getDocs(followQuery("followerId"));
+  $("profileFollowingCount").textContent = formatSocialCount(followIds(following,"sellerId").length);
+  /* Followers exist only for sellers */
+  if(isSeller){
+   const followers = await getDocs(followQuery("sellerId"));
+   $("profileFollowersCount").textContent = formatSocialCount(followIds(followers,"followerId").length);
+  }
  }catch(error){
   console.warn("Follow counts could not load:",error);
  }
 }
 
+async function readIfAllowed(name,id){
+ try{
+  const snap = await getDoc(doc(db,name,id));
+  return snap.exists() ? snap.data() : null;
+ }catch(error){
+  return null; /* users/{id} is private to its owner */
+ }
+}
+
+/* companies/{uid} is the public copy of a seller; users/{uid} may be private */
+async function readPublicProfile(uid){
+ const [company,user] = await Promise.all([
+  readIfAllowed("companies",uid),
+  readIfAllowed("users",uid)
+ ]);
+ const data = user || {};
+ const isSellerProfile = user
+  ? data.role === "seller" || data.accountType === "seller"
+  : !!company;
+ return {
+  uid,
+  isSellerProfile,
+  hasPublicPage:!!company,
+  name:company?.name || data.companyName || data.businessName || data.company || data.fullName || data.name || (isSellerProfile ? "Seller" : "Buyer"),
+  photo:company?.photoURL || data.photoURL || data.photo || ""
+ };
+}
+
+function actionButton(label){
+ const button = document.createElement("button");
+ button.type = "button";
+ button.textContent = label;
+ button.style.cssText = "margin-left:auto;border-radius:9px;padding:9px 12px;background:var(--green);color:#fff;font-weight:700;flex-shrink:0";
+ return button;
+}
+
 async function loadFollowList(type){
+ if(type === "followers" && !isSeller) return;
  const container = $(type === "followers" ? "followersList" : "followingList");
  container.innerHTML = '<div class="loading">Loading...</div>';
  if(!me) return;
+ const emptyText = type === "followers"
+  ? "Weli cid kuma soo raacin."
+  : "Weli ma raacdid shirkad ama seller.";
  try{
   const field = type === "followers" ? "sellerId" : "followerId";
-  const snap = await getDocs(query(collection(db,"follows"),where(field,"==",me.uid)));
-  if(snap.empty){
-   container.innerHTML = type === "followers"
-    ? '<div class="empty">Weli cid kuma soo raacin.</div>'
-    : '<div class="empty">Weli ma raacdid shirkad ama seller.</div>';
+  const otherKey = type === "followers" ? "followerId" : "sellerId";
+  const snap = await getDocs(followQuery(field));
+  const ids = followIds(snap,otherKey);
+  if(!ids.length){
+   container.innerHTML = `<div class="empty">${emptyText}</div>`;
    return;
   }
-  const otherIds = snap.docs.map(item => {
-   const data = item.data();
-   return type === "followers" ? data.followerId : data.sellerId;
-  }).filter(id => id && id !== me.uid);
-  const uniqueIds = [...new Set(otherIds)];
-  const profiles = await Promise.all(uniqueIds.map(async uid => {
-   try{
-    const userSnap = await getDoc(doc(db,"users",uid));
-    return {uid,data:userSnap.exists()?userSnap.data():{}};
-   }catch(error){
-    console.warn("Follow profile read:",error);
-    return {uid,data:{}};
-   }
-  }));
+  const profiles = await Promise.all(ids.map(readPublicProfile));
+  let myFollowing = new Set();
+  if(type === "followers"){
+   myFollowing = new Set(followIds(await getDocs(followQuery("followerId")),"sellerId"));
+  }
   container.innerHTML = "";
   for(const profile of profiles){
-   const data = profile.data || {};
    const card = document.createElement("div");
    card.className = "list-card";
+   card.dataset.uid = profile.uid;
    const avatar = document.createElement("div");
    avatar.style.cssText = "width:42px;height:42px;border-radius:50%;background:var(--soft);color:var(--green);display:grid;place-items:center;font-weight:800;flex-shrink:0;overflow:hidden";
-   const photo = data.photoURL || data.photo || "";
-   if(photo){
+   if(profile.photo){
     const img = document.createElement("img");
-    img.src = photo;
+    img.src = profile.photo;
     img.alt = "";
     img.style.cssText = "width:100%;height:100%;object-fit:cover";
     avatar.appendChild(img);
    }else{
-    avatar.textContent = String(data.companyName || data.fullName || data.name || "U").trim().charAt(0).toUpperCase();
+    avatar.textContent = profile.name.trim().charAt(0).toUpperCase();
    }
    const info = document.createElement("div");
    info.className = "list-info";
    const title = document.createElement("strong");
-   title.textContent = data.companyName || data.businessName || data.fullName || data.name || "User";
-   const isSellerProfile = data.role === "seller" || data.accountType === "seller";
+   if(profile.hasPublicPage){
+    const link = document.createElement("a");
+    link.href = "company.html?id=" + encodeURIComponent(profile.uid);
+    link.textContent = profile.name;
+    link.style.color = "inherit";
+    title.appendChild(link);
+   }else{
+    title.textContent = profile.name;
+   }
    const small = document.createElement("small");
-   small.textContent = isSellerProfile ? "Seller" : "Buyer";
+   small.textContent = profile.isSellerProfile ? "Seller" : "Buyer";
    info.append(title,small);
    card.append(avatar,info);
 
-   /* Sellers can follow back other sellers only. Buyers never get a follow-back action. */
-   if(type === "followers" && isSeller && isSellerProfile){
-    const followRef = doc(db,"follows",`${me.uid}_${profile.uid}`);
-    let alreadyFollowing = false;
-    try{
-     alreadyFollowing = (await getDoc(followRef)).exists();
-    }catch(error){
-     console.warn("Follow-back check:",error);
-    }
-    const action = document.createElement("button");
-    action.type = "button";
-    action.textContent = alreadyFollowing ? "Following" : "Follow Back";
-    action.disabled = alreadyFollowing;
-    action.style.cssText = "margin-left:auto;border:0;border-radius:9px;padding:9px 12px;background:var(--green);color:#fff;font-weight:700;flex-shrink:0";
+   const followRef = doc(db,"follows",`${me.uid}_${profile.uid}`);
+
+   if(type === "following"){
+    const action = actionButton("Unfollow");
+    action.addEventListener("click",async()=>{
+     action.disabled = true;
+     try{
+      await deleteDoc(followRef);
+      card.remove();
+      if(!container.children.length) container.innerHTML = `<div class="empty">${emptyText}</div>`;
+      await loadFollowCounts();
+     }catch(error){
+      console.error("Unfollow failed:",error);
+      action.disabled = false;
+      alert("Unfollow lama samayn karin: "+error.message);
+     }
+    });
+    card.appendChild(action);
+   }else if(profile.isSellerProfile){
+    /* Follow Back is Seller-to-Seller only */
+    const already = myFollowing.has(profile.uid);
+    const action = actionButton(already ? "Following" : "Follow Back");
+    action.disabled = already;
     action.addEventListener("click",async()=>{
      action.disabled = true;
      action.textContent = "Following...";
@@ -1209,7 +1284,6 @@ async function loadFollowList(type){
    }
    container.appendChild(card);
   }
-  if(!profiles.length) container.innerHTML = '<div class="empty">Liiskan waxba kuma jiraan.</div>';
  }catch(error){
   console.error("Follow list error:",error);
   container.innerHTML = '<div class="empty">Liiska lama soo rari karin. ' + escapeHTML(error.message) + '</div>';

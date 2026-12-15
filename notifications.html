@@ -546,7 +546,7 @@ function applyLanguage(){
  $("selectAllText").textContent=t("select");
  $("markAllText").textContent=t("markAll");
  $("deleteSelectedText").textContent=t("deleteSelected");
- $("loadingText").textContent=t("loading");
+ if($("loadingText")) $("loadingText").textContent=t("loading");
  $("navHome").textContent=t("home");
  $("navCart").textContent=t("cart");
  $("navNotifications").textContent=t("alerts");

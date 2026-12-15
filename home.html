@@ -654,7 +654,7 @@ const $=id=>document.getElementById(id);
 
 let currentUser=null,userData=null,currentRole="guest",sellerStatus="none";
 let allProducts=[],activeCategory="all",showExtraCategories=false;
-let followedSellerIds=new Set(),selectedImageFile=null;
+let followedSellerIds=new Set(),followerIds=new Set(),selectedImageFile=null;
 
 let unsubscribeProducts=null;
 let unsubscribeNotifications=null;
@@ -706,7 +706,7 @@ const ICONS={
 
 const T={
  so:{
-  follow:"Raac",order:"Cart +",view:"Faahfaahin",
+  followBack:"Dib u raac",follow:"Raac",order:"Cart +",view:"Faahfaahin",
   noProducts:"Alaab lama helin.",login:"Fadlan marka hore gal.",
   added:"Alaabta waxaa lagu daray gaadhiga.",failed:"Khalad ayaa dhacay.",
   business:"Nooca ganacsiga",products:"Alaabaha",
@@ -727,7 +727,7 @@ const T={
   seeMore:"Eeg wax badan",companies:"Shirkadaha",noCompanies:"Shirkad lama helin.",productsCount:"alaab"
  },
  en:{
-  follow:"Follow",order:"Cart +",view:"Details",
+  followBack:"Follow Back",follow:"Follow",order:"Cart +",view:"Details",
   noProducts:"No products found.",login:"Please login first.",
   added:"Product added to cart.",failed:"Something went wrong.",
   business:"Business type",products:"Products",
@@ -748,7 +748,7 @@ const T={
   seeMore:"See More",companies:"Companies",noCompanies:"No companies found.",productsCount:"products"
  },
   fr: {
-  follow: "Suivre",order: "Panier +",view: "Détails",
+  followBack:"Suivre en retour",follow: "Suivre",order: "Panier +",view: "Détails",
   noProducts: "Aucun produit trouvé.",login: "Veuillez d'abord vous connecter.",
   added: "Produit ajouté au panier.",failed: "Une erreur s'est produite.",
   business: "Type d'activité",products: "Produits",
@@ -769,7 +769,7 @@ const T={
   seeMore: "Voir plus",companies: "Entreprises",noCompanies: "Aucune entreprise trouvée.",productsCount: "produits"
  },
   tr: {
-  follow: "Takip Et",order: "Sepet +",view: "Ayrıntılar",
+  followBack:"Sen de takip et",follow: "Takip Et",order: "Sepet +",view: "Ayrıntılar",
   noProducts: "Ürün bulunamadı.",login: "Lütfen önce giriş yapın.",
   added: "Ürün sepete eklendi.",failed: "Bir şeyler ters gitti.",
   business: "İşletme türü",products: "Ürünler",
@@ -790,7 +790,7 @@ const T={
   seeMore: "Daha Fazla Gör",companies: "Şirketler",noCompanies: "Şirket bulunamadı.",productsCount: "ürün"
  },
   es: {
-  follow: "Seguir",order: "Carrito +",view: "Detalles",
+  followBack:"Seguir también",follow: "Seguir",order: "Carrito +",view: "Detalles",
   noProducts: "No se encontraron productos.",login: "Inicia sesión primero.",
   added: "Producto añadido al carrito.",failed: "Algo salió mal.",
   business: "Tipo de negocio",products: "Productos",
@@ -811,7 +811,7 @@ const T={
   seeMore: "Ver más",companies: "Empresas",noCompanies: "No se encontraron empresas.",productsCount: "productos"
  },
  ar:{
-  follow:"متابعة",order:"السلة +",view:"التفاصيل",
+  followBack:"رد المتابعة",follow:"متابعة",order:"السلة +",view:"التفاصيل",
   noProducts:"لا توجد منتجات.",login:"يرجى تسجيل الدخول أولاً.",
   added:"تمت إضافة المنتج إلى السلة.",failed:"حدث خطأ.",
   business:"نوع النشاط",products:"المنتجات",
@@ -1046,6 +1046,7 @@ function addToCart(p){
 
 /* FOLLOW SELLERS  (Firestore: follows/{followerId_sellerId}) */
 let unsubscribeFollows=null;
+let unsubscribeFollowers=null;
 const followBusy=new Set();
 
 function followDocId(sellerId){
@@ -1055,7 +1056,16 @@ function followDocId(sellerId){
 function listenFollows(){
  if(unsubscribeFollows){unsubscribeFollows();unsubscribeFollows=null;}
  followedSellerIds.clear();
+ if(unsubscribeFollowers){unsubscribeFollowers();unsubscribeFollowers=null;}
+ followerIds.clear();
  if(!currentUser||!["buyer","seller"].includes(currentRole))return;
+
+ if(currentRole==="seller"){
+  unsubscribeFollowers=onSnapshot(query(collection(db,"follows"),where("sellerId","==",currentUser.uid)),snapshot=>{
+   followerIds=new Set(snapshot.docs.map(d=>d.data().followerId).filter(Boolean));
+   renderProducts();
+  },error=>console.warn("Followers:",error));
+ }
 
  const q=query(collection(db,"follows"),where("followerId","==",currentUser.uid));
  unsubscribeFollows=onSnapshot(q,snapshot=>{
@@ -1265,7 +1275,7 @@ function buildProductCard(p){
    <div class="businessType">${svgIcon("briefcase")}<span>${escapeHTML(business)}</span></div>
    <div class="sellerLine">
     ${canFollow?`
-     <button class="followBtn${followedSellerIds.has(sellerId)?" following":""}" type="button" aria-pressed="${followedSellerIds.has(sellerId)}">${followedSellerIds.has(sellerId)?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg><span>${tr("following")}</span>`:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg><span>${tr("follow")}</span>`}</button>`:""}
+     <button class="followBtn${followedSellerIds.has(sellerId)?" following":""}" type="button" aria-pressed="${followedSellerIds.has(sellerId)}">${followedSellerIds.has(sellerId)?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg><span>${tr("following")}</span>`:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg><span>${tr(followerIds.has(sellerId)?"followBack":"follow")}</span>`}</button>`:""}
    </div>
    <div class="cardActions">
     <button class="cartBtn" type="button">${tr("order")}</button>
@@ -1677,6 +1687,7 @@ function cleanupListeners(){
  if(unsubscribeProducts){unsubscribeProducts();unsubscribeProducts=null;}
  if(unsubscribeAds){unsubscribeAds();unsubscribeAds=null;}
  if(unsubscribeFollows){unsubscribeFollows();unsubscribeFollows=null;}
+ if(unsubscribeFollowers){unsubscribeFollowers();unsubscribeFollowers=null;}
 }
 
 onAuthStateChanged(auth,async user=>{
@@ -1690,6 +1701,7 @@ onAuthStateChanged(auth,async user=>{
   userData=null;
   sellerStatus="none";
   followedSellerIds.clear();
+  followerIds.clear();
 
   updateBadge("topNotifBadge",0);
   updateBadge("sideNotifBadge",0);
@@ -1712,7 +1724,6 @@ onAuthStateChanged(auth,async user=>{
 
 $("logoutBtn").onclick=async()=>{
  try{
-  try{localStorage.removeItem("myDeliveryLanguage")}catch(e){}
   await signOut(auth);
   location.href="index.html";
  }catch(e){
@@ -1956,6 +1967,6 @@ listenAds();
 updateCartBadges();
 loadSellerCompanies();
 </script>
-<script type="module" src="language-gate.js"></script>
+<script type="module" src="maintenance.js"></script>
 </body>
 </html>

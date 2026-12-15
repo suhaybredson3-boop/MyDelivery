@@ -75,7 +75,7 @@ function renderHeader() {
   }
 
   hero.classList.remove("hidden");
-  document.title = `MY DELIVERY | ${name || tr("company")}`;
+  document.title = `MATAAN ONLINE MALL | ${name || tr("company")}`;
 
   const cover = safeImage(profile && profile.coverPhoto);
   const photo = safeImage(profile && (profile.photoURL || profile.photo || profile.photoUrl));
@@ -114,7 +114,7 @@ function renderFollow() {
   const targetIsSeller = !!profile && (profile.role === "seller" || profile.accountType === "seller");
   const canFollow = !!user && !isOwner && targetIsSeller && ["buyer", "seller"].includes(session.role);
   const btn = $("followBtn");
-  const followLabel = isFollowing ? tr("following") : (isFollowBack && session.role === "seller" ? "Follow Back" : tr("follow"));
+  const followLabel = isFollowing ? tr("following") : (isFollowBack && session.role === "seller" ? tr("followBack") : tr("follow"));
   btn.classList.toggle("hidden", !canFollow);
   btn.classList.toggle("following", isFollowing);
   btn.setAttribute("aria-pressed", String(isFollowing));
@@ -126,6 +126,7 @@ function renderFollow() {
     const canMessage = !!user && !isOwner && session.role === "buyer" && isFollowing;
     messageBtn.classList.toggle("hidden", !canMessage);
     messageBtn.disabled = followBusy;
+    messageBtn.textContent = tr("message");
   }
 
   const info = $("followersInfo");
@@ -202,7 +203,7 @@ async function openOrCreateChat() {
   const user = session.user;
   if (!user || session.role !== "buyer" || user.uid === sellerId || !isFollowing) return;
   const button = $("messageBtn");
-  if (button) { button.disabled = true; button.textContent = "Opening..."; }
+  if (button) { button.disabled = true; button.textContent = tr("opening"); }
   try {
     const followRef = doc(db, "follows", `${user.uid}_${sellerId}`);
     const followSnap = await getDoc(followRef);
@@ -211,7 +212,7 @@ async function openOrCreateChat() {
     const chatRef = doc(db, "chats", chatId);
     const chatSnap = await getDoc(chatRef);
     if (!chatSnap.exists()) {
-      const buyerName = user.displayName || user.email || "Buyer";
+      const buyerName = user.displayName || session.data?.fullName || "Buyer";
       const sellerName = currentName() || "Seller";
       await setDoc(chatRef, {
         buyerId: user.uid,
@@ -232,7 +233,7 @@ async function openOrCreateChat() {
       setTimeout(() => n.classList.remove("show"), 2800);
     }
   } finally {
-    if (button) { button.disabled = false; button.textContent = "Message"; }
+    if (button) { button.disabled = false; button.textContent = tr("message"); }
     renderFollow();
   }
 }

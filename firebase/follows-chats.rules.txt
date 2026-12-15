@@ -1,0 +1,111 @@
+// MATAAN ONLINE MALL - Firestore rules for "follows" and "chats" ONLY.
+// NOT deployed automatically and NOT a complete rules file.
+//
+// How to apply (Firebase Console > Firestore Database > Rules):
+//  1. Copy your current rules somewhere safe first.
+//  2. REMOVE your existing "match /follows/..." and "match /chats/..." blocks.
+//     Firestore rules are OR-ed: a broader old block would override these.
+//     Also check for a catch-all such as "match /{document=**}".
+//  3. Paste everything below inside
+//     "match /databases/{database}/documents { ... }".
+//  4. Test in the Rules Playground before publishing.
+
+function mmSignedIn() { return request.auth != null; }
+
+function mmUser(uid) {
+  return get(/databases/$(database)/documents/users/$(uid)).data;
+}
+
+function mmIsSeller(uid) {
+  return exists(/databases/$(database)/documents/users/$(uid))
+    && (mmUser(uid).get('role', '') == 'seller'
+        || mmUser(uid).get('accountType', '') == 'seller');
+}
+
+function mmIsBuyer(uid) {
+  return exists(/databases/$(database)/documents/users/$(uid))
+    && !mmIsSeller(uid)
+    && mmUser(uid).get('role', 'buyer') != 'admin';
+}
+
+function mmFollows(buyerId, sellerId) {
+  return exists(/databases/$(database)/documents/follows/$(buyerId + '_' + sellerId));
+}
+
+match /follows/{followId} {
+  allow get: if mmSignedIn() && (resource == null
+    ? followId.matches(request.auth.uid + '_.*')
+    : request.auth.uid in [resource.data.followerId, resource.data.sellerId]);
+
+  allow list: if mmSignedIn()
+    && (resource.data.followerId == request.auth.uid
+        || resource.data.sellerId == request.auth.uid);
+
+  // The fixed document id prevents duplicate follows.
+  allow create: if mmSignedIn()
+    && request.resource.data.keys().hasOnly(['followerId', 'sellerId', 'createdAt'])
+    && request.resource.data.followerId == request.auth.uid
+    && request.resource.data.sellerId != request.auth.uid
+    && followId == request.auth.uid + '_' + request.resource.data.sellerId
+    && request.resource.data.createdAt == request.time
+    && mmIsSeller(request.resource.data.sellerId)
+    && (mmIsSeller(request.auth.uid) || mmIsBuyer(request.auth.uid));
+
+  allow update: if false;
+
+  allow delete: if mmSignedIn() && resource.data.followerId == request.auth.uid;
+}
+
+match /chats/{chatId} {
+  allow get: if mmSignedIn() && (resource == null
+    ? chatId.matches(request.auth.uid + '_.*')
+    : request.auth.uid in resource.data.participantIds);
+
+  allow list: if mmSignedIn() && request.auth.uid in resource.data.participantIds;
+
+  allow create: if mmSignedIn()
+    && request.resource.data.keys().hasOnly(['buyerId', 'sellerId', 'participantIds',
+         'participantNames', 'createdAt', 'updatedAt'])
+    && request.resource.data.buyerId == request.auth.uid
+    && chatId == request.auth.uid + '_' + request.resource.data.sellerId
+    && request.resource.data.participantIds == [request.auth.uid, request.resource.data.sellerId]
+    && mmIsBuyer(request.auth.uid)
+    && mmIsSeller(request.resource.data.sellerId)
+    && mmFollows(request.auth.uid, request.resource.data.sellerId);
+
+  allow update: if mmSignedIn()
+    && resource.data.buyerId == request.auth.uid
+    && mmIsBuyer(request.auth.uid)
+    && mmFollows(resource.data.buyerId, resource.data.sellerId)
+    && request.resource.data.diff(resource.data).affectedKeys()
+         .hasOnly(['lastMessage', 'lastMessageAt', 'lastSenderId', 'updatedAt'])
+    && request.resource.data.lastSenderId == request.auth.uid;
+
+  allow delete: if false;
+
+  match /messages/{messageId} {
+    allow read: if mmSignedIn()
+      && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participantIds;
+
+    // Only the buyer of this chat, while still following the seller, may send.
+    allow create: if mmSignedIn()
+      && request.resource.data.keys().hasOnly(['senderId', 'recipientId', 'body', 'createdAt'])
+      && request.resource.data.senderId == request.auth.uid
+      && get(/databases/$(database)/documents/chats/$(chatId)).data.buyerId == request.auth.uid
+      && request.resource.data.recipientId
+           == get(/databases/$(database)/documents/chats/$(chatId)).data.sellerId
+      && request.resource.data.body is string
+      && request.resource.data.body.size() > 0
+      && request.resource.data.body.size() <= 2000
+      && request.resource.data.createdAt == request.time
+      && mmIsBuyer(request.auth.uid)
+      && mmFollows(request.auth.uid,
+           get(/databases/$(database)/documents/chats/$(chatId)).data.sellerId);
+
+    allow update, delete: if false;
+  }
+}
+
+// ALSO CHECK in your existing /users/{uid} rule (not replaced here):
+// a user must NOT be able to change their own role, accountType or approved
+// fields. If they can, a buyer can make themselves a seller and bypass the above.
