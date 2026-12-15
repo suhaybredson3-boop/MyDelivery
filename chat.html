@@ -65,7 +65,7 @@ onAuthStateChanged(auth,async user=>{
   const other=(chat.participantIds||[]).find(id=>id!==me.uid);
   title.textContent=chat.participantNames?.[other]||"Chat";
   const rawPhoto=chat.participantPhotos?.[other]||chat.otherParticipantPhoto||"";
-  const photo=/^https?:\\/\\//i.test(String(rawPhoto))?String(rawPhoto):"";
+  const photo=/^https?:\/\//i.test(String(rawPhoto))?String(rawPhoto):"";
   const avatar=document.getElementById("otherAvatar");
   avatar.innerHTML=photo?'<img src="'+escapeHTML(photo)+'" alt="">':escapeHTML((title.textContent.trim()[0]||"M").toUpperCase());
   if(allowed){form.style.display="flex";input.disabled=false;send.disabled=false;}
