@@ -1027,7 +1027,7 @@ async function loadOrders(){
 
   const q = query(
    collection(db,"orders"),
-   where("buyerId","==",me.uid)
+   where(isSeller ? "sellerId" : "buyerId","==",me.uid)
   );
 
   const snap = await getDocs(q);
@@ -1317,7 +1317,7 @@ async function loadCounts(){
 
    const snap = await getDocs(query(
     collection(db,"orders"),
-    where("buyerId","==",me.uid)
+    where(isSeller ? "sellerId" : "buyerId","==",me.uid)
    ));
 
    $("orderCount").textContent = snap.size;
