@@ -204,6 +204,16 @@ html[data-theme="dark"] a.sellerLink:hover{background:var(--green);color:#fff}
 }
 .companyAbout{margin:10px 0 0;line-height:1.7;font-size:14px;color:var(--text)}
 .companyAbout.muted{color:var(--muted)}
+.companyStats{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;
+ margin:16px 0 10px
+}
+.companyStat{
+ min-width:0;padding:12px 7px;text-align:center;
+ background:var(--bg);border:1px solid var(--border);border-radius:13px
+}
+.companyStat strong{display:block;color:var(--green);font-size:18px;font-weight:900}
+.companyStat span{display:block;margin-top:5px;color:var(--muted);font-size:11px;font-weight:700}
 .manageBtn{
  display:inline-block;margin-top:14px;border-radius:12px;padding:11px 18px;
  font-weight:800;font-size:13px;color:#fff;
@@ -243,6 +253,11 @@ html[dir="rtl"] .favBtn{right:auto;left:9px}
  .top{padding:0 max(24px,calc((100% - 1120px)/2))}
 }
 @media(max-width:420px){
+ .companyStats{gap:6px}
+ .companyStat{padding:10px 4px}
+ .companyStat strong{font-size:16px}
+ .companyStat span{font-size:10px}
+
  .brand strong{font-size:13px}
  .top{gap:6px;padding:0 8px}
  .iconBtn{width:37px;height:37px}
