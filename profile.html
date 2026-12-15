@@ -672,9 +672,7 @@ function paintProfile(){
  $("roleTag").textContent =
   isAdmin ? "Super Admin" : isSeller ? "Seller" : "Buyer";
 
- const fallback = "data:image/svg+xml," + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150"><rect width="100%" height="100%" fill="#e5f4e9"/><text x="50%" y="55%" text-anchor="middle" font-size="55" fill="#168b45">M</text></svg>'
- );
+ const fallback = "logo.svg";
 
  const photoZoom = Math.max(100,Math.min(220,Number(userData.photoZoom)||100));
  const coverZoom = Math.max(100,Math.min(250,Number(userData.coverZoom)||100));
@@ -683,6 +681,7 @@ function paintProfile(){
  $("profileImage").style.transform = `scale(${photoZoom/100})`;
 
  $("coverImage").src = userData.coverPhoto || "";
+ $("coverImage").alt = "MATAAN ONLINE MALL cover";
  $("coverImage").style.transform = `scale(${coverZoom/100})`;
  $("coverImage").style.display = userData.coverPhoto ? "block" : "none";
 
