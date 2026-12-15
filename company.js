@@ -33,6 +33,7 @@ let unsubFollow = null;
 let unsubFollowBack = null;
 let unsubFollowers = null;
 let followWatchedFor = "";
+let publicStatsUnsubs = [];
 
 function timeValue(p) {
   const t = p.createdAt;
@@ -93,7 +94,6 @@ function renderHeader() {
 
   const meta = [];
   if (type) meta.push(`<span>${escapeHTML(type)}</span>`);
-  if (productsLoaded) meta.push(`<span>${products.length} ${escapeHTML(tr("productsCount"))}</span>`);
   if (since) meta.push(`<span>${escapeHTML(tr("memberSince"))} ${escapeHTML(since)}</span>`);
   $("companyMeta").innerHTML = meta.join("");
 
@@ -133,6 +133,32 @@ function renderFollow() {
   const showCount = followersCount !== null;
   info.classList.toggle("hidden", !showCount);
   if (showCount) info.innerHTML = `${ICON_USERS}<span>${escapeHTML(tr("followers"))}: ${followersCount}</span>`;
+}
+
+function watchPublicStats() {
+  publicStatsUnsubs.forEach(unsub => unsub());
+  publicStatsUnsubs = [];
+  if (!sellerId) return;
+
+  const stats = [
+    { field: "sellerId", id: "companyFollowersCount" },
+    { field: "followerId", id: "companyFollowingCount" }
+  ];
+  for (const item of stats) {
+    const stop = onSnapshot(
+      query(collection(db, "follows"), where(item.field, "==", sellerId)),
+      snap => { $(item.id).textContent = String(snap.size); },
+      error => console.warn("Public seller stats:", error)
+    );
+    publicStatsUnsubs.push(stop);
+  }
+
+  const stopOrders = onSnapshot(
+    query(collection(db, "orders"), where("sellerId", "==", sellerId)),
+    snap => { $("companyOrdersCount").textContent = String(snap.size); },
+    error => console.warn("Seller order count:", error)
+  );
+  publicStatsUnsubs.push(stopOrders);
 }
 
 function watchFollows() {
@@ -266,6 +292,7 @@ function renderProducts() {
     .sort((a, b) => timeValue(b) - timeValue(a));
 
   $("productCount").textContent = String(list.length);
+  $("companyProductsCount").textContent = String(list.length);
   grid.innerHTML = "";
 
   if (!list.length) {
@@ -336,6 +363,7 @@ if ($("messageBtn")) $("messageBtn").onclick = openOrCreateChat;
 watchSession(() => {
   updateCartBadge();
   watchFollows();
+  watchPublicStats();
   renderAll();
 });
 
@@ -343,6 +371,7 @@ if (!sellerId) {
   showNotFound();
 } else {
   loadProfile();
+  watchPublicStats();
 
   const q = query(collection(db, "products"), where("sellerId", "==", sellerId));
 
