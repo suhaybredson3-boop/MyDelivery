@@ -1167,10 +1167,46 @@ async function loadFollowList(type){
    info.className = "list-info";
    const title = document.createElement("strong");
    title.textContent = data.companyName || data.businessName || data.fullName || data.name || "User";
+   const isSellerProfile = data.role === "seller" || data.accountType === "seller";
    const small = document.createElement("small");
-   small.textContent = data.role === "seller" || data.accountType === "seller" ? "Seller" : "Member";
+   small.textContent = isSellerProfile ? "Seller" : "Buyer";
    info.append(title,small);
    card.append(avatar,info);
+
+   /* Sellers can follow back other sellers only. Buyers never get a follow-back action. */
+   if(type === "followers" && isSeller && isSellerProfile){
+    const followRef = doc(db,"follows",`${me.uid}_${profile.uid}`);
+    let alreadyFollowing = false;
+    try{
+     alreadyFollowing = (await getDoc(followRef)).exists();
+    }catch(error){
+     console.warn("Follow-back check:",error);
+    }
+    const action = document.createElement("button");
+    action.type = "button";
+    action.textContent = alreadyFollowing ? "Following" : "Follow Back";
+    action.disabled = alreadyFollowing;
+    action.style.cssText = "margin-left:auto;border:0;border-radius:9px;padding:9px 12px;background:var(--green);color:#fff;font-weight:700;flex-shrink:0";
+    action.addEventListener("click",async()=>{
+     action.disabled = true;
+     action.textContent = "Following...";
+     try{
+      await setDoc(followRef,{
+       followerId:me.uid,
+       sellerId:profile.uid,
+       createdAt:serverTimestamp()
+      });
+      action.textContent = "Following";
+      await loadFollowCounts();
+     }catch(error){
+      console.error("Follow back failed:",error);
+      action.disabled = false;
+      action.textContent = "Follow Back";
+      alert("Follow Back lama samayn karin: "+error.message);
+     }
+    });
+    card.appendChild(action);
+   }
    container.appendChild(card);
   });
   if(!profiles.length) container.innerHTML = '<div class="empty">Liiskan waxba kuma jiraan.</div>';
@@ -1301,7 +1337,6 @@ async function logoutUser(){
 
  try{
 
-  try{localStorage.removeItem("myDeliveryLanguage")}catch(e){}
   await signOut(auth);
   location.replace("login.html");
 
