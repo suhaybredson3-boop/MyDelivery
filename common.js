@@ -27,7 +27,6 @@ export const CATEGORIES = [
   { id: "cosmetics", file: "cosmetics.html", so: "Isqurxin", en: "Cosmetics", ar: "مستحضرات التجميل", fr: "Cosmétiques", tr: "Kozmetik", es: "Cosmética", icon: "sparkles" },
   { id: "furniture", file: "furniture.html", so: "Alaabta guriga", en: "Furniture", ar: "أثاث", fr: "Meubles", tr: "Mobilya", es: "Muebles", icon: "chair" },
   { id: "construction", file: "construction.html", so: "Dhismaha", en: "Construction", ar: "البناء", fr: "Construction", tr: "İnşaat", es: "Construcción", icon: "building" },
-  { id: "pharmacy", file: "pharmacy.html", so: "Farmashiye", en: "Pharmacy", ar: "صيدلية", fr: "Pharmacie", tr: "Eczane", es: "Farmacia", icon: "cross" },
   { id: "automotive", file: "automotive.html", so: "Gaadiid", en: "Automotive", ar: "السيارات", fr: "Automobile", tr: "Otomotiv", es: "Automoción", icon: "car" },
   { id: "books", file: "books.html", so: "Buugaag", en: "Books", ar: "كتب", fr: "Livres", tr: "Kitaplar", es: "Libros", icon: "book" },
   { id: "agriculture", file: "agriculture.html", so: "Beeraha", en: "Agriculture", ar: "الزراعة", fr: "Agriculture", tr: "Tarım", es: "Agricultura", icon: "sprout" },
