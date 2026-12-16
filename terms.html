@@ -140,7 +140,7 @@ footer{
 
  <div style="text-align:center;margin-top:20px">
   <p>Su'aalo ma qabtaa? La xiriir maamulka MATAAN ONLINE MALL.</p>
-  <a class="contact" href="mailto:suhaybredson3@gmail.com">
+  <a class="contact" href="mailto:mydelivery407@gmail.com">
    La xiriir maamulka
   </a>
  </div>
@@ -263,8 +263,10 @@ onSnapshot(
  },
  (error)=>{
   console.error("Terms loading error:",error);
+  showSections(defaultSections);
   loading.textContent =
-   "Shuruudaha lama soo rari karin. Fadlan mar kale isku day.";
+   "Xogta cusub lama soo rari karin; shuruudaha guud ayaa la muujinayaa.";
+  updatedAt.textContent = "Shuruudaha guud";
  }
 );
 </script>
