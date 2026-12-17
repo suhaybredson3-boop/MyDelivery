@@ -210,9 +210,12 @@ async function toggleFollow() {
     const ref = doc(db, "follows", `${user.uid}_${sellerId}`);
     if (isFollowing) {
       await deleteDoc(ref);
+      isFollowing = false;
     } else {
       await setDoc(ref, { followerId: user.uid, sellerId: sellerId, createdAt: serverTimestamp() });
+      isFollowing = true;
     }
+    renderFollow();
   } catch (error) {
     console.error("Follow error:", error);
     const n = document.getElementById("notice");
@@ -379,6 +382,19 @@ if (!sellerId) {
     products = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
     productsLoaded = true;
     productsFailed = false;
+
+    /* Keep a seller page usable when the public companies/{uid} copy is missing.
+       Product records already carry the seller's public display name. */
+    if (!profile && products.length) {
+      const sellerProduct = products.find(p => p.sellerName);
+      if (sellerProduct) {
+        profile = {
+          companyName: sellerProduct.sellerName,
+          role: "seller",
+          accountType: "seller"
+        };
+      }
+    }
 
     /* Nothing to show: no readable profile and no products */
     if (!profile && !products.length) {
