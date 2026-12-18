@@ -520,15 +520,18 @@ service cloud.firestore {
         && request.resource.data.buyerId is string
         && request.resource.data.sellerId is string
         && request.resource.data.sellerId != request.auth.uid
-        && chatId == request.auth.uid + "_" + request.resource.data.sellerId
+        && chatId == request.resource.data.buyerId + "_" + request.resource.data.sellerId
         && isTargetSeller(request.resource.data.sellerId)
         && request.resource.data.participantIds is list
         && request.resource.data.participantIds.size() == 2
         && request.resource.data.participantIds.hasAll([
-          request.auth.uid,
+          request.resource.data.buyerId,
           request.resource.data.sellerId
         ])
-        && followsExist(request.auth.uid, request.resource.data.sellerId);
+        && followsExist(
+          request.resource.data.buyerId,
+          request.resource.data.sellerId
+        );
 
       // Either participant may reply while the follow relationship exists.
       allow update: if isParticipant()
