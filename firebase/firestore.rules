@@ -522,7 +522,6 @@ service cloud.firestore {
         ]
         && request.resource.data.buyerId is string
         && request.resource.data.sellerId is string
-        && request.resource.data.sellerId != request.auth.uid
         && chatId == request.resource.data.buyerId + "_" + request.resource.data.sellerId
         && isTargetSeller(request.resource.data.sellerId)
         && request.resource.data.participantIds is list
