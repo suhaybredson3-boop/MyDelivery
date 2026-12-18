@@ -32,6 +32,11 @@ function mmFollows(buyerId, sellerId) {
   return exists(/databases/$(database)/documents/follows/$(buyerId + '_' + sellerId));
 }
 
+// Buyer or Seller (never admin). Sellers may message other sellers they follow.
+function mmCanChat(uid) {
+  return mmIsBuyer(uid) || mmIsSeller(uid);
+}
+
 match /follows/{followId} {
   allow get: if mmSignedIn() && (resource == null
     ? followId.matches(request.auth.uid + '_.*')
@@ -69,13 +74,14 @@ match /chats/{chatId} {
     && request.resource.data.buyerId == request.auth.uid
     && chatId == request.auth.uid + '_' + request.resource.data.sellerId
     && request.resource.data.participantIds == [request.auth.uid, request.resource.data.sellerId]
-    && mmIsBuyer(request.auth.uid)
+    && mmCanChat(request.auth.uid)
     && mmIsSeller(request.resource.data.sellerId)
+    && request.resource.data.sellerId != request.auth.uid
     && mmFollows(request.auth.uid, request.resource.data.sellerId);
 
   allow update: if mmSignedIn()
     && resource.data.buyerId == request.auth.uid
-    && mmIsBuyer(request.auth.uid)
+    && mmCanChat(request.auth.uid)
     && mmFollows(resource.data.buyerId, resource.data.sellerId)
     && request.resource.data.diff(resource.data).affectedKeys()
          .hasOnly(['lastMessage', 'lastMessageAt', 'lastSenderId', 'updatedAt'])
@@ -87,7 +93,8 @@ match /chats/{chatId} {
     allow read: if mmSignedIn()
       && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participantIds;
 
-    // Only the buyer of this chat, while still following the seller, may send.
+    // Only the chat starter (buyer or seller), while still following the other seller, may send.
+    // A seller can never message a buyer: buyers cannot be followed, so no follow exists.
     allow create: if mmSignedIn()
       && request.resource.data.keys().hasOnly(['senderId', 'recipientId', 'body', 'createdAt'])
       && request.resource.data.senderId == request.auth.uid
@@ -98,7 +105,7 @@ match /chats/{chatId} {
       && request.resource.data.body.size() > 0
       && request.resource.data.body.size() <= 2000
       && request.resource.data.createdAt == request.time
-      && mmIsBuyer(request.auth.uid)
+      && mmCanChat(request.auth.uid)
       && mmFollows(request.auth.uid,
            get(/databases/$(database)/documents/chats/$(chatId)).data.sellerId);
 

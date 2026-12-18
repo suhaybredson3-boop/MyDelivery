@@ -1264,7 +1264,7 @@ async function loadFollowList(type){
     return button;
    };
 
-   /* Message button: only a Buyer who follows a Seller may start a chat */
+   /* Message button: a Buyer or Seller who follows a Seller may start a chat */
    const makeMessage = ()=>{
     const button = actionButton("Message");
     button.style.marginLeft = "0";
@@ -1308,7 +1308,7 @@ async function loadFollowList(type){
      card.remove();
      if(!container.children.length) container.innerHTML = `<div class="empty">${emptyText}</div>`;
     }));
-    if(!isSeller && profile.isSellerProfile) actions.appendChild(makeMessage());
+    if(profile.isSellerProfile) actions.appendChild(makeMessage());
     card.appendChild(actions);
    }else if(profile.isSellerProfile){
     /* Follow Back is Seller-to-Seller only. Tap it: it becomes Unfollow. */

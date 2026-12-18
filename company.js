@@ -123,7 +123,7 @@ function renderFollow() {
 
   const messageBtn = $("messageBtn");
   if (messageBtn) {
-    const canMessage = !!user && !isOwner && session.role === "buyer" && isFollowing;
+    const canMessage = !!user && !isOwner && ["buyer", "seller"].includes(session.role) && isFollowing;
     messageBtn.classList.toggle("hidden", !canMessage);
     messageBtn.disabled = followBusy;
     messageBtn.textContent = tr("message");
@@ -230,7 +230,7 @@ async function toggleFollow() {
 async function openOrCreateChat() {
   const session = getSession();
   const user = session.user;
-  if (!user || session.role !== "buyer" || user.uid === sellerId || !isFollowing) return;
+  if (!user || !["buyer", "seller"].includes(session.role) || user.uid === sellerId || !isFollowing) return;
   const button = $("messageBtn");
   if (button) { button.disabled = true; button.textContent = tr("opening"); }
   try {
