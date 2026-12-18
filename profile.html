@@ -409,6 +409,7 @@ html[data-theme="dark"] .avatar-wrap{border-color:var(--card)}
     <div class="stat adminOrSeller hidden"><strong id="productCount">0</strong> Products</div>
     <button type="button" class="stat stat-link notAdmin hidden" id="statFollowing"><strong id="profileFollowingCount">0</strong> Following</button>
     <button type="button" class="stat stat-link sellerOnly hidden" id="statFollowers"><strong id="profileFollowersCount">0</strong> Followers</button>
+    <button type="button" class="stat stat-link" id="statChats"><strong id="profileChatsCount">0</strong> Chat</button>
    </div>
   </div>
  </section>
@@ -608,6 +609,9 @@ $("statFollowing").onclick = ()=>$("menuFollowing").onclick();
 
 $("menuAddress").onclick = ()=>{
  closeSide();
+ location.href = "chats.html";
+};
+$("statChats").onclick = ()=>{
  location.href = "chats.html";
 };
 
@@ -1391,6 +1395,16 @@ async function loadCounts(){
   $("orderCount").textContent = orderSnap.size;
  }catch(error){
   console.log("Order count:",error.message);
+ }
+
+ // Count conversations for this account; Chat stays visible even when the count is zero.
+ try{
+  const chatQuery = query(collection(db,"chats"),where("participantIds","array-contains",me.uid));
+  const chatSnap = await getDocs(chatQuery);
+  $("profileChatsCount").textContent = formatSocialCount(chatSnap.size);
+ }catch(error){
+  console.log("Chat count:",error.message);
+  $("profileChatsCount").textContent = "—";
  }
 
  loadFollowCounts();
