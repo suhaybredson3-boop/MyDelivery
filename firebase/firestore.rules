@@ -513,7 +513,11 @@ service cloud.firestore {
       allow list: if isAdmin() || isParticipant();
 
       allow create: if isFollower()
-        && request.resource.data.buyerId == request.auth.uid
+        && request.auth.uid in [
+          request.resource.data.buyerId,
+          request.resource.data.sellerId
+        ]
+        && request.resource.data.buyerId is string
         && request.resource.data.sellerId is string
         && request.resource.data.sellerId != request.auth.uid
         && chatId == request.auth.uid + "_" + request.resource.data.sellerId
@@ -526,9 +530,8 @@ service cloud.firestore {
         ])
         && followsExist(request.auth.uid, request.resource.data.sellerId);
 
-      // Only the sender (follower) updates last-message metadata.
+      // Either participant may reply while the follow relationship exists.
       allow update: if isParticipant()
-        && resource.data.buyerId == request.auth.uid
         && followsExist(resource.data.buyerId, resource.data.sellerId)
         && request.resource.data.diff(resource.data)
           .affectedKeys().hasOnly([
@@ -569,11 +572,11 @@ service cloud.firestore {
 
         allow read: if isAdmin() || isChatParticipant();
 
-        // Sender must follow the recipient seller (blocks seller -> buyer).
+        // Either participant may send while the original follow relationship remains active.
         allow create: if isChatParticipant()
           && isFollower()
           && exists(
-            /databases/$(database)/documents/follows/$(request.auth.uid + "_" + request.resource.data.recipientId)
+            /databases/$(database)/documents/follows/$(chatData().buyerId + "_" + chatData().sellerId)
           )
           && request.resource.data.senderId == request.auth.uid
           && request.resource.data.recipientId is string
