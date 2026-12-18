@@ -56,13 +56,10 @@ onAuthStateChanged(auth,async user=>{
   const buyerId=chat.buyerId,sellerId=chat.sellerId;
   if(!buyerId||!sellerId){fail("Xogta chat-ka ma dhammaystirna.");return;}
   const followSnap=await getDoc(doc(db,"follows",buyerId+"_"+sellerId));
-  /* Sender = the user who follows the other side (buyer->seller or seller->seller). Never admin. */
-  let canSend=false;
-  if(me.uid===buyerId){
-   const mine=await getDoc(doc(db,"users",me.uid)),data=mine.exists()?mine.data():{};
-   canSend=data.role!=="admin"&&data.accountType!=="admin";
-  }
-  allowed=canSend&&followSnap.exists();
+  /* Either participant may send while the follow relationship remains active. */
+  const mine=await getDoc(doc(db,"users",me.uid)),data=mine.exists()?mine.data():{};
+  const isAdmin=data.role==="admin"||data.accountType==="admin";
+  allowed=!isAdmin&&followSnap.exists()&&(chat.participantIds||[]).includes(me.uid);
   const other=(chat.participantIds||[]).find(id=>id!==me.uid);
   title.textContent=chat.participantNames?.[other]||"Chat";
   const rawPhoto=chat.participantPhotos?.[other]||chat.otherParticipantPhoto||"";
@@ -70,8 +67,7 @@ onAuthStateChanged(auth,async user=>{
   const avatar=document.getElementById("otherAvatar");
   avatar.innerHTML=photo?'<img src="'+escapeHTML(photo)+'" alt="">':escapeHTML((title.textContent.trim()[0]||"M").toUpperCase());
   if(allowed){form.style.display="flex";input.disabled=false;send.disabled=false;}
-  else if(canSend){readOnly("Follow-garee seller-ka si aad fariin ugu dirto.");}
-  else{readOnly("Fariin ma diri kartid chat-kan. Si aad u jawaabto, follow-garee dhinaca kale oo ka bilow Following list-kaaga. Fariimaha waad akhrin kartaa.");}
+  else{readOnly("Chat-kan fariin lagama diri karo. Follow relationship-ku ma jiro ama akoonku ma laha oggolaansho.");}
   const q=query(collection(db,"chats",chatId,"messages"),orderBy("createdAt","asc"));
   unsub=onSnapshot(q,paint,error=>fail("Fariimaha lama soo rari karin: "+error.message));
  }catch(error){console.error(error);fail("Chat lama furi karin. Hubi Firestore Rules.");}
@@ -83,7 +79,7 @@ form.addEventListener("submit",async e=>{
  send.disabled=true;
  try{
   const followSnap=await getDoc(doc(db,"follows",chat.buyerId+"_"+chat.sellerId));
-  if(!followSnap.exists()){allowed=false;readOnly("Follow-ga wuu dhammaaday; fariin dambe lama diri karo.");return;}
+  if(!followSnap.exists()){allowed=false;readOnly("Follow relationship-ku wuu dhammaaday; fariin dambe lama diri karo.");return;}
   const recipientId=chat.participantIds.find(id=>id!==me.uid);
   await addDoc(collection(db,"chats",chatId,"messages"),{
    senderId:me.uid,recipientId,body,createdAt:serverTimestamp()
