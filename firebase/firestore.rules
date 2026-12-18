@@ -1,0 +1,594 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =====================================
+    // 1. AUTHENTICATION
+    // =====================================
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function verified() {
+      return signedIn()
+        && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return verified()
+        && request.auth.token.email == "suhaybredson3@gmail.com";
+    }
+
+    function userExists(uid) {
+      return exists(
+        /databases/$(database)/documents/users/$(uid)
+      );
+    }
+
+    function userData(uid) {
+      return get(
+        /databases/$(database)/documents/users/$(uid)
+      ).data;
+    }
+
+    function isBuyer() {
+      return verified()
+        && userExists(request.auth.uid)
+        && (
+          userData(request.auth.uid).get("role", "") == "buyer"
+          || userData(request.auth.uid).get("accountType", "") == "buyer"
+        );
+    }
+
+    function isSeller() {
+      return verified()
+        && userExists(request.auth.uid)
+        && (
+          userData(request.auth.uid).get("role", "") == "seller"
+          || userData(request.auth.uid).get("accountType", "") == "seller"
+        );
+    }
+
+    function isActiveSeller() {
+      return isSeller()
+        && userData(request.auth.uid).get("blocked", false) != true
+        && (
+          userData(request.auth.uid).get("approved", false) == true
+          || userData(request.auth.uid).get("approvalStatus", "") == "approved"
+        );
+    }
+
+    function isFollower() {
+      return isBuyer() || isActiveSeller();
+    }
+
+    function isTargetSeller(sellerId) {
+      return sellerId is string
+        && userExists(sellerId)
+        && (
+          userData(sellerId).get("role", "") == "seller"
+          || userData(sellerId).get("accountType", "") == "seller"
+        )
+        && userData(sellerId).get("blocked", false) != true
+        && (
+          userData(sellerId).get("approved", false) == true
+          || userData(sellerId).get("approvalStatus", "") == "approved"
+        );
+    }
+
+    // =====================================
+    // 2. ORDER OWNERSHIP
+    // =====================================
+
+    function sellerOwnsOrder(orderId, buyerId) {
+      return orderId is string
+        && exists(
+          /databases/$(database)/documents/orders/$(orderId)
+        )
+        && get(
+          /databases/$(database)/documents/orders/$(orderId)
+        ).data.buyerId == buyerId
+        && get(
+          /databases/$(database)/documents/orders/$(orderId)
+        ).data.sellerIds is list
+        && get(
+          /databases/$(database)/documents/orders/$(orderId)
+        ).data.sellerIds.hasAny([request.auth.uid]);
+    }
+
+    // =====================================
+    // 3. USERS
+    // =====================================
+
+    match /users/{uid} {
+
+      allow read: if isAdmin()
+        || (signedIn() && request.auth.uid == uid);
+
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && (
+          request.resource.data.get("role", "") in ["buyer", "seller"]
+          || request.resource.data.get("accountType", "") in ["buyer", "seller"]
+        )
+        && !request.resource.data.keys().hasAny([
+          "isAdmin", "admin", "blocked",
+          "approved", "approvalStatus",
+          "subscriptionEnd", "subscriptionStart",
+          "subscriptionStatus", "subscriptionPlan",
+          "subscriptionUpdatedAt", "subscriptionUpdatedBy"
+        ]);
+
+      allow update: if isAdmin()
+        || (
+          signedIn()
+          && request.auth.uid == uid
+          && !request.resource.data.diff(resource.data)
+            .affectedKeys().hasAny([
+              "role", "accountType", "isAdmin", "admin",
+              "blocked", "approved", "approvalStatus",
+              "subscriptionEnd", "subscriptionStart",
+              "subscriptionStatus", "subscriptionPlan",
+              "subscriptionUpdatedAt", "subscriptionUpdatedBy"
+            ])
+        );
+
+      allow delete: if isAdmin();
+
+      // USER FOLLOWING
+      match /following/{followId} {
+
+        allow read: if isAdmin()
+          || (signedIn() && request.auth.uid == uid);
+
+        allow create: if isFollower()
+          && request.auth.uid == uid
+          && isTargetSeller(
+            request.resource.data.get("sellerId", "")
+          );
+
+        allow update: if false;
+
+        allow delete: if isAdmin()
+          || (signedIn() && request.auth.uid == uid);
+      }
+
+      // USER FAVORITES
+      match /favorites/{productId} {
+
+        allow read: if isAdmin()
+          || (signedIn() && request.auth.uid == uid);
+
+        allow create, update: if signedIn()
+          && request.auth.uid == uid;
+
+        allow delete: if isAdmin()
+          || (signedIn() && request.auth.uid == uid);
+      }
+
+      // USER NOTIFICATIONS
+      match /notifications/{notificationId} {
+
+        allow read: if isAdmin()
+          || (signedIn() && request.auth.uid == uid);
+
+        allow create: if isAdmin()
+          && request.resource.data.get("userId", "") == uid;
+
+        allow update: if signedIn()
+          && request.auth.uid == uid
+          && request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly([
+              "read", "isRead", "readAt", "updatedAt"
+            ]);
+
+        allow delete: if isAdmin()
+          || (signedIn() && request.auth.uid == uid);
+      }
+    }
+
+    // =====================================
+    // 4. SELLERS
+    // =====================================
+
+    match /sellers/{uid} {
+
+      allow read: if isAdmin()
+        || (signedIn() && request.auth.uid == uid);
+
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && isSeller()
+        && !request.resource.data.keys().hasAny([
+          "isAdmin", "admin", "blocked",
+          "approved", "approvalStatus"
+        ]);
+
+      allow update: if isAdmin()
+        || (
+          signedIn()
+          && request.auth.uid == uid
+          && !request.resource.data.diff(resource.data)
+            .affectedKeys().hasAny([
+              "isAdmin", "admin", "blocked",
+              "approved", "approvalStatus"
+            ])
+        );
+
+      allow delete: if isAdmin();
+    }
+
+    // =====================================
+    // 5. PRODUCTS
+    // =====================================
+
+    match /products/{id} {
+
+      allow read: if true;
+
+      allow create: if isAdmin()
+        || (
+          isActiveSeller()
+          && request.resource.data.sellerId == request.auth.uid
+        );
+
+      allow update: if isAdmin()
+        || (
+          isActiveSeller()
+          && resource.data.sellerId == request.auth.uid
+          && request.resource.data.sellerId == request.auth.uid
+        );
+
+      allow delete: if isAdmin()
+        || (
+          isActiveSeller()
+          && resource.data.sellerId == request.auth.uid
+        );
+    }
+
+    // =====================================
+    // 6. ADS
+    // =====================================
+
+    match /ads/{id} {
+
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // =====================================
+    // 7. ORDERS
+    // ONE ORDER PER SELLER
+    // =====================================
+
+    match /orders/{id} {
+
+      allow create: if (
+          isBuyer() || isActiveSeller()
+        )
+        && request.resource.data.buyerId == request.auth.uid
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+        && request.resource.data.items.size() <= 50
+        && request.resource.data.sellerIds is list
+        && request.resource.data.sellerIds.size() == 1
+        && request.resource.data.sellerId is string
+        && request.resource.data.sellerId != request.auth.uid
+        && request.resource.data.sellerIds[0]
+          == request.resource.data.sellerId
+        && isTargetSeller(request.resource.data.sellerId);
+
+      allow read: if isAdmin()
+        || (
+          signedIn()
+          && (
+            resource.data.buyerId == request.auth.uid
+            || (
+              resource.data.sellerIds is list
+              && resource.data.sellerIds.hasAny([
+                request.auth.uid
+              ])
+            )
+          )
+        );
+
+      allow update: if isAdmin()
+        || (
+          isActiveSeller()
+          && resource.data.sellerId == request.auth.uid
+          && request.resource.data.sellerId == resource.data.sellerId
+          && request.resource.data.buyerId == resource.data.buyerId
+          && request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly([
+              "status", "updatedAt", "sellerNote"
+            ])
+        );
+
+      allow delete: if isAdmin();
+    }
+
+    // =====================================
+    // 8. TOP LEVEL FAVORITES
+    // =====================================
+
+    match /favorites/{id} {
+
+      allow read: if isAdmin()
+        || (
+          signedIn()
+          && resource.data.userId == request.auth.uid
+        );
+
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid;
+
+      allow update: if signedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == request.auth.uid;
+
+      allow delete: if isAdmin()
+        || (
+          signedIn()
+          && resource.data.userId == request.auth.uid
+        );
+    }
+
+    // =====================================
+    // 9. FOLLOW SYSTEM
+    // =====================================
+
+    match /follows/{id} {
+
+      // get on a missing follow document must not error (chat checks it)
+      allow get: if isAdmin()
+        || (
+          signedIn()
+          && (
+            resource == null
+              ? id.matches(request.auth.uid + "_.*")
+              : (
+                resource.data.followerId == request.auth.uid
+                || resource.data.sellerId == request.auth.uid
+              )
+          )
+        );
+
+      allow list: if isAdmin()
+        || (
+          signedIn()
+          && (
+            resource.data.followerId == request.auth.uid
+            || resource.data.sellerId == request.auth.uid
+          )
+        );
+
+      allow create: if isFollower()
+        && request.resource.data.followerId == request.auth.uid
+        && request.resource.data.sellerId is string
+        && request.resource.data.sellerId != request.auth.uid
+        && id == request.auth.uid + "_" + request.resource.data.sellerId
+        && isTargetSeller(request.resource.data.sellerId);
+
+      allow update: if false;
+
+      allow delete: if isAdmin()
+        || (
+          isFollower()
+          && resource.data.followerId == request.auth.uid
+        );
+    }
+
+    // =====================================
+    // 10. TOP LEVEL NOTIFICATIONS
+    // =====================================
+
+    match /notifications/{id} {
+
+      allow read: if isAdmin()
+        || (
+          signedIn()
+          && resource.data.userId == request.auth.uid
+        );
+
+      allow create: if isAdmin()
+        && request.resource.data.userId is string
+        && request.resource.data.userId != "";
+
+      allow create: if isActiveSeller()
+        && request.resource.data.senderId == request.auth.uid
+        && request.resource.data.userId is string
+        && request.resource.data.orderId is string
+        && sellerOwnsOrder(
+          request.resource.data.orderId,
+          request.resource.data.userId
+        );
+
+      allow update: if signedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly([
+            "read", "isRead", "readAt", "updatedAt"
+          ]);
+
+      allow delete: if isAdmin()
+        || (
+          signedIn()
+          && resource.data.userId == request.auth.uid
+        );
+    }
+
+    // =====================================
+    // 11. SYSTEM SETTINGS
+    // =====================================
+
+    match /systemSettings/{settingId} {
+
+      allow read: if settingId == "global";
+      allow create, update, delete: if isAdmin();
+    }
+
+    // =====================================
+    // 12. EXISTING ADMIN MESSAGES
+    // =====================================
+
+    match /messages/{id} {
+
+      allow read: if isAdmin()
+        || (
+          signedIn()
+          && resource.data.userId == request.auth.uid
+        );
+
+      allow create: if isAdmin()
+        || (
+          verified()
+          && request.resource.data.userId == request.auth.uid
+          && request.resource.data.userId is string
+        );
+
+      allow update, delete: if isAdmin();
+    }
+
+    // =====================================
+    // 13. PRIVATE CHATS
+    // Buyer -> Seller, and Seller -> Seller, only while the
+    // sender follows the other seller. Sellers can NOT start
+    // chats with buyers and can NOT message buyers.
+    // chats/{senderId_sellerId}; buyerId = the sender (follower).
+    // =====================================
+
+    match /chats/{chatId} {
+
+      function isParticipant() {
+        return verified()
+          && request.auth.uid in resource.data.participantIds;
+      }
+
+      function followsExist(followerId, sellerId) {
+        return exists(
+          /databases/$(database)/documents/follows/$(followerId + "_" + sellerId)
+        );
+      }
+
+      // get on a missing chat must not error (app checks before creating)
+      allow get: if isAdmin()
+        || (
+          signedIn()
+          && (
+            resource == null
+              ? chatId.matches(request.auth.uid + "_.*")
+              : isParticipant()
+          )
+        );
+
+      allow list: if isAdmin() || isParticipant();
+
+      allow create: if isFollower()
+        && request.resource.data.buyerId == request.auth.uid
+        && request.resource.data.sellerId is string
+        && request.resource.data.sellerId != request.auth.uid
+        && chatId == request.auth.uid + "_" + request.resource.data.sellerId
+        && isTargetSeller(request.resource.data.sellerId)
+        && request.resource.data.participantIds is list
+        && request.resource.data.participantIds.size() == 2
+        && request.resource.data.participantIds.hasAll([
+          request.auth.uid,
+          request.resource.data.sellerId
+        ])
+        && followsExist(request.auth.uid, request.resource.data.sellerId);
+
+      // Only the sender (follower) updates last-message metadata.
+      allow update: if isParticipant()
+        && resource.data.buyerId == request.auth.uid
+        && followsExist(resource.data.buyerId, resource.data.sellerId)
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly([
+            "lastMessage",
+            "lastMessageAt",
+            "lastSenderId",
+            "updatedAt"
+          ])
+        && request.resource.data.lastSenderId == request.auth.uid
+        && request.resource.data.lastMessage is string
+        && request.resource.data.lastMessage.size() <= 2000;
+
+      allow delete: if isAdmin();
+
+      // ===================================
+      // 14. PRIVATE CHAT MESSAGES
+      // ===================================
+
+      match /messages/{messageId} {
+
+        function chatExists() {
+          return exists(
+            /databases/$(database)/documents/chats/$(chatId)
+          );
+        }
+
+        function chatData() {
+          return get(
+            /databases/$(database)/documents/chats/$(chatId)
+          ).data;
+        }
+
+        function isChatParticipant() {
+          return verified()
+            && chatExists()
+            && request.auth.uid in chatData().participantIds;
+        }
+
+        allow read: if isAdmin() || isChatParticipant();
+
+        // Sender must follow the recipient seller (blocks seller -> buyer).
+        allow create: if isChatParticipant()
+          && isFollower()
+          && exists(
+            /databases/$(database)/documents/follows/$(request.auth.uid + "_" + request.resource.data.recipientId)
+          )
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.recipientId is string
+          && request.resource.data.recipientId != request.auth.uid
+          && request.resource.data.recipientId in chatData().participantIds
+          && request.resource.data.body is string
+          && request.resource.data.body.size() > 0
+          && request.resource.data.body.size() <= 2000
+          && request.resource.data.createdAt == request.time;
+
+        // Recipient marks message as read.
+        allow update: if isChatParticipant()
+          && resource.data.recipientId == request.auth.uid
+          && request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly([
+              "read",
+              "readAt"
+            ])
+          && request.resource.data.read == true;
+
+        allow delete: if isAdmin();
+      }
+    }
+
+    // =====================================
+    // 15. SUBSCRIPTIONS
+    // =====================================
+
+    match /subscriptions/{id} {
+
+      allow read, create, update, delete: if isAdmin();
+    }
+
+    // =====================================
+    // 16. DEFAULT DENY
+    // =====================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
