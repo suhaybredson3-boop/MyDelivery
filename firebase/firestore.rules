@@ -141,8 +141,10 @@ service cloud.firestore {
       // USER FOLLOWING
       match /following/{followId} {
 
+        // A seller's Following list is public; a buyer's list stays private.
         allow read: if isAdmin()
-          || (signedIn() && request.auth.uid == uid);
+          || (signedIn() && request.auth.uid == uid)
+          || isTargetSeller(uid);
 
         allow create: if isFollower()
           && request.auth.uid == uid
@@ -191,7 +193,22 @@ service cloud.firestore {
     }
 
     // =====================================
-    // 4. SELLERS
+    // 4. PUBLIC SELLER COMPANY PROFILES
+    // =====================================
+
+    match /companies/{uid} {
+      // Only approved, non-blocked seller profiles are publicly readable.
+      allow read: if isAdmin() || isTargetSeller(uid);
+
+      // Sellers may manage only their own public company profile.
+      allow create, update: if isActiveSeller()
+        && request.auth.uid == uid;
+
+      allow delete: if isAdmin();
+    }
+
+    // =====================================
+    // 5. SELLERS
     // =====================================
 
     match /sellers/{uid} {
@@ -357,13 +374,20 @@ service cloud.firestore {
           )
         );
 
+      // Public follow graph for approved sellers:
+      // visitors can view who follows a seller and whom a seller follows.
       allow list: if isAdmin()
         || (
+          resource.data.sellerId is string
+          && isTargetSeller(resource.data.sellerId)
+        )
+        || (
+          resource.data.followerId is string
+          && isTargetSeller(resource.data.followerId)
+        )
+        || (
           signedIn()
-          && (
-            resource.data.followerId == request.auth.uid
-            || resource.data.sellerId == request.auth.uid
-          )
+          && resource.data.followerId == request.auth.uid
         );
 
       allow create: if isFollower()
