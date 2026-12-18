@@ -1240,46 +1240,111 @@ async function loadFollowList(type){
 
    const followRef = doc(db,"follows",`${me.uid}_${profile.uid}`);
 
-   if(type === "following"){
-    const action = actionButton("Unfollow");
-    action.addEventListener("click",async()=>{
-     action.disabled = true;
+   const actions = document.createElement("div");
+   actions.style.cssText = "margin-left:auto;display:flex;gap:8px;flex-shrink:0";
+
+   /* Unfollow button (grey) */
+   const makeUnfollow = onDone=>{
+    const button = actionButton("Unfollow");
+    button.style.marginLeft = "0";
+    button.style.background = "var(--soft)";
+    button.style.color = "var(--green)";
+    button.addEventListener("click",async()=>{
+     button.disabled = true;
      try{
       await deleteDoc(followRef);
-      card.remove();
-      if(!container.children.length) container.innerHTML = `<div class="empty">${emptyText}</div>`;
+      await onDone();
       await loadFollowCounts();
      }catch(error){
       console.error("Unfollow failed:",error);
-      action.disabled = false;
+      button.disabled = false;
       alert("Unfollow lama samayn karin: "+error.message);
      }
     });
-    card.appendChild(action);
-   }else if(profile.isSellerProfile){
-    /* Follow Back is Seller-to-Seller only */
-    const already = myFollowing.has(profile.uid);
-    const action = actionButton(already ? "Following" : "Follow Back");
-    action.disabled = already;
-    action.addEventListener("click",async()=>{
-     action.disabled = true;
-     action.textContent = "Following...";
+    return button;
+   };
+
+   /* Message button: only a Buyer who follows a Seller may start a chat */
+   const makeMessage = ()=>{
+    const button = actionButton("Message");
+    button.style.marginLeft = "0";
+    button.addEventListener("click",async()=>{
+     button.disabled = true;
      try{
-      await setDoc(followRef,{
-       followerId:me.uid,
-       sellerId:profile.uid,
-       createdAt:serverTimestamp()
-      });
-      action.textContent = "Following";
-      await loadFollowCounts();
+      const followSnap = await getDoc(followRef);
+      if(!followSnap.exists()) throw new Error("Follow-garee seller-ka marka hore.");
+      const chatId = `${me.uid}_${profile.uid}`;
+      const chatRef = doc(db,"chats",chatId);
+      const chatSnap = await getDoc(chatRef);
+      if(!chatSnap.exists()){
+       await setDoc(chatRef,{
+        buyerId:me.uid,
+        sellerId:profile.uid,
+        participantIds:[me.uid,profile.uid],
+        participantNames:{
+         [me.uid]:me.displayName || userData.fullName || "Buyer",
+         [profile.uid]:profile.name
+        },
+        participantPhotos:{
+         [me.uid]:me.photoURL || userData.photoURL || userData.photo || "",
+         [profile.uid]:profile.photo && profile.photo !== "logo.svg" ? profile.photo : ""
+        },
+        createdAt:serverTimestamp(),
+        updatedAt:serverTimestamp()
+       });
+      }
+      location.href = "chat.html?id=" + encodeURIComponent(chatId);
      }catch(error){
-      console.error("Follow back failed:",error);
-      action.disabled = false;
-      action.textContent = "Follow Back";
-      alert("Follow Back lama samayn karin: "+error.message);
+      console.error("Open chat failed:",error);
+      button.disabled = false;
+      alert("Chat lama furi karin: "+error.message);
      }
     });
-    card.appendChild(action);
+    return button;
+   };
+
+   if(type === "following"){
+    actions.appendChild(makeUnfollow(async()=>{
+     card.remove();
+     if(!container.children.length) container.innerHTML = `<div class="empty">${emptyText}</div>`;
+    }));
+    if(!isSeller && profile.isSellerProfile) actions.appendChild(makeMessage());
+    card.appendChild(actions);
+   }else if(profile.isSellerProfile){
+    /* Follow Back is Seller-to-Seller only. Tap it: it becomes Unfollow. */
+    const slot = document.createElement("div");
+    slot.style.cssText = "display:flex;gap:8px";
+    const showFollowBack = ()=>{
+     slot.innerHTML = "";
+     const button = actionButton("Follow Back");
+     button.style.marginLeft = "0";
+     button.addEventListener("click",async()=>{
+      button.disabled = true;
+      button.textContent = "Following...";
+      try{
+       await setDoc(followRef,{
+        followerId:me.uid,
+        sellerId:profile.uid,
+        createdAt:serverTimestamp()
+       });
+       showUnfollow();
+       await loadFollowCounts();
+      }catch(error){
+       console.error("Follow back failed:",error);
+       button.disabled = false;
+       button.textContent = "Follow Back";
+       alert("Follow Back lama samayn karin: "+error.message);
+      }
+     });
+     slot.appendChild(button);
+    };
+    const showUnfollow = ()=>{
+     slot.innerHTML = "";
+     slot.appendChild(makeUnfollow(async()=>showFollowBack()));
+    };
+    if(myFollowing.has(profile.uid)) showUnfollow(); else showFollowBack();
+    actions.appendChild(slot);
+    card.appendChild(actions);
    }
    container.appendChild(card);
   }
