@@ -407,9 +407,6 @@ html[data-theme="dark"] .avatar-wrap{border-color:var(--card)}
    <div class="stats">
     <div class="stat"><strong id="orderCount">0</strong> Orders</div>
     <div class="stat adminOrSeller hidden"><strong id="productCount">0</strong> Products</div>
-    <button type="button" class="stat stat-link notAdmin hidden" id="statFollowing"><strong id="profileFollowingCount">0</strong> Following</button>
-    <button type="button" class="stat stat-link sellerOnly hidden" id="statFollowers"><strong id="profileFollowersCount">0</strong> Followers</button>
-    <button type="button" class="stat stat-link" id="statChats"><strong id="profileChatsCount">0</strong> Chat</button>
    </div>
   </div>
  </section>
@@ -604,14 +601,9 @@ $("menuFollowers").onclick = ()=>{
  loadFollowList("followers");
 };
 
-$("statFollowers").onclick = ()=>$("menuFollowers").onclick();
-$("statFollowing").onclick = ()=>$("menuFollowing").onclick();
 
 $("menuAddress").onclick = ()=>{
  closeSide();
- location.href = "chats.html";
-};
-$("statChats").onclick = ()=>{
  location.href = "chats.html";
 };
 
@@ -696,10 +688,6 @@ function paintProfile(){
  document.querySelectorAll(".adminOrSeller").forEach(el=>el.classList.toggle("hidden",!(isAdmin || isSeller)));
  document.querySelectorAll(".notAdmin").forEach(el=>el.classList.toggle("hidden",isAdmin));
  if(isAdmin){
-  $("statFollowing").classList.remove("notAdmin","hidden");
-  $("statFollowers").classList.remove("sellerOnly","hidden");
-  $("statFollowing").onclick = null;
-  $("statFollowers").onclick = null;
  }
  $("menuProducts").classList.toggle("hidden",!canManageStore);
  $("menuFollowing").classList.toggle("hidden",isAdmin);
@@ -1279,53 +1267,56 @@ async function loadFollowList(type){
     return button;
    };
 
-   /* Message button: a Buyer or Seller who follows a Seller may start a chat */
-   const makeMessage = ()=>{
-    const button = actionButton("Message");
-    button.style.marginLeft = "0";
-    button.addEventListener("click",async()=>{
-     button.disabled = true;
-     try{
-      const followSnap = await getDoc(followRef);
-      if(!followSnap.exists()) throw new Error("Follow-garee seller-ka marka hore.");
-      const chatId = `${me.uid}_${profile.uid}`;
-      const chatRef = doc(db,"chats",chatId);
-      const chatSnap = await getDoc(chatRef);
-      if(!chatSnap.exists()){
-       await setDoc(chatRef,{
-        buyerId:me.uid,
-        sellerId:profile.uid,
-        participantIds:[me.uid,profile.uid],
-        participantNames:{
-         [me.uid]:me.displayName || userData.fullName || "Buyer",
-         [profile.uid]:profile.name
-        },
-        participantPhotos:{
-         [me.uid]:me.photoURL || userData.photoURL || userData.photo || "",
-         [profile.uid]:profile.photo && profile.photo !== "logo.svg" ? profile.photo : ""
-        },
-        createdAt:serverTimestamp(),
-        updatedAt:serverTimestamp()
-       });
+   /* Either side of a follow relationship may open the conversation. */
+    const makeMessage = ()=>{
+     const button = actionButton("Message");
+     button.style.marginLeft = "0";
+     button.addEventListener("click",async()=>{
+      button.disabled = true;
+      try{
+       const followerId = type === "followers" ? profile.uid : me.uid;
+       const sellerId = type === "followers" ? me.uid : profile.uid;
+       const relationshipRef = doc(db,"follows",`${followerId}_${sellerId}`);
+       const followSnap = await getDoc(relationshipRef);
+       if(!followSnap.exists()) throw new Error("Follow relationship lama helin.");
+       const chatId = `${followerId}_${sellerId}`;
+       const chatRef = doc(db,"chats",chatId);
+       const chatSnap = await getDoc(chatRef);
+       if(!chatSnap.exists()){
+        await setDoc(chatRef,{
+         buyerId:followerId,sellerId,
+         participantIds:[followerId,sellerId],
+         participantNames:{
+          [me.uid]:me.displayName || userData.fullName || "User",
+          [profile.uid]:profile.name
+         },
+         participantPhotos:{
+          [me.uid]:me.photoURL || userData.photoURL || userData.photo || "",
+          [profile.uid]:profile.photo && profile.photo !== "logo.svg" ? profile.photo : ""
+         },
+         createdAt:serverTimestamp(),updatedAt:serverTimestamp()
+        });
+       }
+       location.href = "chat.html?id=" + encodeURIComponent(chatId);
+      }catch(error){
+       console.error("Open chat failed:",error);
+       button.disabled = false;
+       alert("Chat lama furi karin: "+error.message);
       }
-      location.href = "chat.html?id=" + encodeURIComponent(chatId);
-     }catch(error){
-      console.error("Open chat failed:",error);
-      button.disabled = false;
-      alert("Chat lama furi karin: "+error.message);
-     }
-    });
-    return button;
-   };
+     });
+     return button;
+    };
 
-   if(type === "following"){
+    if(type === "following"){
     actions.appendChild(makeUnfollow(async()=>{
      card.remove();
      if(!container.children.length) container.innerHTML = `<div class="empty">${emptyText}</div>`;
     }));
     if(profile.isSellerProfile) actions.appendChild(makeMessage());
     card.appendChild(actions);
-   }else if(profile.isSellerProfile){
+   }else{
+    actions.appendChild(makeMessage());
+    if(profile.isSellerProfile){
     /* Follow Back is Seller-to-Seller only. Tap it: it becomes Unfollow. */
     const slot = document.createElement("div");
     slot.style.cssText = "display:flex;gap:8px";
@@ -1359,6 +1350,7 @@ async function loadFollowList(type){
     };
     if(myFollowing.has(profile.uid)) showUnfollow(); else showFollowBack();
     actions.appendChild(slot);
+    }
     card.appendChild(actions);
    }
    container.appendChild(card);
@@ -1396,17 +1388,6 @@ async function loadCounts(){
  }catch(error){
   console.log("Order count:",error.message);
  }
-
- // Count conversations for this account; Chat stays visible even when the count is zero.
- try{
-  const chatQuery = query(collection(db,"chats"),where("participantIds","array-contains",me.uid));
-  const chatSnap = await getDocs(chatQuery);
-  $("profileChatsCount").textContent = formatSocialCount(chatSnap.size);
- }catch(error){
-  console.log("Chat count:",error.message);
-  $("profileChatsCount").textContent = "—";
- }
-
  loadFollowCounts();
 }
 
