@@ -1114,12 +1114,6 @@ async function loadNotifications(){
 }
 
 /* FOLLOWERS + FOLLOWING */
-function formatSocialCount(value){
- const count = Number(value) || 0;
- if(count >= 10000) return Math.floor(count / 1000) + "K";
- return String(count);
-}
-
 /* Unique people on the other side of my follow documents */
 function followIds(snap,key){
  return [...new Set(snap.docs.map(item=>item.data()[key]).filter(id => id && id !== me.uid))];
@@ -1127,27 +1121,6 @@ function followIds(snap,key){
 
 function followQuery(field){
  return query(collection(db,"follows"),where(field,"==",me.uid));
-}
-
-async function loadFollowCounts(){
- if(!me) return;
- try{
-  if(isAdmin){
-   // One follows document represents one follow relationship across the marketplace.
-   const allFollows = await getDocs(collection(db,"follows"));
-   $("profileFollowingCount").textContent = formatSocialCount(allFollows.size);
-   $("profileFollowersCount").textContent = formatSocialCount(allFollows.size);
-   return;
-  }
-  const following = await getDocs(followQuery("followerId"));
-  $("profileFollowingCount").textContent = formatSocialCount(followIds(following,"sellerId").length);
-  if(isSeller){
-   const followers = await getDocs(followQuery("sellerId"));
-   $("profileFollowersCount").textContent = formatSocialCount(followIds(followers,"followerId").length);
-  }
- }catch(error){
-  console.warn("Follow counts could not load:",error);
- }
 }
 
 async function readIfAllowed(name,id){
@@ -1257,7 +1230,6 @@ async function loadFollowList(type){
      try{
       await deleteDoc(followRef);
       await onDone();
-      await loadFollowCounts();
      }catch(error){
       console.error("Unfollow failed:",error);
       button.disabled = false;
@@ -1334,7 +1306,6 @@ async function loadFollowList(type){
         createdAt:serverTimestamp()
        });
        showUnfollow();
-       await loadFollowCounts();
       }catch(error){
        console.error("Follow back failed:",error);
        button.disabled = false;
@@ -1388,7 +1359,6 @@ async function loadCounts(){
  }catch(error){
   console.log("Order count:",error.message);
  }
- loadFollowCounts();
 }
 
 /* NAVIGATION */
