@@ -690,8 +690,7 @@ function paintProfile(){
  if(isAdmin){
  }
  $("menuProducts").classList.toggle("hidden",!canManageStore);
- $("menuFollowing").classList.toggle("hidden",isAdmin);
- $("menuAddress").classList.toggle("hidden",isAdmin);
+ $("menuFollowers").classList.toggle("hidden",!(isSeller || isAdmin));
 
  $("menuOrders").classList.remove("hidden");
  $("menuNotifs").classList.toggle("hidden",isAdmin);
@@ -1160,7 +1159,7 @@ function actionButton(label){
 }
 
 async function loadFollowList(type){
- if(type === "followers" && !isSeller) return;
+ if(type === "followers" && !isSeller && !isAdmin) return;
  const container = $(type === "followers" ? "followersList" : "followingList");
  container.innerHTML = '<div class="loading">Loading...</div>';
  if(!me) return;
