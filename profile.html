@@ -406,7 +406,7 @@ html[data-theme="dark"] .avatar-wrap{border-color:var(--card)}
 
    <div class="stats">
     <div class="stat"><strong id="orderCount">0</strong> Orders</div>
-    <div class="stat sellerOnly hidden"><strong id="productCount">0</strong> Products</div>
+    <div class="stat adminOrSeller hidden"><strong id="productCount">0</strong> Products</div>
     <button type="button" class="stat stat-link notAdmin hidden" id="statFollowing"><strong id="profileFollowingCount">0</strong> Following</button>
     <button type="button" class="stat stat-link sellerOnly hidden" id="statFollowers"><strong id="profileFollowersCount">0</strong> Followers</button>
    </div>
@@ -689,12 +689,13 @@ function paintProfile(){
  $("orderCount").textContent = "0";
 
  document.querySelectorAll(".sellerOnly").forEach(el=>el.classList.toggle("hidden",!isSeller));
+ document.querySelectorAll(".adminOrSeller").forEach(el=>el.classList.toggle("hidden",!(isAdmin || isSeller)));
  document.querySelectorAll(".notAdmin").forEach(el=>el.classList.toggle("hidden",isAdmin));
  $("menuProducts").classList.toggle("hidden",!canManageStore);
  $("menuFollowing").classList.toggle("hidden",isAdmin);
  $("menuAddress").classList.toggle("hidden",isAdmin);
 
- $("menuOrders").classList.toggle("hidden",isAdmin);
+ $("menuOrders").classList.remove("hidden");
  $("menuNotifs").classList.toggle("hidden",isAdmin);
 
  loadCounts();
@@ -950,10 +951,9 @@ async function loadMyProducts(){
 
  try{
 
-  const productsQuery = query(
-   collection(db,"products"),
-   where("sellerId","==",me.uid)
-  );
+  const productsQuery = isAdmin
+   ? collection(db,"products")
+   : query(collection(db,"products"),where("sellerId","==",me.uid));
 
   const snap = await getDocs(productsQuery);
   $("productCount").textContent = snap.size;
@@ -1024,10 +1024,9 @@ async function loadOrders(){
 
  try{
 
-  const q = query(
-   collection(db,"orders"),
-   where(isSeller ? "sellerId" : "buyerId","==",me.uid)
-  );
+  const q = isAdmin
+   ? collection(db,"orders")
+   : query(collection(db,"orders"),where(isSeller ? "sellerId" : "buyerId","==",me.uid));
 
   const snap = await getDocs(q);
   $("orderCount").textContent = snap.size;
@@ -1375,20 +1374,14 @@ async function loadCounts(){
   }
  }
 
- if(!isAdmin){
-
-  try{
-
-   const snap = await getDocs(query(
-    collection(db,"orders"),
-    where(isSeller ? "sellerId" : "buyerId","==",me.uid)
-   ));
-
-   $("orderCount").textContent = snap.size;
-
-  }catch(error){
-   console.log("Order count:",error.message);
-  }
+ try{
+  const orderQuery = isAdmin
+   ? collection(db,"orders")
+   : query(collection(db,"orders"),where(isSeller ? "sellerId" : "buyerId","==",me.uid));
+  const orderSnap = await getDocs(orderQuery);
+  $("orderCount").textContent = orderSnap.size;
+ }catch(error){
+  console.log("Order count:",error.message);
  }
 
  loadFollowCounts();
@@ -1413,7 +1406,6 @@ $("menuProducts").onclick = ()=>{
 
 $("menuOrders").onclick = ()=>{
  closeSide();
- if(isAdmin) return;
  showSection("ordersSec");
  loadOrders();
 };
