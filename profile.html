@@ -691,6 +691,12 @@ function paintProfile(){
  document.querySelectorAll(".sellerOnly").forEach(el=>el.classList.toggle("hidden",!isSeller));
  document.querySelectorAll(".adminOrSeller").forEach(el=>el.classList.toggle("hidden",!(isAdmin || isSeller)));
  document.querySelectorAll(".notAdmin").forEach(el=>el.classList.toggle("hidden",isAdmin));
+ if(isAdmin){
+  $("statFollowing").classList.remove("notAdmin","hidden");
+  $("statFollowers").classList.remove("sellerOnly","hidden");
+  $("statFollowing").onclick = null;
+  $("statFollowers").onclick = null;
+ }
  $("menuProducts").classList.toggle("hidden",!canManageStore);
  $("menuFollowing").classList.toggle("hidden",isAdmin);
  $("menuAddress").classList.toggle("hidden",isAdmin);
@@ -1132,11 +1138,17 @@ function followQuery(field){
 }
 
 async function loadFollowCounts(){
- if(!me || isAdmin) return;
+ if(!me) return;
  try{
+  if(isAdmin){
+   // One follows document represents one follow relationship across the marketplace.
+   const allFollows = await getDocs(collection(db,"follows"));
+   $("profileFollowingCount").textContent = formatSocialCount(allFollows.size);
+   $("profileFollowersCount").textContent = formatSocialCount(allFollows.size);
+   return;
+  }
   const following = await getDocs(followQuery("followerId"));
   $("profileFollowingCount").textContent = formatSocialCount(followIds(following,"sellerId").length);
-  /* Followers exist only for sellers */
   if(isSeller){
    const followers = await getDocs(followQuery("sellerId"));
    $("profileFollowersCount").textContent = formatSocialCount(followIds(followers,"followerId").length);
@@ -1359,18 +1371,15 @@ async function loadCounts(){
  if(!me) return;
 
  if(canManageStore){
-
   try{
-
-   const snap = await getDocs(query(
-    collection(db,"products"),
-    where("sellerId","==",me.uid)
-   ));
-
+   const productsQuery = isAdmin
+    ? collection(db,"products")
+    : query(collection(db,"products"),where("sellerId","==",me.uid));
+   const snap = await getDocs(productsQuery);
    $("productCount").textContent = snap.size;
-
   }catch(error){
    console.log("Product count:",error.message);
+   $("productCount").textContent = "—";
   }
  }
 
