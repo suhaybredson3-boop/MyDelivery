@@ -123,16 +123,18 @@ function renderFollow() {
 
   const messageBtn = $("messageBtn");
   if (messageBtn) {
-    const canMessage = !!user && !isOwner && ["buyer", "seller"].includes(session.role) && isFollowing;
+    const canMessage = !!user && !isOwner && targetIsSeller && ["buyer", "seller"].includes(session.role);
     messageBtn.classList.toggle("hidden", !canMessage);
     messageBtn.disabled = followBusy;
-    messageBtn.textContent = tr("message");
+    messageBtn.textContent = isFollowing ? tr("message") : "Raac si aad fariin u dirto";
   }
 
   const info = $("followersInfo");
-  const showCount = followersCount !== null;
-  info.classList.toggle("hidden", !showCount);
-  if (showCount) info.innerHTML = `${ICON_USERS}<span>${escapeHTML(tr("followers"))}: ${followersCount}</span>`;
+  if (info) {
+    const showCount = followersCount !== null;
+    info.classList.toggle("hidden", !showCount);
+    if (showCount) info.innerHTML = `${ICON_USERS}<span>${escapeHTML(tr("followers"))}: ${followersCount}</span>`;
+  }
 }
 
 function watchPublicStats() {
@@ -230,33 +232,28 @@ async function toggleFollow() {
 async function openOrCreateChat() {
   const session = getSession();
   const user = session.user;
-  if (!user || !["buyer", "seller"].includes(session.role) || user.uid === sellerId || !isFollowing) return;
-  const button = $("messageBtn");
-  if (button) { button.disabled = true; button.textContent = tr("opening"); }
-  try {
-    const followRef = doc(db, "follows", `${user.uid}_${sellerId}`);
-    const followSnap = await getDoc(followRef);
-    if (!followSnap.exists()) throw new Error("Follow the seller before messaging.");
-    const chatId = `${user.uid}_${sellerId}`;
-    const chatRef = doc(db, "chats", chatId);
-    const chatSnap = await getDoc(chatRef);
-    if (!chatSnap.exists()) {
-      const buyerName = user.displayName || session.data?.fullName || "Buyer";
-      const sellerName = currentName() || "Seller";
-      await setDoc(chatRef, {
-        buyerId: user.uid,
-        sellerId,
-        participantIds: [user.uid, sellerId],
-        participantNames: { [user.uid]: buyerName, [sellerId]: sellerName },
-        participantPhotos: {
-          [user.uid]: user.photoURL || session.data?.photoURL || session.data?.photoUrl || "",
-          [sellerId]: profile?.photoURL || ""
-        },
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      });
+  if (!user || !["buyer", "seller"].includes(session.role) || user.uid === sellerId) return;
+  if (!isFollowing) {
+    const n = $("notice");
+    if (n) {
+      n.textContent = "Marka hore raac dukaankan si aad fariin ugu dirto.";
+      n.classList.add("show");
+      setTimeout(() => n.classList.remove("show"), 2800);
     }
-    location.href = `chat.html?id=${encodeURIComponent(chatId)}`;
+    return;
+  }
+  const button = $("messageBtn");
+  if (button) button.disabled = true;
+  try {
+    const followSnap = await getDoc(doc(db, "follows", `${user.uid}_${sellerId}`));
+    if (!followSnap.exists()) throw new Error("Marka hore raac dukaankan si aad fariin ugu dirto.");
+    const params = new URLSearchParams({
+      followerId: user.uid,
+      sellerId,
+      otherName: currentName() || "Seller",
+      otherPhoto: profile?.photoURL || ""
+    });
+    location.href = `chat.html?${params.toString()}`;
   } catch (error) {
     console.error("Open chat:", error);
     const n = $("notice");
@@ -265,9 +262,7 @@ async function openOrCreateChat() {
       n.classList.add("show");
       setTimeout(() => n.classList.remove("show"), 2800);
     }
-  } finally {
-    if (button) { button.disabled = false; button.textContent = tr("message"); }
-    renderFollow();
+    if (button) button.disabled = false;
   }
 }
 
