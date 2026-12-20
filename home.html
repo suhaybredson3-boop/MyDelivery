@@ -175,8 +175,9 @@ html[data-theme="dark"] .followBtn.following{background:#168b45;border-color:#16
 .followBtn:disabled{opacity:.6}
 .sellerLine{
  display:flex;align-items:center;justify-content:flex-end;
- gap:5px;margin-top:9px;min-height:28px
+ gap:5px;margin-top:9px;min-height:28px;flex-wrap:wrap
 }
+.sellerFollowerCount{font-size:10px;color:var(--muted);white-space:nowrap}
 .cardActions{display:flex;gap:8px;margin-top:11px}
 .cardActions button{
  flex:1;border:0;border-radius:10px;padding:10px 5px;
@@ -669,6 +670,7 @@ let currentUser=null,userData=null,currentRole="guest",sellerStatus="none";
 let allProducts=[],activeCategory="all",showExtraCategories=false,productsLoaded=false,productsFailed=false;
 const openCompaniesOnLoad=new URLSearchParams(location.search).get("startChat")==="1";
 let followedSellerIds=new Set(),followerIds=new Set(),selectedImageFile=null;
+const sellerFollowerCounts=new Map();
 
 let unsubscribeProducts=null;
 let unsubscribeNotifications=null;
@@ -1323,6 +1325,7 @@ function buildProductCard(p){
    ${companyHTML}
    <div class="businessType">${svgIcon("briefcase")}<span>${escapeHTML(business)}</span></div>
    <div class="sellerLine">
+    ${sellerId?`<span class="sellerFollowerCount" data-seller-id="${escapeHTML(sellerId)}">Raacayaal: ${sellerFollowerCounts.has(sellerId)?sellerFollowerCounts.get(sellerId):"…"}</span>`:""}
     ${canFollow?`
      <button class="followBtn${followedSellerIds.has(sellerId)?" following":""}" data-seller-id="${escapeHTML(sellerId)}" type="button" aria-pressed="${followedSellerIds.has(sellerId)}">${followedSellerIds.has(sellerId)?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg><span>${tr("following")}</span>`:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg><span>${tr(followerIds.has(sellerId)?"followBack":"follow")}</span>`}</button>`:""}
    </div>
@@ -1545,6 +1548,20 @@ function setRoleNavigation(){
  updateCartBadges();
 }
 
+async function loadSellerFollowerCounts(){
+ const ids=[...new Set(allProducts.map(p=>p.sellerId||p.userId).filter(Boolean))].slice(0,30);
+ await Promise.all(ids.map(async sellerId=>{
+  try{
+   const snap=await getDocs(query(collection(db,"follows"),where("sellerId","==",sellerId)));
+   sellerFollowerCounts.set(sellerId,snap.size);
+  }catch(error){sellerFollowerCounts.set(sellerId,"—");console.warn("Seller follower count:",sellerId,error);}
+ }));
+ document.querySelectorAll(".sellerFollowerCount[data-seller-id]").forEach(el=>{
+  const id=el.dataset.sellerId;
+  el.textContent="Raacayaal: "+(sellerFollowerCounts.has(id)?sellerFollowerCounts.get(id):"—");
+ });
+}
+
 function listenProducts(){
  if(unsubscribeProducts){unsubscribeProducts();unsubscribeProducts=null;}
 
@@ -1555,6 +1572,7 @@ function listenProducts(){
   productsLoaded=true;
   productsFailed=false;
   renderProducts();
+  loadSellerFollowerCounts();
  },e=>{
   console.error("Products:",e);
   productsLoaded=true;
