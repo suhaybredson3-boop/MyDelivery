@@ -1507,10 +1507,14 @@ function listenProducts(){
 
  unsubscribeProducts=onSnapshot(q,s=>{
   allProducts=s.docs.map(d=>({id:d.id,...d.data()}));
+  productsLoaded=true;
+  productsFailed=false;
   renderProducts();
  },e=>{
   console.error("Products:",e);
-  $("productGrid").innerHTML=`<div class="empty">${tr("loadingError")}</div>`;
+  productsLoaded=true;
+  productsFailed=true;
+  $("productGrid").innerHTML='<div class="empty">'+escapeHTML(tr("loadingError"))+'</div>';
  });
 }
 
