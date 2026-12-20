@@ -305,11 +305,13 @@ export function safeImage(url) {
     value.startsWith("http://") ? value : "";
 }
 
-export function formatPrice(value) {
+export function formatPrice(value, currency = "USD") {
   if (value === null || value === undefined || value === "") return "";
   const number = Number(value);
   if (!Number.isFinite(number)) return String(value);
-  return number.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  const amount = number.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  const code = String(currency || "USD").toUpperCase();
+  return code === "USD" ? "$" + amount : code + " " + amount;
 }
 
 export function normalizeCategory(value = "") {
@@ -545,7 +547,7 @@ export function renderProductCard(p, options = {}) {
     </div>
     <div class="productInfo">
       <div class="productName">${escapeHTML(name)}</div>
-      <div class="productPrice">${escapeHTML(formatPrice(p.price))}</div>
+      <div class="productPrice">${escapeHTML(formatPrice(p.price, p.currency))}</div>
       ${companyHTML}
       <div class="cardActions">
         <button class="cartBtn" type="button">${escapeHTML(tr("order"))}</button>
