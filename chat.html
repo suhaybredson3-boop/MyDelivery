@@ -66,6 +66,15 @@ onAuthStateChanged(auth,async user=>{
    chatId=followerId+"_"+sellerId;
    const relation=await getDoc(doc(db,"follows",chatId));
    if(!relation.exists()){readOnly("Marka hore raac dukaanka si aad fariin u dirto.");return;}
+   const existingSnap=await getDoc(doc(db,"chats",chatId));
+   if(existingSnap.exists()){
+    chat=existingSnap.data();
+    if(!(chat.participantIds||[]).includes(me.uid)){fail("Ma lihid oggolaansho chat-kan.");return;}
+    const other=(chat.participantIds||[]).find(id=>id!==me.uid);
+    title.textContent=chat.participantNames?.[other]||otherName;
+    setAvatar(title.textContent,chat.participantPhotos?.[other]||otherPhoto);
+    allowed=true;form.style.display="flex";watchMessages();return;
+   }
    const ownSnap=await getDoc(doc(db,"users",me.uid));
    const own=ownSnap.exists()?ownSnap.data():{};
    const names={[me.uid]:me.displayName||own.companyName||own.fullName||own.name||"User",[me.uid===followerId?sellerId:followerId]:otherName};
