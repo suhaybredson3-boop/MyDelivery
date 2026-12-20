@@ -630,6 +630,8 @@ html[dir="rtl"] .sellerLine{justify-content:flex-start}
  </div>
 </div>
 
+<div class="modal" id="detailsModal" role="dialog" aria-modal="true" aria-labelledby="detailsTitle"><div class="modalBox"><div class="modalHead"><h3 id="detailsTitle">Faahfaahinta alaabta</h3><button class="closeBtn" id="detailsClose" type="button" aria-label="Close">✕</button></div><img id="detailsImage" class="imagePreview hidden" alt=""><p id="detailsDescription" style="line-height:1.6;color:var(--muted);font-size:13px"></p><div id="detailsPrice" class="productPrice"></div><a id="detailsSeller" class="sellerLink hidden" href="#">Fur dukaanka</a></div></div>
+
 <div class="statusModal" id="statusModal" role="dialog" aria-modal="true" aria-labelledby="statusTitle">
  <div class="statusBox">
   <div class="statusIcon" id="statusIcon">✓</div>
@@ -1254,6 +1256,25 @@ function renderCompanyResults(search){
  box.appendChild(wrap);
 }
 
+function openProductDetails(product){
+ const modal=$("detailsModal");
+ $("detailsTitle").textContent=product.name||product.title||"Alaab";
+ $("detailsDescription").textContent=product.description||"Faahfaahin lama darin.";
+ $("detailsPrice").textContent=formatPrice(product.price,product.currency);
+ const image=safeImage(product.image||product.imageUrl);
+ const img=$("detailsImage");
+ img.classList.toggle("hidden",!image);
+ if(image){img.src=image;img.onerror=()=>img.classList.add("hidden");}
+ const sellerId=product.sellerId||product.userId||"";
+ const seller=$("detailsSeller");
+ if(sellerId&&product.sellerName){seller.href="company.html?id="+encodeURIComponent(sellerId);seller.textContent=product.sellerName+" · Fur dukaanka";seller.classList.remove("hidden");}
+ else seller.classList.add("hidden");
+ modal.classList.add("show");document.body.style.overflow="hidden";
+}
+function closeProductDetails(){ $("detailsModal").classList.remove("show");document.body.style.overflow=""; }
+$("detailsClose").onclick=closeProductDetails;
+$("detailsModal").addEventListener("click",event=>{if(event.target===$("detailsModal"))closeProductDetails();});
+
 function buildProductCard(p){
  const sellerId=p.sellerId||p.userId||"";
  const image=safeImage(p.image||p.imageUrl);
@@ -1302,10 +1323,7 @@ function buildProductCard(p){
  if(followButton)followButton.onclick=()=>toggleFollow(sellerId,followButton);
 
  card.querySelector(".cartBtn").onclick=()=>addToCart(p);
- card.querySelector(".viewBtn").onclick=()=>{
-  const description=p.description||"";
-  showNotice(description?`${name}: ${description}`:name);
- };
+ card.querySelector(".viewBtn").onclick=()=>openProductDetails(p);
  card.querySelector(".favBtn").onclick=()=>addFavorite(p);
 
  if(isOwnProduct){
