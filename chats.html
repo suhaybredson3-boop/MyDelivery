@@ -54,7 +54,7 @@ html[dir="rtl"] .wrap{text-align:right}
 <script type="module">
 import {auth,db} from "./firebase.js";
 import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
-import {collection,query,where,onSnapshot} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+import {collection,query,where,onSnapshot,doc,getDoc} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
 import {language,LANG_KEY} from "./common.js";
 const list=document.getElementById("chatList");
 const labels={
@@ -77,23 +77,35 @@ list.addEventListener("click",event=>{ const card=event.target.closest("[data-ch
 onAuthStateChanged(auth,user=>{
  if(!user){location.replace("login.html");return;}
  const q=query(collection(db,"chats"),where("participantIds","array-contains",user.uid));
- onSnapshot(q,snapshot=>{
+ let renderToken=0;
+ onSnapshot(q,async snapshot=>{
+  const token=++renderToken;
   const t=labels[language()]||labels.so;
   if(snapshot.empty){list.innerHTML='<div class="empty">'+esc(t.empty)+'</div>';return;}
   const chats=snapshot.docs.map(d=>({id:d.id,...d.data()}));
   chats.sort((a,b)=>(b.updatedAt?.toMillis?.()||0)-(a.updatedAt?.toMillis?.()||0));
-  list.innerHTML=chats.map(chat=>{
+  const cards=await Promise.all(chats.map(async chat=>{
    const other=(chat.participantIds||[]).find(id=>id!==user.uid)||"User";
-   const name=chat.participantNames?.[other]||chat.otherParticipantName||t.generic;
-   const preview=chat.lastMessage||t.newMessage;
-   const rawPhoto=chat.participantPhotos?.[other]||chat.otherParticipantPhoto||"";
-   const photo=/^https?:\/\//i.test(String(rawPhoto))?String(rawPhoto):"";
-   const avatar=photo?'<img src="'+esc(photo)+'" alt="">':esc((String(name).trim()[0]||"M").toUpperCase());
+   let name=chat.participantNames?.[other]||chat.otherParticipantName||t.generic;
+   let rawPhoto=chat.participantPhotos?.[other]||chat.otherParticipantPhoto||"";
+   if(!rawPhoto){
+    try{
+     const companySnap=await getDoc(doc(db,"companies",other));
+     if(companySnap.exists()){
+      const company=companySnap.data();
+      name=company.name||company.companyName||name;
+      rawPhoto=company.logoURL||company.logo||company.photoURL||company.photo||"";
+     }
+    }catch(error){console.warn("Chat company profile:",error);}
+   }
+   const photo=/^(https?:\\/\\/|data:image\\/)/i.test(String(rawPhoto))?String(rawPhoto):"";
+   const avatar=photo?'<img src="'+esc(photo)+'" alt="'+esc(name)+'">':esc((String(name).trim()[0]||"M").toUpperCase());
    const stamp=chat.lastMessageAt||chat.updatedAt;
    const date=stamp?.toDate?stamp.toDate():null;
    const time=date?date.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}):"";
-   return '<article class="chat" data-chat-id="'+esc(chat.id)+'"><div class="chatAvatar">'+avatar+'</div><div class="chatContent"><div class="chatTop"><strong>'+esc(name)+'</strong><span class="chatTime">'+esc(time)+'</span></div><p>'+esc(preview)+'</p></div></article>';
-  }).join("");
+   return '<article class="chat" data-chat-id="'+esc(chat.id)+'"><div class="chatAvatar">'+avatar+'</div><div class="chatContent"><div class="chatTop"><strong>'+esc(name)+'</strong><span class="chatTime">'+esc(time)+'</span></div><p>'+esc(chat.lastMessage||t.newMessage)+'</p></div></article>';
+  }));
+  if(token===renderToken)list.innerHTML=cards.join("");
  },error=>{
   console.error("Chats load:",error);
   const t=labels[language()]||labels.so;
