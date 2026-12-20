@@ -1241,7 +1241,7 @@ async function loadFollowList(type){
 
    /* Unfollow button (grey) */
    const makeUnfollow = onDone=>{
-    const button = actionButton("Unfollow");
+    const button = actionButton("Jooji raacista");
     button.style.marginLeft = "0";
     button.style.background = "var(--soft)";
     button.style.color = "var(--green)";
@@ -1290,11 +1290,11 @@ async function loadFollowList(type){
     slot.style.cssText = "display:flex;gap:8px";
     const showFollowBack = ()=>{
      slot.innerHTML = "";
-     const button = actionButton("Follow Back");
+     const button = actionButton("Dib u raac");
      button.style.marginLeft = "0";
      button.addEventListener("click",async()=>{
       button.disabled = true;
-      button.textContent = "Following...";
+      button.textContent = "Waa la raacayaa...";
       try{
        await setDoc(followRef,{
         followerId:me.uid,
@@ -1305,7 +1305,7 @@ async function loadFollowList(type){
       }catch(error){
        console.error("Follow back failed:",error);
        button.disabled = false;
-       button.textContent = "Follow Back";
+       button.textContent = "Dib u raac";
        alert("Follow Back lama samayn karin: "+error.message);
       }
      });
