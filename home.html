@@ -1288,7 +1288,7 @@ function buildProductCard(p){
    <div class="businessType">${svgIcon("briefcase")}<span>${escapeHTML(business)}</span></div>
    <div class="sellerLine">
     ${canFollow?`
-     <button class="followBtn${followedSellerIds.has(sellerId)?" following":""}" type="button" aria-pressed="${followedSellerIds.has(sellerId)}">${followedSellerIds.has(sellerId)?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg><span>${tr("following")}</span>`:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg><span>${tr(followerIds.has(sellerId)?"followBack":"follow")}</span>`}</button>`:""}
+     <button class="followBtn${followedSellerIds.has(sellerId)?" following":""}" data-seller-id="${escapeHTML(sellerId)}" type="button" aria-pressed="${followedSellerIds.has(sellerId)}">${followedSellerIds.has(sellerId)?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg><span>${tr("following")}</span>`:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg><span>${tr(followerIds.has(sellerId)?"followBack":"follow")}</span>`}</button>`:""}
    </div>
    <div class="cardActions">
     <button class="cartBtn" type="button">${tr("order")}</button>
