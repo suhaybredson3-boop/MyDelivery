@@ -294,7 +294,7 @@ function orderHTML(order){
  const total=order.total!=null?Number(order.total):(order.checkoutTotal!=null?Number(order.checkoutTotal):subtotal+(delivery||0));
 
  let html='<article class="order">';
- html+='<div class="orderHead"><div class="orderId">'+esc(t("order"))+' <bdi dir="ltr">#'+esc(order.id)+'</bdi><small>'+esc(fmtDate(order.createdAt))+'</small></div>'+
+ html+='<div class="orderHead"><div class="orderId">'+esc(t("order"))+' <bdi dir="ltr">#'+esc(order.orderNumber||order.reference||publicOrderRef(order.id))+'</bdi><small>'+esc(fmtDate(order.createdAt))+'</small></div>'+
   '<span class="status '+esc(status.replace(/[^a-z]/g,""))+'">'+esc(statusText(status))+'</span></div>';
  if(groups.length>1)html+='<div class="split">'+esc(t("split").replace("{n}",groups.length))+'</div>';
 
