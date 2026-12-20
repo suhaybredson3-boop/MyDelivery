@@ -85,6 +85,8 @@ function renderHeader() {
   const since = memberSince();
   const session = getSession();
   const isOwner = !!session.user && session.user.uid === sellerId;
+  const canViewOrderCount = isOwner || session.role === "admin";
+  $("companyOrdersStat")?.classList.toggle("hidden", !canViewOrderCount);
 
   $("companyCover").innerHTML = cover ? `<img src="${escapeHTML(cover)}" alt="">` : "";
   $("companyAvatar").innerHTML = photo
@@ -155,12 +157,15 @@ function watchPublicStats() {
     publicStatsUnsubs.push(stop);
   }
 
-  const stopOrders = onSnapshot(
-    query(collection(db, "orders"), where("sellerId", "==", sellerId)),
-    snap => { $("companyOrdersCount").textContent = String(snap.size); },
-    error => console.warn("Seller order count:", error)
-  );
-  publicStatsUnsubs.push(stopOrders);
+  const session = getSession();
+  if (session.user && (session.user.uid === sellerId || session.role === "admin")) {
+    const stopOrders = onSnapshot(
+      query(collection(db, "orders"), where("sellerId", "==", sellerId)),
+      snap => { $("companyOrdersCount").textContent = String(snap.size); },
+      error => console.warn("Seller order count:", error)
+    );
+    publicStatsUnsubs.push(stopOrders);
+  }
 }
 
 function watchFollows() {
