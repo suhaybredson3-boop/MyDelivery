@@ -303,7 +303,7 @@ function orderHTML(order){
 
  groups.forEach(g=>{
   const gTotal=g.items.reduce((s,i)=>s+(Number(i.price)||0)*(Number(i.qty||i.quantity)||1),0);
-  html+='<section class="seller"><div class="sellerHead">'+ICON_STORE+'<span>'+esc(sellerLabel(g))+'</span></div><div class="sellerActions" data-order-seller="'+esc(g.sellerId)+'"><a href="company.html?id='+encodeURIComponent(g.sellerId)+'">Fur dukaanka</a></div>';
+  html+='<section class="seller"><div class="sellerHead">'+ICON_STORE+'<span>'+esc(sellerLabel(g))+'</span></div><div class="sellerActions" data-order-seller="'+esc(g.sellerId)+'" data-seller-name="'+esc(sellerLabel(g))+'"><a href="company.html?id='+encodeURIComponent(g.sellerId)+'">Fur dukaanka</a></div>';
   g.items.forEach(it=>{
    const qty=Number(it.qty||it.quantity)||1;
    const price=Number(it.price)||0;
