@@ -653,7 +653,8 @@ const ADMIN_EMAIL="suhaybredson3@gmail.com";
 const $=id=>document.getElementById(id);
 
 let currentUser=null,userData=null,currentRole="guest",sellerStatus="none";
-let allProducts=[],activeCategory="all",showExtraCategories=false;
+let allProducts=[],activeCategory="all",showExtraCategories=false,productsLoaded=false,productsFailed=false;
+const openCompaniesOnLoad=new URLSearchParams(location.search).get("startChat")==="1";
 let followedSellerIds=new Set(),followerIds=new Set(),selectedImageFile=null;
 
 let unsubscribeProducts=null;
@@ -960,7 +961,7 @@ function formatPrice(value){
  if(value===null||value===undefined||value==="")return "";
  const number=Number(value);
  if(!Number.isFinite(number))return String(value);
- return number.toLocaleString("en-US",{maximumFractionDigits:2});
+ return "$"+number.toLocaleString("en-US",{maximumFractionDigits:2});
 }
 
 /* CART BADGE */
