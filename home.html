@@ -1083,6 +1083,7 @@ function refreshFollowButtons(){
   const following=followedSellerIds.has(id);
   button.classList.toggle("following",following);
   button.setAttribute("aria-pressed",String(following));
+  button.disabled=followBusy.has(id);
   button.innerHTML=following
    ? '<span>'+escapeHTML(tr("following"))+'</span>'
    : '<span>'+escapeHTML(tr(followerIds.has(id)?"followBack":"follow"))+'</span>';
@@ -1107,13 +1108,14 @@ async function toggleFollow(sellerId,button){
    });
    followedSellerIds.add(sellerId);
   }
-  renderProducts();
+  refreshFollowButtons();
  }catch(e){
   console.error("Follow error:",e);
   showNotice(tr("followFailed"));
   button.disabled=false;
  }finally{
   followBusy.delete(sellerId);
+  refreshFollowButtons();
  }
 }
 
