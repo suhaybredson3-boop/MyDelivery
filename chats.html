@@ -99,7 +99,7 @@ onAuthStateChanged(auth,user=>{
      }
     }catch(error){console.warn("Chat company profile:",error);}
    }
-   const photo=/^(https?:\\/\\/|data:image\\/)/i.test(String(rawPhoto))?String(rawPhoto):"";
+   const photo=(String(rawPhoto).startsWith("https://")||String(rawPhoto).startsWith("http://")||String(rawPhoto).startsWith("data:image/"))?String(rawPhoto):"";
    const avatar=photo?'<img src="'+esc(photo)+'" alt="'+esc(name)+'">':esc((String(name).trim()[0]||"M").toUpperCase());
    const stamp=chat.lastMessageAt||chat.updatedAt;
    const date=stamp?.toDate?stamp.toDate():null;
