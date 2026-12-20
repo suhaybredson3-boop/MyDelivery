@@ -1197,14 +1197,14 @@ function collectCompanies(){
 function renderCompanyResults(search){
  const box=$("companyResults");
 
- if(!search){
+ if(!search && !openCompaniesOnLoad){
   box.classList.add("hidden");
   box.innerHTML="";
   return;
  }
 
  const list=collectCompanies().filter(c=>
-  (c.name+" "+c.type).toLowerCase().includes(search)
+  (!search || (c.name+" "+c.type).toLowerCase().includes(search))
  );
 
  box.classList.remove("hidden");
