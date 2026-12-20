@@ -52,6 +52,21 @@ function paint(snapshot){
  }).join("");
  window.scrollTo(0,document.body.scrollHeight);
 }
+async function resolveSellerAvatar(otherId,name,photo){
+ let resolvedName=name||"Ganacsi",resolvedPhoto=photo||"";
+ if(!resolvedPhoto){
+  try{
+   const companySnap=await getDoc(doc(db,"companies",otherId));
+   if(companySnap.exists()){
+    const company=companySnap.data();
+    resolvedName=company.name||company.companyName||resolvedName;
+    resolvedPhoto=company.logoURL||company.logo||company.photoURL||company.photo||"";
+   }
+  }catch(error){console.warn("Chat seller profile:",error);}
+ }
+ title.textContent=resolvedName;
+ setAvatar(resolvedName,resolvedPhoto);
+}
 function watchMessages(){
  if(unsub)unsub();
  const q=query(collection(db,"chats",chatId,"messages"),orderBy("createdAt","asc"));
@@ -71,8 +86,7 @@ onAuthStateChanged(auth,async user=>{
     chat=existingSnap.data();
     if(!(chat.participantIds||[]).includes(me.uid)){fail("Ma lihid oggolaansho chat-kan.");return;}
     const other=(chat.participantIds||[]).find(id=>id!==me.uid);
-    title.textContent=chat.participantNames?.[other]||otherName;
-    setAvatar(title.textContent,chat.participantPhotos?.[other]||otherPhoto);
+    await resolveSellerAvatar(other,chat.participantNames?.[other]||otherName,chat.participantPhotos?.[other]||otherPhoto);
     allowed=true;form.style.display="flex";watchMessages();return;
    }
    const ownSnap=await getDoc(doc(db,"users",me.uid));
@@ -81,8 +95,8 @@ onAuthStateChanged(auth,async user=>{
    const photos={[me.uid]:me.photoURL||own.photoURL||own.photo||"",[me.uid===followerId?sellerId:followerId]:otherPhoto};
    chat={buyerId:followerId,sellerId,participantIds:[followerId,sellerId],participantNames:names,participantPhotos:photos};
    pending=true;
-   title.textContent=otherName;
-   setAvatar(otherName,otherPhoto);
+   const otherId=me.uid===followerId?sellerId:followerId;
+   await resolveSellerAvatar(otherId,otherName,otherPhoto);
    messagesEl.innerHTML='<div class="notice">Weli fariin lama dirin. Salaan ku bilow.</div>';
    allowed=true;form.style.display="flex";return;
   }
