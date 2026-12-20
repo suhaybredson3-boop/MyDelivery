@@ -960,11 +960,13 @@ function businessLabel(p){
  return String(raw).replace(/[_-]/g," ");
 }
 
-function formatPrice(value){
+function formatPrice(value,currency="USD"){
  if(value===null||value===undefined||value==="")return "";
  const number=Number(value);
  if(!Number.isFinite(number))return String(value);
- return "$"+number.toLocaleString("en-US",{maximumFractionDigits:2});
+ const amount=number.toLocaleString("en-US",{maximumFractionDigits:2});
+ const code=String(currency||"USD").toUpperCase();
+ return code==="USD"?"$"+amount:code+" "+amount;
 }
 
 /* CART BADGE */
@@ -1307,7 +1309,7 @@ function buildProductCard(p){
   </div>
   <div class="productInfo">
    <div class="productName">${escapeHTML(name)}</div>
-   <div class="productPrice">${escapeHTML(formatPrice(p.price))}</div>
+   <div class="productPrice">${escapeHTML(formatPrice(p.price,p.currency))}</div>
    ${companyHTML}
    <div class="businessType">${svgIcon("briefcase")}<span>${escapeHTML(business)}</span></div>
    <div class="sellerLine">
