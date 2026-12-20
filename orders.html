@@ -279,6 +279,12 @@ function sellerLabel(g){
  return g.name||(g.sellerId&&sellerNames.get(g.sellerId))||t("unknownSeller");
 }
 
+function publicOrderRef(id){
+ let hash=2166136261;
+ for(const ch of String(id||"")){hash^=ch.charCodeAt(0);hash=Math.imul(hash,16777619);}
+ return "MM-"+(hash>>>0).toString(36).toUpperCase().padStart(7,"0");
+}
+
 function orderHTML(order){
  const groups=groupBySeller(order);
  const status=String(order.status||"pending").toLowerCase();
@@ -294,7 +300,7 @@ function orderHTML(order){
 
  groups.forEach(g=>{
   const gTotal=g.items.reduce((s,i)=>s+(Number(i.price)||0)*(Number(i.qty||i.quantity)||1),0);
-  html+='<section class="seller"><div class="sellerHead">'+ICON_STORE+'<span>'+esc(sellerLabel(g))+'</span></div>';
+  html+='<section class="seller"><div class="sellerHead">'+ICON_STORE+'<span>'+esc(sellerLabel(g))+'</span></div><div class="sellerActions" data-order-seller="'+esc(g.sellerId)+'"><a href="company.html?id='+encodeURIComponent(g.sellerId)+'">Fur dukaanka</a></div>';
   g.items.forEach(it=>{
    const qty=Number(it.qty||it.quantity)||1;
    const price=Number(it.price)||0;
@@ -324,6 +330,7 @@ function render(orders){
  lastOrders=orders;
  if(!orders.length){showEmpty();return}
  setContent(orders.map(orderHTML).join(""));
+ refreshOrderSellerActions(orders);
  /* broken product images fall back to the box icon */
  document.querySelectorAll("img.thumb[data-fallback]").forEach(img=>{
   img.addEventListener("error",()=>{
@@ -333,6 +340,24 @@ function render(orders){
    img.replaceWith(d);
   },{once:true});
  });
+}
+
+async function refreshOrderSellerActions(orders){
+ if(!currentUser)return;
+ const sellerIds=new Set();
+ orders.forEach(order=>groupBySeller(order).forEach(group=>{if(group.sellerId)sellerIds.add(group.sellerId);}));
+ await Promise.all([...sellerIds].map(async sellerId=>{
+  try{
+   const relation=await getDoc(doc(db,"follows",currentUser.uid+"_"+sellerId));
+   if(!relation.exists())return;
+   const holder=[...document.querySelectorAll(".sellerActions")].find(el=>el.dataset.orderSeller===sellerId);
+   if(!holder)return;
+   const link=document.createElement("a");
+   link.href="chat.html?followerId="+encodeURIComponent(currentUser.uid)+"&sellerId="+encodeURIComponent(sellerId);
+   link.textContent="Farriin";
+   holder.appendChild(link);
+  }catch(error){console.warn("Order message action:",error);}
+ }));
 }
 
 /* Seller names missing from the order are read from the public companies copy (allowed by rules); failures are ignored */
