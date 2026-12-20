@@ -58,6 +58,8 @@ html[data-theme="dark"] .status.cancelled,html[data-theme="dark"] .status.reject
 .sellerHead{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;margin-bottom:8px}
 .sellerHead svg{width:18px;height:18px;stroke:var(--green);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 .sellerHead span{overflow-wrap:anywhere;min-width:0}
+.sellerActions{display:flex;gap:10px;margin:7px 0 10px 26px;flex-wrap:wrap}
+.sellerActions a{color:var(--green);font-size:12px;font-weight:700;text-decoration:none;padding:7px 10px;border:1px solid var(--border);border-radius:9px}
 .item{display:flex;align-items:center;gap:12px;padding:8px 0}
 .item + .item{border-top:1px dashed var(--border)}
 .thumb{
@@ -354,7 +356,7 @@ async function refreshOrderSellerActions(orders){
    const holder=[...document.querySelectorAll(".sellerActions")].find(el=>el.dataset.orderSeller===sellerId);
    if(!holder)return;
    const link=document.createElement("a");
-   link.href="chat.html?followerId="+encodeURIComponent(currentUser.uid)+"&sellerId="+encodeURIComponent(sellerId);
+   link.href="chat.html?followerId="+encodeURIComponent(currentUser.uid)+"&sellerId="+encodeURIComponent(sellerId)+"&otherName="+encodeURIComponent(holder.dataset.sellerName||"Ganacsi");
    link.textContent="Farriin";
    holder.appendChild(link);
   }catch(error){console.warn("Order message action:",error);}
