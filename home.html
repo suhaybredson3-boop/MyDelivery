@@ -1064,16 +1064,28 @@ function listenFollows(){
  if(currentRole==="seller"){
   unsubscribeFollowers=onSnapshot(query(collection(db,"follows"),where("sellerId","==",currentUser.uid)),snapshot=>{
    followerIds=new Set(snapshot.docs.map(d=>d.data().followerId).filter(Boolean));
-   renderProducts();
+   refreshFollowButtons();
   },error=>console.warn("Followers:",error));
  }
 
  const q=query(collection(db,"follows"),where("followerId","==",currentUser.uid));
  unsubscribeFollows=onSnapshot(q,snapshot=>{
   followedSellerIds=new Set(snapshot.docs.map(d=>d.data().sellerId).filter(Boolean));
-  renderProducts();
+  refreshFollowButtons();
  },error=>{
   console.warn("Follows:",error);
+ });
+}
+
+function refreshFollowButtons(){
+ document.querySelectorAll(".followBtn[data-seller-id]").forEach(button=>{
+  const id=button.dataset.sellerId;
+  const following=followedSellerIds.has(id);
+  button.classList.toggle("following",following);
+  button.setAttribute("aria-pressed",String(following));
+  button.innerHTML=following
+   ? '<span>'+escapeHTML(tr("following"))+'</span>'
+   : '<span>'+escapeHTML(tr(followerIds.has(id)?"followBack":"follow"))+'</span>';
  });
 }
 
