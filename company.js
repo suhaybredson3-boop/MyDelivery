@@ -128,7 +128,7 @@ function renderFollow() {
     const canMessage = !!user && !isOwner && targetIsSeller && ["buyer", "seller"].includes(session.role);
     messageBtn.classList.toggle("hidden", !canMessage);
     messageBtn.disabled = followBusy;
-    messageBtn.textContent = isFollowing ? tr("message") : "Raac si aad fariin u dirto";
+    messageBtn.textContent = isFollowing ? tr("message") : tr("followFirst");
   }
 
   const info = $("followersInfo");
