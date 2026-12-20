@@ -1306,6 +1306,7 @@ function buildProductCard(p){
 
 function renderProducts(){
  const grid=$("productGrid");
+ if(!productsLoaded && !productsFailed){ $("productCount").textContent=""; grid.innerHTML='<div class="loading"><div class="spinner"></div>Loading...</div>'; return; }
  const rawSearch=$("searchInput").value.trim();
  const search=rawSearch.toLowerCase();
 
