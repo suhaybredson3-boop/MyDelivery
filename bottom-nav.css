@@ -1,0 +1,16 @@
+.siteBottomNav{
+ position:fixed;left:0;right:0;bottom:0;z-index:80;
+ display:flex;justify-content:space-around;align-items:center;gap:4px;
+ padding:8px 5px calc(8px + env(safe-area-inset-bottom));
+ background:var(--card,#fff);border-top:1px solid var(--border,#e5ece7);
+ box-shadow:0 -5px 20px #168b4510;
+}
+.siteBottomNav a{
+ min-width:0;flex:1;display:flex;flex-direction:column;align-items:center;
+ justify-content:center;gap:4px;color:var(--muted,#78857c);
+ text-decoration:none;font-size:10px;font-weight:600;white-space:nowrap;
+}
+.siteBottomNav a.active{color:var(--green,#168b45)}
+.siteBottomNav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body{padding-bottom:82px}
+@media(min-width:700px){.siteBottomNav{display:none}body{padding-bottom:0}}
