@@ -1143,20 +1143,31 @@ async function readIfAllowed(name,id){
 }
 
 /* companies/{uid} is the public copy of a seller; users/{uid} may be private */
-async function readPublicProfile(uid){
+async function readPublicProfile(uid,type){
  const [company,user] = await Promise.all([
   readIfAllowed("companies",uid),
   readIfAllowed("users",uid)
  ]);
  const data = user || {};
- const isSellerProfile = !!company || !!(user &&
+ const isSellerProfile = !!company || type === "following" || !!(user &&
   (data.role === "seller" || data.accountType === "seller"));
+ let productSellerName = "";
+ if(isSellerProfile && !company && !(data.companyName||data.businessName||data.company||data.fullName||data.name)){
+  try{
+   const productsSnap = await getDocs(query(collection(db,"products"),where("sellerId","==",uid)));
+   const firstProduct = productsSnap.docs[0]?.data();
+   productSellerName = firstProduct?.sellerName || "";
+  }catch(error){console.warn("Seller name fallback:",error);}
+ }
+ const name = company?.name || data.companyName || data.businessName || data.company ||
+  data.fullName || data.name || productSellerName || (isSellerProfile ? "Seller" : "Buyer");
  return {
   uid,
   isSellerProfile,
-  hasPublicPage:!!company,
-  name:company?.name || data.companyName || data.businessName || data.company || data.fullName || data.name || (isSellerProfile ? "Seller" : "Buyer"),
-  photo:company?.logoURL || company?.logo || company?.photoURL || company?.photo || data.logoURL || data.logo || data.photoURL || data.photo || (isSellerProfile ? "logo.svg" : "")
+  hasPublicPage:!!company || isSellerProfile,
+  name,
+  photo:company?.logoURL || company?.logo || company?.photoURL || company?.photo ||
+   data.logoURL || data.logo || data.photoURL || data.photo || (isSellerProfile ? "logo.svg" : "")
  };
 }
 
@@ -1185,7 +1196,7 @@ async function loadFollowList(type){
    container.innerHTML = `<div class="empty">${emptyText}</div>`;
    return;
   }
-  const profiles = await Promise.all(ids.map(readPublicProfile));
+  const profiles = await Promise.all(ids.map(id=>readPublicProfile(id,type)));
   let myFollowing = new Set();
   if(type === "followers"){
    myFollowing = new Set(followIds(await getDocs(followQuery("followerId")),"sellerId"));
