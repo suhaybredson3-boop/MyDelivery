@@ -9,67 +9,87 @@
 html[data-theme="dark"]{--bg:#101a14;--card:#1a2920;--text:#edf7ef;--muted:#a4b4a8;--border:#304337}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
 header{height:62px;background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 14px;position:sticky;top:0}
-header a{color:var(--green);text-decoration:none;font-weight:700}.headerAvatar{width:36px;height:36px;border-radius:50%;background:#e5f3e9;color:var(--green);display:grid;place-items:center;overflow:hidden;font-weight:800;flex:0 0 36px}.headerAvatar img{width:100%;height:100%;object-fit:cover}header strong{flex:1;overflow:hidden;text-overflow:ellipsis}
+header a{color:var(--green);text-decoration:none;font-weight:700}.headerAvatar{width:40px;height:40px;border-radius:50%;background:#e5f3e9;color:var(--green);display:grid;place-items:center;overflow:hidden;font-weight:800;flex:0 0 40px}.headerAvatar img{width:100%;height:100%;object-fit:cover}header strong{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #messages{max-width:760px;margin:0 auto;padding:18px 14px 100px;display:flex;flex-direction:column;gap:10px}
 .bubble{max-width:82%;padding:11px 13px;border-radius:16px;background:var(--card);border:1px solid var(--border);overflow-wrap:anywhere;line-height:1.45}
-.bubble.mine{align-self:flex-end;background:#168b45;color:white;border-color:#168b45}
-.bubble.theirs{align-self:flex-start}.time{font-size:10px;opacity:.7;margin-top:5px}
+.bubble.mine{align-self:flex-end;background:#168b45;color:white;border-color:#168b45}.bubble.theirs{align-self:flex-start}.time{font-size:10px;opacity:.7;margin-top:5px}
 #composer{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);padding:10px;display:flex;gap:8px}
 #body{max-width:650px;flex:1;min-width:0;border:1px solid var(--border);border-radius:22px;padding:12px 15px;background:var(--bg);color:var(--text);outline:none}
-#send{border:0;border-radius:22px;background:var(--green);color:#fff;font-weight:700;padding:0 18px}
-#send:disabled{opacity:.5}.notice{max-width:760px;margin:20px auto;padding:15px;color:var(--muted);text-align:center}
+#send{border:0;border-radius:22px;background:var(--green);color:#fff;font-weight:700;padding:0 18px}#send:disabled{opacity:.5}
+.notice{max-width:760px;margin:20px auto;padding:15px;color:var(--muted);text-align:center}
 </style></head>
 <body>
 <header><a href="chats.html">‹ Chats</a><div class="headerAvatar" id="otherAvatar">M</div><strong id="chatTitle">Loading…</strong></header>
 <main id="messages"><div class="notice">Farriimaha waa la soo rarayaa…</div></main>
 <div class="notice" id="chatNote" hidden></div>
-<form id="composer" style="display:none"><input id="body" maxlength="2000" placeholder="Qor fariin…" autocomplete="off" required><button id="send" type="submit">Send</button></form>
+<form id="composer" style="display:none"><input id="body" maxlength="2000" placeholder="Qor fariin…" autocomplete="off" required><button id="send" type="submit">Dir</button></form>
 <script type="module">
 import {auth,db} from "./firebase.js";
 import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
-import {doc,getDoc,collection,query,orderBy,onSnapshot,addDoc,serverTimestamp,updateDoc} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
-const params=new URLSearchParams(location.search),chatId=(params.get("id")||"").trim();
+import {doc,getDoc,setDoc,collection,query,orderBy,onSnapshot,addDoc,serverTimestamp,updateDoc} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+const params=new URLSearchParams(location.search);
+let chatId=(params.get("id")||"").trim();
+const followerId=(params.get("followerId")||"").trim();
+const sellerId=(params.get("sellerId")||"").trim();
+const otherName=params.get("otherName")||"Ganacsi";
+const otherPhoto=params.get("otherPhoto")||"";
 const messagesEl=document.getElementById("messages"),form=document.getElementById("composer"),input=document.getElementById("body"),send=document.getElementById("send"),title=document.getElementById("chatTitle");
-let me=null,chat=null,unsub=null,allowed=false;
+let me=null,chat=null,unsub=null,allowed=false,pending=false;
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function readOnly(message){form.style.display="none";const n=document.getElementById("chatNote");n.textContent=message;n.hidden=false;}
-const escapeHTML=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function fail(message){messagesEl.innerHTML='<div class="notice">'+escapeHTML(message)+'</div>';form.style.display="none";}
+function fail(message){messagesEl.innerHTML='<div class="notice">'+esc(message)+'</div>';form.style.display="none";}
+function setAvatar(name,photo){
+ const avatar=document.getElementById("otherAvatar");
+ const safe=/^(https?:|data:image\/)/i.test(String(photo||""))?String(photo):"";
+ avatar.innerHTML=safe?'<img src="'+esc(safe)+'" alt="">':esc((String(name).trim()[0]||"M").toUpperCase());
+ const img=avatar.querySelector("img");if(img)img.onerror=()=>{avatar.textContent=(String(name).trim()[0]||"M").toUpperCase();};
+}
 function paint(snapshot){
  if(snapshot.empty){messagesEl.innerHTML='<div class="notice">Weli fariin lama dirin. Salaan ku bilow.</div>';return;}
  messagesEl.innerHTML=snapshot.docs.map(d=>{
-  const m=d.data(),mine=m.senderId===me.uid;
-  const date=m.createdAt?.toDate?m.createdAt.toDate():null;
-  const time=date?date.toLocaleString():"";
-  return '<article class="bubble '+(mine?"mine":"theirs")+'">'+escapeHTML(m.body)+'<div class="time">'+escapeHTML(time)+'</div></article>';
+  const m=d.data(),mine=m.senderId===me.uid,date=m.createdAt?.toDate?m.createdAt.toDate():null;
+  return '<article class="bubble '+(mine?"mine":"theirs")+'">'+esc(m.body)+'<div class="time">'+esc(date?date.toLocaleString():"")+'</div></article>';
  }).join("");
  window.scrollTo(0,document.body.scrollHeight);
+}
+function watchMessages(){
+ if(unsub)unsub();
+ const q=query(collection(db,"chats",chatId,"messages"),orderBy("createdAt","asc"));
+ unsub=onSnapshot(q,paint,error=>fail("Fariimaha lama soo rari karin: "+error.message));
 }
 onAuthStateChanged(auth,async user=>{
  if(!user){location.replace("login.html");return;}
  me=user;
- if(!chatId){fail("Chat ID lama helin.");return;}
  try{
+  if(!chatId && followerId && sellerId){
+   if(![followerId,sellerId].includes(me.uid)){fail("Ma lihid oggolaansho wada sheekaysigan.");return;}
+   chatId=followerId+"_"+sellerId;
+   const relation=await getDoc(doc(db,"follows",chatId));
+   if(!relation.exists()){readOnly("Marka hore raac dukaanka si aad fariin u dirto.");return;}
+   const ownSnap=await getDoc(doc(db,"users",me.uid));
+   const own=ownSnap.exists()?ownSnap.data():{};
+   const names={[me.uid]:me.displayName||own.companyName||own.fullName||own.name||"User",[me.uid===followerId?sellerId:followerId]:otherName};
+   const photos={[me.uid]:me.photoURL||own.photoURL||own.photo||"",[me.uid===followerId?sellerId:followerId]:otherPhoto};
+   chat={buyerId:followerId,sellerId,participantIds:[followerId,sellerId],participantNames:names,participantPhotos:photos};
+   pending=true;
+   title.textContent=otherName;
+   setAvatar(otherName,otherPhoto);
+   messagesEl.innerHTML='<div class="notice">Weli fariin lama dirin. Salaan ku bilow.</div>';
+   allowed=true;form.style.display="flex";return;
+  }
+  if(!chatId){fail("Chat ID lama helin.");return;}
   const ref=doc(db,"chats",chatId),snap=await getDoc(ref);
   if(!snap.exists()){fail("Wada sheekaysigan lama helin.");return;}
   chat=snap.data();
   if(!(chat.participantIds||[]).includes(me.uid)){fail("Ma lihid oggolaansho chat-kan.");return;}
-  const buyerId=chat.buyerId,sellerId=chat.sellerId;
-  if(!buyerId||!sellerId){fail("Xogta chat-ka ma dhammaystirna.");return;}
-  const followSnap=await getDoc(doc(db,"follows",buyerId+"_"+sellerId));
-  /* Either participant may send while the follow relationship remains active. */
-  const mine=await getDoc(doc(db,"users",me.uid)),data=mine.exists()?mine.data():{};
-  const isAdmin=data.role==="admin"||data.accountType==="admin";
-  allowed=!isAdmin&&followSnap.exists()&&(chat.participantIds||[]).includes(me.uid);
+  if(!chat.buyerId||!chat.sellerId){fail("Xogta chat-ka ma dhammaystirna.");return;}
+  const followSnap=await getDoc(doc(db,"follows",chat.buyerId+"_"+chat.sellerId));
+  allowed=followSnap.exists()&&(chat.participantIds||[]).includes(me.uid);
   const other=(chat.participantIds||[]).find(id=>id!==me.uid);
   title.textContent=chat.participantNames?.[other]||"Chat";
-  const rawPhoto=chat.participantPhotos?.[other]||chat.otherParticipantPhoto||"";
-  const photo=/^https?:\/\//i.test(String(rawPhoto))?String(rawPhoto):"";
-  const avatar=document.getElementById("otherAvatar");
-  avatar.innerHTML=photo?'<img src="'+escapeHTML(photo)+'" alt="">':escapeHTML((title.textContent.trim()[0]||"M").toUpperCase());
-  if(allowed){form.style.display="flex";input.disabled=false;send.disabled=false;}
-  else{readOnly("Chat-kan fariin lagama diri karo. Follow relationship-ku ma jiro ama akoonku ma laha oggolaansho.");}
-  const q=query(collection(db,"chats",chatId,"messages"),orderBy("createdAt","asc"));
-  unsub=onSnapshot(q,paint,error=>fail("Fariimaha lama soo rari karin: "+error.message));
+  setAvatar(title.textContent,chat.participantPhotos?.[other]||chat.otherParticipantPhoto||"");
+  if(allowed){form.style.display="flex";watchMessages();}
+  else{readOnly("Chat-kan fariin lagama diri karo. Raac xiriirka mar kale si aad u fariin dirto.");watchMessages();}
  }catch(error){console.error(error);fail("Chat lama furi karin. Hubi Firestore Rules.");}
 });
 form.addEventListener("submit",async e=>{
@@ -78,16 +98,20 @@ form.addEventListener("submit",async e=>{
  if(!body||!me||!chat||!allowed)return;
  send.disabled=true;
  try{
-  const followSnap=await getDoc(doc(db,"follows",chat.buyerId+"_"+chat.sellerId));
-  if(!followSnap.exists()){allowed=false;readOnly("Follow relationship-ku wuu dhammaaday; fariin dambe lama diri karo.");return;}
+  const relation=await getDoc(doc(db,"follows",chat.buyerId+"_"+chat.sellerId));
+  if(!relation.exists()){allowed=false;readOnly("Raac xiriirka mar kale si aad fariin u dirto.");return;}
+  const chatRef=doc(db,"chats",chatId);
+  if(pending){
+   await setDoc(chatRef,{...chat,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+   pending=false;
+  }
   const recipientId=chat.participantIds.find(id=>id!==me.uid);
-  await addDoc(collection(db,"chats",chatId,"messages"),{
-   senderId:me.uid,recipientId,body,createdAt:serverTimestamp()
-  });
-  await updateDoc(doc(db,"chats",chatId),{
-   lastMessage:body,lastMessageAt:serverTimestamp(),lastSenderId:me.uid,updatedAt:serverTimestamp()
-  });
+  await addDoc(collection(db,"chats",chatId,"messages"),{senderId:me.uid,recipientId,body,createdAt:serverTimestamp()});
+  await updateDoc(chatRef,{lastMessage:body,lastMessageAt:serverTimestamp(),lastSenderId:me.uid,updatedAt:serverTimestamp()});
   input.value="";
+  const newUrl="chat.html?id="+encodeURIComponent(chatId);
+  history.replaceState(null,"",newUrl);
+  if(!unsub)watchMessages();
  }catch(error){console.error(error);alert("Fariinta lama diri karin. Hubi Firestore Rules.");}
  finally{send.disabled=false;}
 });
